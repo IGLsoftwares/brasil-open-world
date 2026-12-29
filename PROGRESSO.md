@@ -55,7 +55,7 @@ O Supra e o Challenger que já estão no jogo foram desenhados em código, segui
 | Dodge Challenger Hellcat | [preslav.petkov0606](https://sketchfab.com/3d-models/dodge-challenger-srt-hellcat-2015-94208b77d32a4934afd88f52615fd4b8) | CC BY | feito no Blender; 2,68 milhões de triângulos |
 | Dodge Challenger Demon (largo) | [zxargon](https://sketchfab.com/3d-models/dodge-challenger-srt-demon-75e087ff92494e2bb24081fc9eb674a7) | CC BY | diz que faz modelos de carros reais; 117 mil triângulos |
 
-Sem opção boa até agora: **Lancia 037** (só [um bem simples](https://sketchfab.com/3d-models/lancia-037-low-poly-080cf083aca6473e95c4ba410ae022e5), marcado "noai" pelo autor), **BMW X6M** (só [um bem simples](https://sketchfab.com/3d-models/low-poly-bmw-x6m-competition-dbc45a151624413aac9a378b570ddd02), 6,7 mil triângulos) e **Bugatti Bolide** (só [um incompleto](https://sketchfab.com/3d-models/2025-bugatti-bolide-production-1ec80c546fac4dbdbab454b6aac758be), em licença "Free Standard", que não deixa o arquivo ficar disponível para baixar, como fica num repositório público).
+Sem opção boa, e por isso fora do jogo: **Lancia 037** (só [um bem simples](https://sketchfab.com/3d-models/lancia-037-low-poly-080cf083aca6473e95c4ba410ae022e5), marcado "noai" pelo autor), **BMW X6M** (só [um bem simples](https://sketchfab.com/3d-models/low-poly-bmw-x6m-competition-dbc45a151624413aac9a378b570ddd02), 6,7 mil triângulos) e **Bugatti Bolide** (só [um incompleto](https://sketchfab.com/3d-models/2025-bugatti-bolide-production-1ec80c546fac4dbdbab454b6aac758be), em licença "Free Standard", que não deixa o arquivo ficar disponível para baixar, como fica num repositório público).
 
 Origem dos arquivos do repositório: o Lancia tem os mesmos 80.615 triângulos de outra publicação marcada "forzahorizon5"; o GT40 usa o mesmo padrão de nomes de peças. Modelos pagos de lojas costumam proibir que o arquivo possa ser extraído, então também não servem para repositório público.
 
@@ -70,7 +70,7 @@ O README do repositório não traz números; as medidas foram tiradas dos própr
 | Dodge Challenger R/T | pronto (0.10.3) |
 | Tesla Roadster | pronto (0.10.4), do próprio arquivo |
 | BMW M8, BMW M5 | aguardam o autor baixar o modelo recomendado acima |
-| BMW X6M, Bugatti Bolide, Lancia 037 | sem arquivo bom encontrado; falta decidir |
+| BMW X6M, Bugatti Bolide, Lancia 037 | fora do jogo, por decisão do autor em 29/12/2026 (sem arquivo bom) |
 | Ford GT40 | aguarda o autor baixar o modelo recomendado acima |
 
 **Como chegam ao jogador.** Guardados em "Sua garagem" (`STORED_GIFTS`, em `Dealership.js`), inclusive em partidas antigas, uma única vez e com aviso. Não ocupam rua, então a cidade custa o mesmo que antes.
@@ -444,6 +444,6 @@ O artefato jogável (privado) usa os mesmos arquivos; só o `index.html` muda, p
 ## Próximo passo
 
 1. Teste da 0.10 pelo autor, de preferência no celular (F3 ou Configurações → Gráficos → Painel de desempenho mostra o FPS).
-2. Carros da lista de https://github.com/Vivekkk-1/3D-Models, um por vez e sem mexer no que já está pronto: Concept Car 037, Supra A80, Challenger R/T e Tesla Roadster prontos. Faltam GT40, M8 e M5 (modelos escolhidos na seção da 0.10, falta o autor baixar) e Lancia 037, X6M e Bolide (sem arquivo bom ainda).
+2. Carros da lista de https://github.com/Vivekkk-1/3D-Models, um por vez e sem mexer no que já está pronto: Concept Car 037, Supra A80, Challenger R/T e Tesla Roadster prontos. Faltam GT40, M8 e M5 (modelos escolhidos na seção da 0.10, falta o autor baixar). Lancia 037, X6M e Bolide ficam de fora, por decisão do autor.
    - Decisão pendente para esses seis (e para trocar ou não o Supra e o Challenger): versão redesenhada fiel, ou um arquivo com autor e licença claros do mesmo carro. Não copiar malha tirada de jogo comercial para o repositório público.
    - Os arquivos têm de 200 a 800 mil triângulos: precisam ser muito simplificados antes de entrar.

@@ -21,7 +21,7 @@ export const QUALITY_PRESETS = {
     trees: 0.5,
   },
   media: {
-    motion: true, mbSteps: 5, minSize: 0.003, ao: true, aoSteps: 6, film: true, interiors: 90, facadeTex: true, volSteps: 0, props: 0.7, post: true, bloom: true, rays: false, reflections: false, volumetric: true, grade: true, msaa: 0, reflScale: 0.4,
+    motion: true, mbSteps: 5, minSize: 0.003, ao: true, aoSteps: 6, film: true, interiors: 90, facadeTex: true, volSteps: 0, props: 0.7, post: true, bloom: true, rays: false, reflections: false, volumetric: false, grade: true, msaa: 0, reflScale: 0.35,
     label: 'Média',
     pixelRatio: 1,
     maxPixelRatio: 1.25,
@@ -36,7 +36,7 @@ export const QUALITY_PRESETS = {
     trees: 0.8,
   },
   alta: {
-    motion: true, mbSteps: 8, minSize: 0.002, ao: true, aoSteps: 10, film: true, interiors: 170, facadeTex: true, volSteps: 14, props: 1, post: true, bloom: true, rays: true, reflections: true, volumetric: true, grade: true, msaa: 4, reflScale: 0.5,
+    motion: true, mbSteps: 8, minSize: 0.002, ao: true, aoSteps: 10, film: true, interiors: 170, facadeTex: true, volSteps: 14, props: 1, post: true, bloom: true, rays: true, reflections: false, probe: true, volumetric: false, grade: true, msaa: 4, reflScale: 0.4,
     label: 'Alta',
     pixelRatio: 1,
     maxPixelRatio: 1.75,
@@ -51,7 +51,7 @@ export const QUALITY_PRESETS = {
     trees: 1,
   },
   ultra: {
-    motion: true, mbSteps: 10, minSize: 0.0013, ao: true, aoSteps: 16, film: true, interiors: 320, facadeTex: true, volSteps: 26, props: 1.4, post: true, bloom: true, rays: true, reflections: true, volumetric: true, grade: true, msaa: 4, reflScale: 0.75,
+    motion: true, mbSteps: 10, minSize: 0.0013, ao: true, aoSteps: 16, film: true, interiors: 320, facadeTex: true, volSteps: 26, props: 1.4, post: true, bloom: true, rays: true, reflections: false, probe: true, volumetric: false, grade: true, msaa: 4, reflScale: 0.5,
     label: 'Ultra',
     pixelRatio: 1,
     maxPixelRatio: 2,
@@ -71,8 +71,11 @@ const isMobile = () =>
   matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
 /** Reflexo das ruas: como a cidade se espelha no chão. */
-export const STREET_LOOKS = { realista: 'Realista (só molhada)', molhado: 'Sempre molhada', espelhado: 'Espelho' };
+export const STREET_LOOKS = { realista: 'Realista (só molhada)', molhado: 'Sempre molhada', espelhado: 'Espelho suave' };
 export const DIFFICULTIES = { facil: 'Fácil', medio: 'Médio', dificil: 'Difícil', lendario: 'Lendário' };
+
+/** Versão do visual de fábrica. Quem jogou antes recebe uma vez o visual novo: rua fosca, sem reflexo planar nem névoa de luz. */
+const LOOK = 2;
 
 export function defaultSettings() {
   const mob = isMobile();
@@ -109,7 +112,8 @@ export function defaultSettings() {
     subtitles: true,
     textSize: 1,
     vibration: true,
-    streets: 'espelhado', // realista | molhado | espelhado
+    streets: 'realista', // realista | molhado | espelhado
+    look: LOOK,
     hud: { minimap: true, dash: true, tips: true, telemetry: false },
     keys: {}, // teclas remapeadas: { ação: [códigos] }
     wheel: null, // volante calibrado: { id, steer, throttle, brake, clutch, buttons }
@@ -142,6 +146,7 @@ class SettingsStore {
       this.data = merge(def, saved);
       if (!('qualityAuto' in saved)) this.data.qualityAuto = saved.quality === def.quality; // partidas antigas: respeita quem escolheu à mão
       if (saved.showFps) this.data.monitor = 'fps';
+      if (!(saved.look >= LOOK)) { this.data.look = LOOK; this.data.streets = def.streets; this.data.effects.reflections = this.data.effects.volumetric = 'auto'; }
       if (!QUALITY_PRESETS[this.data.quality]) this.data.quality = def.quality;
     }
     return this.data;

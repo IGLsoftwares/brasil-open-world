@@ -379,7 +379,7 @@ export class PostProcessing {
     c.cool.value = env.fixed ? 0.55 : 0.6 - env.night * 0.25; c.res.value.set(this.w, this.h);
     c.exposure.value = r.toneMappingExposure;
     c.bloomStrength.value = this.bloom ? (env.fixed ? 0.1 : 0.16 + env.night * 0.3 + env.w.fog * 0.12) : 0;
-    c.raysStrength.value = raysStrength * (this.air.steps ? 0.55 : 0.9);
+    c.raysStrength.value = raysStrength * 0.4;
     c.raysColor.value.copy(env.sun.color);
     c.useGrade.value = this.grade ? 1 : 0;
     c.whiteBalance.value.copy(g.wb);

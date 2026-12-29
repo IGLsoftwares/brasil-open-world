@@ -32,7 +32,7 @@ export function wornPaint(m) {
 export function groundMaterial(name, { scale = 0.4, macro = 0.3, road = false, grid = false, tint = false, wet = 1, rough = 0.92, normal = 1, gain = 1, offset = 0, color = 0xffffff } = {}) {
   const layer = name.startsWith('l_'), c = tex(`${name}_c.webp`, { srgb: true }), n = tex(`${name}_n.webp`), r = layer ? null : tex(`${name}_r.webp`), m = new THREE.MeshStandardMaterial({ color, vertexColors: tint, roughness: 1, metalness: 0 });
   if (offset) { m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = offset; } const f = (v) => v.toFixed(4);
-  patchMaterial(m, `ground7-${layer}-${road}-${grid}-${tint}-${scale}-${macro}-${wet}-${rough}-${normal}-${gain}`, (s) => {
+  patchMaterial(m, `ground8-${layer}-${road}-${grid}-${tint}-${scale}-${macro}-${wet}-${rough}-${normal}-${gain}`, (s) => {
     Object.assign(s.uniforms, { tGc: { value: c }, tGn: { value: n }, tGr: { value: r }, uStreet: STREET }, PLANAR, PROBE_UNIFORMS);
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGw;').replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 gw = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\ngw = instanceMatrix * gw;\n#endif\nvGw = (modelMatrix * gw).xyz; }');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\n${HEAD}`)
@@ -54,7 +54,7 @@ export function groundMaterial(name, { scale = 0.4, macro = 0.3, road = false, g
       .replace('#include <normal_fragment_maps>', `vec2 gn = mix(texture2D(tGn, guv).xy, texture2D(tGn, guv2).xy, gk) * 2.0 - 1.0; gn *= ${f(normal)} * (1.0 - 0.9 * max(gPud, gMir)) * (1.0 - 0.45 * gWet) * ( 1.0 - smoothstep( 25.0, 140.0, gDist ) ); vec3 gN0 = inverseTransformDirection(normal, viewMatrix), gN = normalize(gN0 + vec3(gn.x, 0.0, gn.y)); normal = normalize((viewMatrix * vec4(gN, 0.0)).xyz);`)
       .replace('#include <aomap_fragment>', `#include <aomap_fragment>
         { float il = dot(reflectedLight.indirectDiffuse, vec3(0.3, 0.55, 0.15)), sl = dot(reflectedLight.indirectSpecular, vec3(0.3, 0.55, 0.15)); reflectedLight.indirectDiffuse = mix(vec3(il), reflectedLight.indirectDiffuse, ${road ? '0.4' : '0.7'}) * ${road ? '1.22' : '1.05'}; reflectedLight.indirectSpecular = mix(vec3(sl), reflectedLight.indirectSpecular, 0.45); } /* na sombra, o chão não vira azul-marinho */`)
-      .replace('#include <opaque_fragment>', `float gR = max(max(gWet * 0.42, gPud), gMir); if (gR > 0.004) { vec3 gv = normalize(vGw - cameraPosition); float nv = max(dot(-gv, gN), 0.0), fr = 0.03 + 0.97 * pow(1.0 - nv, 5.0); fr = mix(fr, 0.42 + 0.58 * fr, gMir); vec3 rr = reflect(gv, normalize(mix(vec3(0.0, 1.0, 0.0), gN, 0.4))); outgoingLight = mix(outgoingLight, streetMirror(vGw, rr, gN - gN0, 1.0 - 0.85 * max(gPud, gMir)), clamp(gR * fr, 0.0, 0.96)); }\n#include <opaque_fragment>`);
+      .replace('#include <opaque_fragment>', `float gR = max(max(gWet * 0.42, gPud), gMir); if (gR > 0.004) { vec3 gv = normalize(vGw - cameraPosition); float nv = max(dot(-gv, gN), 0.0), fr = 0.03 + 0.97 * pow(1.0 - nv, 5.0); fr = mix(fr, 0.42 + 0.58 * fr, gMir); vec3 rr = reflect(gv, normalize(mix(vec3(0.0, 1.0, 0.0), gN, 0.4))); outgoingLight = mix(outgoingLight, streetMirror(vGw, rr, gN - gN0, 1.0 - 0.85 * max(gPud, gMir)), clamp(gR * fr * 0.6, 0.0, 0.6)); }\n#include <opaque_fragment>`);
   });
   return withLamps(m);
 }

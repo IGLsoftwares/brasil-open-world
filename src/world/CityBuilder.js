@@ -411,11 +411,11 @@ export class CityBuilder {
     for (const c of this.chunks.values()) { const dx = c.center.x - cx, dz = c.center.z - cz; c.detail.visible = dx * dx + dz * dz < (detailDist + CHUNK * 0.7) ** 2; }
     const n = env.night, M = this.materials, on = updateWorldLight(env, dt);
     this.skidFog.value.set(Math.min(60, env.fog.far * 0.15), env.fog.far);
-    STREET.value.set(Math.max(env.wetness, look === 'molhado' ? 0.85 : 0), look === 'espelhado' && PLANAR.reflEnabled.value ? 0.13 + 0.77 * n : 0); // de dia, asfalto seco com leve reflexo; à noite, espelho
+    STREET.value.set(Math.max(env.wetness, look === 'molhado' ? 0.7 : 0), look === 'espelhado' && PLANAR.reflEnabled.value ? 0.06 + 0.3 * n : 0); // o espelho é discreto: o asfalto continua sendo asfalto
     M.signs.emissiveIntensity = 0.05 + n * 1.5;
     M.lampHead.emissiveIntensity = on * 7;
     if (this.lampCones) {
-      const vol = on * (0.05 + env.w.fog * 0.26 + env.w.rain * 0.1) * (this.settings.effect('volumetric') && !this.settings.preset.volSteps ? 1 : 0); // com o ar volumétrico, o cone é calculado de verdade
+      const vol = on * (0.02 + env.w.fog * 0.1 + env.w.rain * 0.035) * (this.settings.effect('volumetric') && !this.settings.preset.volSteps ? 1 : 0); // com o ar volumétrico, o cone é calculado de verdade
       this.coneUniforms.uIntensity.value = vol;
       this.lampCones.visible = vol > 0.003;
     }

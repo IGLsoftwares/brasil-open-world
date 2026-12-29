@@ -49,7 +49,7 @@ export class VolumetricAir {
   render(pass, depth, a, b, camera, env) {
     const u = this.mat.uniforms, s = env.sun, sh = s.shadow; camera.updateMatrixWorld(); u.tDepth.value = depth; u.invVP.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse); u.camPos.value.setFromMatrixPosition(camera.matrixWorld);
     u.shadowOn.value = s.castShadow && sh?.map ? 1 : 0; u.tShadow.value = sh?.map?.texture || null; if (sh) u.shadowM.value.copy(sh.matrix); const moon = env.night > 0.5; u.sunDir.value.copy(env.sunDir).multiplyScalar(moon ? -1 : 1); u.sunCol.value.set(s.color.r, s.color.g, s.color.b).multiplyScalar(s.intensity * (moon ? 0.5 : 0.62)); u.lampCol.value.set(1, 0.76, 0.45);
-    const low = 1 - Math.min(1, Math.abs(env.elevation) / 0.45); u.density.value = 0.0035 + low * 0.004 + env.night * 0.003 + env.w.cloud * 0.001 + env.w.rain * 0.007 + env.w.fog * 0.016;
+    const low = 1 - Math.min(1, Math.abs(env.elevation) / 0.45); u.density.value = 0.32 * (0.0035 + low * 0.004 + env.night * 0.003 + env.w.cloud * 0.001 + env.w.rain * 0.007 + env.w.fog * 0.016); // só insinua o ar: forte, vira uma névoa por cima de tudo
     const H = this.head; if (H && H.intensity > 0) { u.headP.value.copy(H.position); u.headD.value.copy(this._d.copy(H.target.position).sub(H.position).normalize()); u.headC.value.set(H.color.r, H.color.g, H.color.b).multiplyScalar(0.9 + 0.5 * Math.max(0, H.distance / 80 - 1)); } else u.headC.value.set(0, 0, 0);
     pass(this.mat, a); const v = this.blur.uniforms; v.tInput.value = a.texture; v.tDepth.value = depth; v.texel.value.set(1 / a.width, 1 / a.height); v.zn.value = camera.near; v.zf.value = camera.far; pass(this.blur, b); return b.texture;
   }

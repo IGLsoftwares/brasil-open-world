@@ -5,11 +5,16 @@
 import { VEHICLE_SPECS, randomPlate } from '../vehicles/VehicleSpecs.js';
 import { performance as measurePerf, partsValue } from '../vehicles/Tuning.js';
 
-export const GARAGE_SLOTS = 16;
+export const GARAGE_SLOTS = 26; // 16 do jogador + 10 dos presentes guardados
 /** O carro principal vem com o jogo; por isso não pode virar dinheiro na revenda. */
 export const MAIN_CAR = 'carro-principal';
 /** Carros que o jogador ganha: [marca na partida, id do veículo]. Quem já tinha partida salva recebe cada um uma única vez. */
 export const GIFTS = [['gtr', MAIN_CAR], ['gol', 'gol-quadrado'], ['mustang', 'mustang-gt'], ['huracan', 'huracan-v10'], ['carrera', 'porsche-911'], ['f599', 'ferrari-599']];
+/** Presentes que já chegam guardados na garagem (não ocupam vaga na rua nem pesam na cidade): [marca na partida, id do veículo, modelo, cor]. */
+export const STORED_GIFTS = [['c037', 'concept-037', 'c037', 0x7d3f22]];
+const GIFT_IDS = new Set([...GIFTS, ...STORED_GIFTS].map(([, id]) => id));
+/** O carro guardado, no mesmo formato de um veículo salvo. */
+export const storedCar = ([, id, type, color]) => ({ id, type, color, x: 0, z: 0, heading: 0, plate: randomPlate(), owned: true, fuel: VEHICLE_SPECS[type].fuelCap, dirt: 0, odo: 0, mods: {}, setup: {} });
 export const TEST_DRIVE_SECONDS = 150;
 export const RESALE = 0.62; // fração do preço de tabela na revenda
 export const MODS_RESALE = 0.5;
@@ -53,7 +58,7 @@ export class Dealership {
   }
 
   sell(entry) {
-    if (entry.data.id === MAIN_CAR) return { ok: false, reason: 'Este é o seu carro principal: não pode ser vendido' }; if (GIFTS.some(([, id]) => id === entry.data.id)) return { ok: false, reason: 'Este carro foi um presente: não pode ser vendido' };
+    if (entry.data.id === MAIN_CAR) return { ok: false, reason: 'Este é o seu carro principal: não pode ser vendido' }; if (GIFT_IDS.has(entry.data.id)) return { ok: false, reason: 'Este carro foi um presente: não pode ser vendido' };
     const value = resaleValue(entry.spec, entry.data);
     if (entry.where === 'rua') { if (this.game.player.vehicle === entry.v) return { ok: false, reason: 'Você está dirigindo este carro. Troque de carro para vendê-lo' }; this.game.vehicles.remove(entry.v); }
     else { const i = this.game.garage.findIndex((d) => d.id === entry.data.id); if (i < 0) return { ok: false, reason: 'Veículo não encontrado' }; this.game.garage.splice(i, 1); }

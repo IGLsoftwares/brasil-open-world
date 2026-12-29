@@ -3,8 +3,8 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.9.4 · **Última atualização:** 29/12/2026
-**Situação:** versão 0.9.4 (curvas e modos de direção), em teste pelo autor. Em seguida: Concept Car 037, novo formato da Huracán e os demais carros do repositório 3D-Models. Uno, Montana e L200 saíram da fila a pedido do autor.
+**Versão:** 0.10.0 · **Última atualização:** 29/12/2026
+**Situação:** série 0.10, com os carros do repositório 3D-Models entrando um a um, em teste pelo autor. Uno, Montana e L200 saíram da fila a pedido do autor.
 
 ## Regras do trabalho (pedidas pelo autor)
 
@@ -34,6 +34,30 @@
 
 O código fica em `IGLsoftwares/brasil-open-world` (GitHub) e o projeto `brasil-open-world` da Vercel está ligado a ele: cada envio à `main` atualiza o site.
 O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `public`.
+
+## O que mudou na 0.10 — carros do repositório 3D-Models
+
+O autor pediu todos os carros da lista de `Vivekkk-1/3D-Models`, sem mexer no que já estava pronto. Cada carro entra sozinho, testado e publicado antes do próximo.
+
+**De onde vem cada um.** Só o Concept 037 tem licença que deixa usar o arquivo (domínio público, segundo o autor). Os outros nove do repositório são proibidos para uso comercial ou trazem sinais de extração de outros jogos.
+Esses são desenhados do zero em código, pelas medidas publicadas, sem copiar a malha. De marca real entra só o nome, nunca o logotipo.
+
+| Carro | Situação |
+|---|---|
+| Concept 037 | pronto (0.10.0) |
+| Toyota Supra A80, Dodge Challenger R/T | na fila |
+| BMW M8, BMW M5, BMW X6M | na fila |
+| Ford GT40, Lancia 037 Stradale | na fila |
+| Bugatti Bolide, Tesla Roadster | na fila |
+
+**Como chegam ao jogador.** Guardados em "Sua garagem" (`STORED_GIFTS`, em `Dealership.js`), inclusive em partidas antigas, uma única vez e com aviso. Não ocupam rua, então a cidade custa o mesmo que antes.
+A garagem passou de 16 para 26 vagas: as 16 do jogador continuam livres.
+
+**Concept 037 (0.10.0)**
+- V12 biturbo de 800 cv, tração traseira, 0 a 100 km/h em 3,5 s, 341 km/h. Potência e desempenho são invenção do jogo: o carro só existe como desenho.
+- Três níveis de detalhe, porta e capô que abrem, interior e motor do jogo, 260 opções da oficina conferidas uma a uma.
+- Carro com menos de 1,20 m de altura leva o motorista reclinado (`headroom`): antes a cabeça furaria o teto.
+- Impressão digital dos 32 carros antigos comparada com a 0.9.3: nenhum mudou.
 
 ## O que mudou na 0.9.4 — curvas e modos de direção
 
@@ -361,7 +385,7 @@ O artefato jogável (privado) usa os mesmos arquivos; só o `index.html` muda, p
 
 ## Próximo passo
 
-1. Teste da 0.9.4 pelo autor, de preferência no celular (F3 ou Configurações → Gráficos → Painel de desempenho mostra o FPS).
+1. Teste da 0.10 pelo autor, de preferência no celular (F3 ou Configurações → Gráficos → Painel de desempenho mostra o FPS).
 2. Carros da lista de https://github.com/Vivekkk-1/3D-Models, um por vez e sem mexer no que já está pronto: Concept Car 037, depois o novo formato da Huracán (pedido do autor), Supra A80, Challenger R/T, BMW M8, M5 e X6M, GT40, Lancia 037, Bolide e Tesla Roadster.
    - Desse repositório, só dois arquivos têm licença clara para uso com crédito: Ferrari 599 GTO (Black Snow, CC BY 4.0), já no jogo, e Concept Car 037 (Unity Fan). BMW M8, BMW M5 e Supra são CC BY-NC; os demais têm sinais de extração de outros jogos. Para esses, o caminho é modelar do zero, como foi feito com o GT-R.
    - Os arquivos têm de 200 a 800 mil triângulos: precisam ser muito simplificados antes de entrar.

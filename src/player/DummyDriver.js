@@ -7,6 +7,8 @@ import { withLamps } from '../render/worldLight.js';
 
 const SKIN_TONES = [0xf1c8a5, 0xe0ac83, 0xc68863, 0xa86b46, 0x8a5233, 0x5e3a22], CLOTH_COLORS = [0xf5f5f5, 0x1d1d1f, 0xd62828, 0x1e6091, 0x2a9d8f, 0xf4a261, 0xffd166, 0x6a4c93, 0x009c3b, 0x8d99ae, 0x7f5539, 0xef476f];
 
+/** Do assento ao alto da cabeça, com as costas retas. */
+const TALL = 0.875;
 let geo = null; const mats = new Map();
 function build() {
   if (geo) return geo;
@@ -21,5 +23,7 @@ function build() {
 export function dummyDriver(v) {
   let h = 0; for (const c of v.id) h = (h * 31 + c.charCodeAt(0)) >>> 0; const skin = SKIN_TONES[h % SKIN_TONES.length], cloth = CLOTH_COLORS[(h >> 4) % CLOTH_COLORS.length], key = skin + ':' + cloth; let m = mats.get(key);
   if (!m) { m = new THREE.MeshStandardMaterial({ roughness: 0.8 }); const S = new THREE.Color(skin), T = new THREE.Color(cloth); m.onBeforeCompile = (sh) => { sh.uniforms.uS = { value: S }; sh.uniforms.uT = { value: T }; sh.vertexShader = 'attribute float part; varying float vPart;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvPart = part;'); sh.fragmentShader = 'uniform vec3 uS, uT; varying float vPart;\n' + sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb = vPart < 0.5 ? uS : vPart < 1.5 ? uT : vPart < 2.5 ? vec3(0.02,0.014,0.01) : vec3(0.03,0.045,0.08);'); }; m.customProgramCacheKey = () => 'dummy'; withLamps(m, 0.3); mats.set(key, m); }
-  const o = new THREE.Mesh(build(), m), mo = v.spec.style === 'moto'; o.position.copy(v.model.seat); if (mo) o.rotation.x = 0.35; return o;
+  const o = new THREE.Mesh(build(), m), mo = v.spec.style === 'moto'; o.position.copy(v.model.seat); if (mo) o.rotation.x = 0.35;
+  const r = v.model.headroom; if (r && r < TALL) { const a = Math.min(0.5, (TALL - r) * 2.6), top = TALL * Math.cos(a) - 0.095 * Math.sin(a); o.rotation.x = -a; o.scale.setScalar(Math.min(1, r / top)); } // carro muito baixo: o motorista vai deitado, como no de verdade
+  return o;
 }

@@ -6,6 +6,7 @@ A mesma lista aparece no jogo, em **Menu principal → Créditos**.
 |---|---|---|---|
 | Modelo "Car Concept" (base de Saetta 830, Vórtice V12, Vórtice Zero e Eletra Raio) | Eric Chadwick, 2024, Darmstadt Graphics Group GmbH — [glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Malha simplificada, proporções alteradas e logotipos removidos |
 | Modelo "Ferrari 599 GTO" (`public/models/f599.json`) | [Black Snow](https://sketchfab.com/BlackSnow02), [Sketchfab](https://sketchfab.com/3d-models/ferrari-599-gto-14b4f6d9f84d4e30be52a2158685d3ff) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Malha muito simplificada em três níveis, logotipos e aerofólio removidos; motor, rodas, emblema e peças da oficina são do jogo |
+| Modelo "Concept 037" (`public/models/c037.json`) | [Unity Fan](https://sketchfab.com/unityfan777), [Sketchfab](https://sketchfab.com/3d-models/free-concept-car-037-public-domain-cc0-646a3a31b0224379b6e767abc34d58dd) | Domínio público (CC0), segundo o autor | Malha muito simplificada em três níveis; interior, motor, rodas, emblema e peças da oficina são do jogo |
 | Texturas em `public/textures/` | [Poly Haven](https://polyhaven.com) | CC0 | Redimensionadas e convertidas para WebP |
 | Motores em rotação (`motor0` a `motor5`) | domasx2, [OpenGameArt](https://opengameart.org) | CC0 | — |
 | Motor pesado | nayckron, OpenGameArt | CC BY 3.0 | Recortado em laço |
@@ -24,5 +25,5 @@ Todo o resto é gerado pelo código do jogo: demais carros, prédios, turbo, buz
 Nenhum som, modelo, mapa, música ou logotipo foi copiado de outro jogo ou de fabricante real. Lojas, ruas, a cidade de Nova Aurora e as
 marcas dos carros são fictícias, com seis exceções: "Nissan" e "GT-R" são marcas da Nissan; "Volkswagen", "VW" e "Gol" são marcas da Volkswagen;
 "Ford" e "Mustang" são marcas da Ford; "Lamborghini" e "Huracán" são marcas da Lamborghini; "Porsche", "911" e "Carrera" são marcas da Porsche;
-"Ferrari" e "599 GTO" são marcas da Ferrari. São citadas só como nome dos carros. Os cinco primeiros modelos 3D foram feitos em código para este projeto e
-o da Ferrari vem do arquivo citado na tabela. Não há ligação com as empresas. Distribuir ou vender o jogo com esses nomes depende de licença.
+"Ferrari" e "599 GTO" são marcas da Ferrari. São citadas só como nome dos carros. Os cinco primeiros modelos 3D foram feitos em código para este projeto;
+os da Ferrari e do Concept 037 vêm dos arquivos citados na tabela. Não há ligação com as empresas. Distribuir ou vender o jogo com esses nomes depende de licença.

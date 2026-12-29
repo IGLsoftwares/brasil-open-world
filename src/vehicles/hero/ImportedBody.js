@@ -5,6 +5,7 @@
  */
 import * as THREE from 'three';
 import { CarGeo, K } from '../CarGeo.js';
+import { interior } from '../CarBody.js';
 import { buildBay } from '../EngineBay.js';
 import { rollCage, underbody } from '../RaceParts.js';
 import { lerp, clamp } from './Surface.js';
@@ -44,18 +45,20 @@ export function buildImported(spec, D, kit = {}, q = 2) {
   const m = files.get(D.file), hi = q === 2, mid = q > 0, lod = 2 - q, { W, H, wheelR: R } = spec, aF = spec.wheelBase / 2, aR = -aF, Ra = D.arch, [zR, zF] = m.z, sideT = reader(m, 'side'), topT = reader(m, 'top'), frontT = reader(m, 'front'), rearT = reader(m, 'rear');
   // ---- para-lamas da oficina: alargam a lataria só em volta das rodas
   const wide = [0, 0.04, 0.075][kit.fenders || 0], near = (z) => Math.exp(-(((z - aF) / 0.44) ** 6)) + Math.exp(-(((z - aR) / 0.5) ** 6)), push = wide ? (x, z) => wide * clamp((x - 0.74) / 0.18, 0, 1) * near(z) : null;
-  const roofK = [K.paint2, K.carbon, K.gloss, K.paint2][kit.roof || 0], body = roofK === K.paint2 ? null : (k) => (k === K.paint2 ? roofK : k), hoodE = kit.hood === 3 ? (k) => (k === K.paint ? K.carbon : k) : null, P = (name, e, w) => part(m, lod, name, e, w);
+  const roofK = [K[D.roof || 'paint2'], K.carbon, K.gloss, K.paint2][kit.roof || 0], body = roofK === K.paint2 ? null : (k) => (k === K.paint2 ? roofK : k), hoodE = kit.hood === 3 ? (k) => (k === K.paint ? K.carbon : k) : null, P = (name, e, w) => part(m, lod, name, e, w);
   // ---- medidas usadas pelo resto do jogo
-  const xSide = (z, y) => sideT(z, y) + wide * near(z), [cx, cy, cz] = m.steer.at, S = D.seat;
+  const xSide = (z, y) => sideT(z, y) + wide * near(z), own = !m.steer, seatZ = (D.cabinZ ?? D.cowlZ) - 1.03, cush = Math.max(D.yb + 0.2, Math.min(H - 1.02, D.beltY * 0.55)), S = own ? [W * 0.2, cush, seatZ] : D.seat, [cx, cy, cz] = own ? [W * 0.2, Math.min(D.beltY - 0.03, cush + 0.5), seatZ + 0.5] : m.steer.at; // sem cabine no arquivo (own), entra o interior do jogo
   const f = { L: spec.L, W, H, wb: spec.wheelBase, R, yb: D.yb, yc: R, zF, zR, aF, aR, Ra, zWS: D.cowlZ, zRG: D.deckZ, zRF: -0.15, zRR: -0.95, zDF: D.door.z0, zDR: D.door.z1, doorY: D.door.y, roofY: H - 0.012, driverX: cx, Wf: 0.8, Wr: 0.86,
     halfW: (z) => xSide(z, 0.5), top: (z) => topT(z, 0), shoulder: (z) => topT(z, 0.7), low: () => D.yb, xSide, frontZ: (x, y) => frontT(Math.min(Math.abs(x), D.xF), y), rearZ: (x, y) => rearT(Math.min(Math.abs(x), D.xR), y),
     cab: (s, t) => { const z = lerp(lerp(D.cabin.base[0], D.cabin.base[1], s), lerp(D.cabin.roof[0], D.cabin.roof[1], s), t), x = lerp(D.cabin.x[0], D.cabin.x[1], t); return [x, lerp(D.beltY, topT(z, x * 0.96), t), z]; }, flare: () => 0, warp: (x, y, z) => z, lowF: D.yb, lowR: D.yb,
-    cluster: D.cluster.at, clusterSize: D.cluster.size, clusterTilt: D.cluster.tilt, screen: null, ...D.marks };
+    ...(own ? {} : { cluster: D.cluster.at, clusterSize: D.cluster.size, clusterTilt: D.cluster.tilt }), screen: null, ...D.marks };
   // ---- montagem: metade esquerda + espelho; porta e capô ficam soltos só no nível de perto
   const B = new CarGeo(), G = { body: B, glass: new CarGeo() }, both = (to, g) => to.add(g).add(g, MIRROR), door = P('door', null, push), doorGlass = P('door_g');
   both(B, P('half', body, push)); B.add(P('full')); both(G.glass, P('half_g')); B.add(door, MIRROR); G.glass.add(doorGlass, MIRROR);
   if (hi) { G.door = door; G.doorGlass = doorGlass; G.hood = both(new CarGeo(), P('hood', hoodE)); } else { B.add(door); G.glass.add(doorGlass); both(B, P('hood', hoodE)); }
-  if (mid) G.steer = P('steer'); // o volante gira: fica sempre à parte
+  if (mid && !own) G.steer = P('steer'); // o volante gira: fica sempre à parte
+  const shape = { ...D.shape, cowl: D.beltY - 0.03, crown: 0.03, drop: 0.06 };
+  if (mid && own) { const fi = { ...f, zWS: D.cabinZ ?? D.cowlZ, zRG: D.cabinBack, aF: m.hood.back + Ra + 0.02, /* o cofre começa logo à frente do painel */ halfW: (z) => Math.min(xSide(z, 0.5), 0.85), top: (z) => Math.min(topT(z, 0.8) - 0.02, D.beltY) }; interior(G, fi, shape, spec, hi); Object.assign(f, { cluster: fi.cluster, screen: fi.screen, shifter: fi.shifter }); }
   if (!mid) for (const [x, y, z, r, k, rot] of D.farLamps) B.lathe(x, y, z, k === 'brake' ? [[0, 0.001], [0, r]] : [[0, r], [0, 0.001]], 8, K[k], { axis: 'z', mirror: true, rot }); // de longe, um disco basta para a luz aparecer
   // ---- peças da oficina: o mesmo kit dos outros carros, apoiado no contorno do modelo
   const hw = (z) => { const w = m.hood.w; let i = 0; while (i < w.length - 2 && w[i + 1][0] < z) i++; return lerp(w[i][1], w[i + 1][1], clamp((z - w[i][0]) / (w[i + 1][0] - w[i][0]), 0, 1)); };
@@ -69,5 +72,5 @@ export function buildImported(spec, D, kit = {}, q = 2) {
   heroKit(c);
   if (hi) underbody(B, f, { drive: spec.drive, floor: kit.floor, tips: exhaustPoints(c), side: kit.exhaustTip === 4, big: kit.exhaustTip === 5 || kit.exhaustTip === 6 ? 2 : 1 });
   if (kit.rollcage && mid) rollCage(B, { ...f, top: (z) => Math.min(topT(z, 0.5), D.beltY) }, S[2], kit.rollcage, kit.cage, hi);
-  return { groups: G, f, shape: { ...D.shape, cowl: D.beltY - 0.03, crown: 0.03, drop: 0.06 }, hero: true, points: { seat: S, lean: 0.42, wheel: [cx, cy, cz], wheelTilt: m.steer.tilt, wheelR: D.wheelR, pedals: [cx, D.yb + 0.12, cz + 0.45], door: [xSide(D.door.z0, 0.6), 0.6, D.door.z0], doorOut: [W / 2 + 0.62, 0, lerp(D.door.z0, D.door.z1, 0.55)], belt: D.beltY - 0.03, exhaust: exhaustPoints(c), hoodZ: [D.cowlZ, zF], roof: [f.roofY, 0.1, -1] } };
+  return { groups: G, f, shape, hero: true, points: { seat: S, lean: 0.42, ...(own ? { headroom: H - 0.05 - S[1] } : {}), wheel: [cx, cy, cz], wheelTilt: own ? 0.42 : m.steer.tilt, wheelR: own ? 0.178 : D.wheelR, pedals: [cx, D.yb + 0.12, own ? seatZ + 0.87 : cz + 0.45], door: [xSide(D.door.z0, 0.6), 0.6, D.door.z0], doorOut: [W / 2 + 0.62, 0, lerp(D.door.z0, D.door.z1, 0.55)], belt: D.beltY - 0.03, exhaust: exhaustPoints(c), hoodZ: [D.cowlZ, zF], roof: [f.roofY, 0.1, -1] } };
 }

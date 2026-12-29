@@ -27,7 +27,7 @@ import { MODEL_FILES } from '../vehicles/VehicleModel.js';
 import { Instruments } from '../vehicles/Instruments.js';
 import { Wallet } from '../economy/Wallet.js';
 import { Workshop } from '../economy/Workshop.js';
-import { Dealership, GARAGE_SLOTS, GIFTS } from '../economy/Dealership.js';
+import { Dealership, GARAGE_SLOTS, GIFTS, STORED_GIFTS, storedCar } from '../economy/Dealership.js';
 import { AudioManager } from '../audio/AudioManager.js';
 import { Radio } from '../audio/Radio.js';
 import { MODES } from '../sim/CarPhysics.js';
@@ -148,7 +148,7 @@ export class Game {
 
   // ================================================================== partida
   resetWorld() {
-    this.race.cleanup(); this.traffic.clear(); this.fx.clear(); this.instruments.attach(null); this._leaveVehicle(); this.garage = []; this.flags = Object.fromEntries(GIFTS.map(([k]) => [k, true])); this.vehicles.clear(); this.vehicles.spawnFromLayout(this.layout.parking); this.workshop.restore(null); this.wallet = new Wallet(); this.hud.setMoney(this.wallet); this.hud.setTimer(null); this.setWaypoint(null); this.radio.set(-1);
+    this.race.cleanup(); this.traffic.clear(); this.fx.clear(); this.instruments.attach(null); this._leaveVehicle(); this.garage = STORED_GIFTS.map(storedCar); this.flags = Object.fromEntries([...GIFTS, ...STORED_GIFTS].map(([k]) => [k, true])); this.vehicles.clear(); this.vehicles.spawnFromLayout(this.layout.parking); this.workshop.restore(null); this.wallet = new Wallet(); this.hud.setMoney(this.wallet); this.hud.setTimer(null); this.setWaypoint(null); this.radio.set(-1);
     const s = this.layout.spawn; this.player.place(s.x, s.z, s.heading); this._before = null; this.env.fixed = false; this.env.minutes = Settings.data.cityTime === 'noite' ? 1200 : 600; this.env.day = 1; this.env.setWeather('limpo', true); Object.assign(this.cam, { yaw: s.heading - 1.05, pitch: -0.12, zoom: 1, carCam: 'longe' }); this.drift = { score: 0, combo: 0, comboT: 0, mult: 1, show: 0 }; this.raceEnd = null; this.fuelWarn = false;
   }
   loadState(d) {
@@ -162,6 +162,7 @@ export class Game {
       if (this.flags[flag]) continue; this.flags[flag] = true; const p = this.layout.parking.find((x) => x.id === id); if (!p || this.vehicles.byId(id) || this.garage.some((c) => c.id === id)) continue;
       const v = this.vehicles.spawn(p.type, { ...this.dealer.freeSpot(p), color: p.color, owned: true, id }); this._newCar = { x: v.pos.x, z: v.pos.z, type: p.type, n: (this._newCar?.n || 0) + 1 };
     }
+    this._stored = 0; for (const g of STORED_GIFTS) { if (this.flags[g[0]]) continue; this.flags[g[0]] = true; if (!this.vehicles.byId(g[1]) && !this.garage.some((c) => c.id === g[1])) { this.garage.push(storedCar(g)); this._stored++; } }
   }
   /** O jogador está sempre ao volante. Sem carro (partida antiga salva a pé, carro guardado), assume o mais próximo dos seus. */
   _ensureCar() {

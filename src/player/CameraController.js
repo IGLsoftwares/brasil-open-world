@@ -28,7 +28,7 @@ export class CameraController {
   /** Próxima câmera. Devolve o nome para exibir. */
   toggleMode() { this.relYaw = this.relPitch = 0; const i = CAR_CAMS.findIndex((c) => c.id === this.carCam), n = CAR_CAMS[(i + 1) % CAR_CAMS.length]; this.carCam = n.id; this.snap(); return n.label; }
   /** Altura dos olhos: a partir do banco e do encosto de cada carroceria; na moto, o corpo vai à frente do banco. */
-  _seatEye(m) { const s = m.seat, l = m.seatLean || 0; if (m.spec.style === 'moto') { const k = Math.max(0, -l - 0.12); return tmp.set(s.x, s.y + 0.62 - k * 0.11, s.z + 0.32 + k * 0.118); } return tmp.set(s.x, s.y + 0.7, s.z + (l > 0.5 ? 0.175 : 0.058 - l * 0.062)); }
+  _seatEye(m) { const s = m.seat, l = m.seatLean || 0; if (m.spec.style === 'moto') { const k = Math.max(0, -l - 0.12); return tmp.set(s.x, s.y + 0.62 - k * 0.11, s.z + 0.32 + k * 0.118); } return tmp.set(s.x, s.y + (m.headroom ? Math.min(0.7, m.headroom - 0.06) : 0.7), s.z + (l > 0.5 ? 0.175 : 0.058 - l * 0.062)); }
   addShake(a) { this.trauma = Math.min(1, this.trauma + a); }
   /** Tranco curto (troca de marcha, nitro): empurra uma mola que volta sozinha ao lugar. */
   punch(a) { this.punchV = clamp(this.punchV + a * 14, -30, 30); }

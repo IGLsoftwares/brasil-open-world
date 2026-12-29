@@ -29,6 +29,11 @@
 | 6 | Pós-processamento: contraste, vinheta, cor | parte feita na 0.6 (mapeamento tonal, exposição, sombras frias, grão) |
 | 7 | Garagem com 7 carros (GT-R, Gol quadrado, Lamborghini, Mustang, Uno, Montana, L200 Triton) | GT-R e Gol prontos; dimensões dos sete em `docs/DIMENSOES.md` |
 
+## Publicação
+
+O código fica em `IGLsoftwares/brasil-open-world` (GitHub) e o projeto `brasil-open-world` da Vercel está ligado a ele: cada envio à `main` atualiza o site.
+O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `public`.
+
 ## O que mudou na 0.7
 
 **Volkswagen Gol GTI quadrado** (`src/vehicles/hero/gol.js`), pedido pelo autor

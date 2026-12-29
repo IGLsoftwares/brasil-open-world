@@ -1,0 +1,162 @@
+# Progresso — Brasil Open World
+
+> **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
+> Atualize no fim de cada etapa.
+
+**Versão:** 0.7 · **Última atualização:** 28/12/2026
+**Situação:** versão 0.7 pronta (Gol quadrado), **esperando o teste do autor**. Depois dela, o próximo carro da garagem é o Lamborghini Huracán.
+
+## Regras do trabalho (pedidas pelo autor)
+
+1. Uma etapa por vez; na Etapa 7, um carro por vez. No fim de cada uma, dizer o que mudou e como testar, e esperar o teste.
+2. Não remover nenhuma função existente: menu, garagem, configurações, telemetria.
+3. Se algo quebrar: parar, dizer a causa e corrigir antes de seguir.
+4. Se uma etapa ameaçar o desempenho, avisar **antes** de aplicar.
+5. Reaproveitar materiais e iluminação. Se um modelo pesar, simplificar primeiro o que não se vê.
+6. Não dizer que algo está pronto sem testar. Nada de botão sem função.
+7. Prioridade: jogabilidade dos carros, de todos os veículos, antes dos personagens.
+8. Todo ajuste de tela vale para celular, tablet, notebook e PC.
+
+## Etapas
+
+| # | Etapa | Situação |
+|---|---|---|
+| 1 | Modelo do Nissan GT-R | pronta, em teste pelo autor |
+| 2 | Materiais: verniz, vidros, plástico fosco, metal | parte feita na 0.6 (brilho do verniz, reflexo do túnel na pintura) |
+| 3 | Iluminação: sol, sombras suaves, nuvens, reflexos | parte feita na 0.6 (sombras de contato, luz do túnel, reflexo embaixo do carro) |
+| 4 | Cenário: rodovia elevada, guard-rail, placas, postes, névoa | parte feita na 0.6 (asfalto, faixas gastas, prédios); falta a rodovia elevada |
+| 5 | Câmera e velocidade: atraso, tremida, desfoque nas bordas, motor | a fazer |
+| 6 | Pós-processamento: contraste, vinheta, cor | parte feita na 0.6 (mapeamento tonal, exposição, sombras frias, grão) |
+| 7 | Garagem com 7 carros (GT-R, Gol quadrado, Lamborghini, Mustang, Uno, Montana, L200 Triton) | GT-R e Gol prontos; dimensões dos sete em `docs/DIMENSOES.md` |
+
+## O que mudou na 0.7
+
+**Volkswagen Gol GTI quadrado** (`src/vehicles/hero/gol.js`), pedido pelo autor
+- Modelado em código com as medidas reais: 3,85 m, frente com faróis retangulares, setas no canto, faróis de longo alcance e neblina, dois tons azul e prata com friso
+  azul, "GTi" na lateral, lanternas fumê, placa com moldura preta, aerofólio na tampa, rodas com furos em gota, escape duplo de um lado, antena e limpadores.
+- Capô e portas abrem, com motor 2.0 no cofre. Aceita todas as peças, pinturas, adesivos, danos e a câmera interna.
+- Física: 120 cv, tração dianteira, câmbio manual de cinco marchas, sem ABS, controle de tração ou de estabilidade. 0 a 100 em 9,1 s, máxima de 183 km/h.
+- Espera na vaga atrás do GT-R no jogo novo. Partidas antigas o recebem uma única vez, ao continuar. Como foi presente, esse Gol não pode ser vendido. Também está
+  na concessionária (Populares, R$ 89.000), na Corrida rápida e na exposição. Não aparece no trânsito, por causa do peso do modelo.
+
+**Conserto: "Cor secundária" da oficina não fazia nada nos carros**
+- Só o ônibus usava essa cor. Agora ela pinta a faixa de baixo e os para-choques do Gol, e o **teto em duas cores** (Visual, Teto, "Cor secundária") nos demais carros. Onde
+  não há segunda cor, a oficina avisa em vez de mostrar um controle sem efeito.
+
+**Verificado:** o GT-R saiu idêntico ao da 0.6 (geometria comparada nos três níveis de detalhe) e a ficha dos outros 26 veículos não mudou.
+
+## O que mudou na 0.6
+
+**Painel de velocidade**
+- Conta-giros redondo no canto superior direito, com velocidade, marcha, turbo, nitro, combustível, temperatura e avisos. Não fica mais no meio da tela.
+- Tamanho e posição próprios para celular em pé e deitado, tablet, notebook e PC.
+
+**Suspensão simulada em todos os veículos** (`src/sim/CarPhysics.js`)
+- Cada roda sobe e desce sozinha, com mola, amortecedor de compressão e de retorno, barra estabilizadora e fim de curso.
+- A carroceria mergulha na freada, levanta na arrancada e inclina na curva. Lombada, guia, terra e buraco aparecem no carro.
+
+**Oficina**
+- Câmera refeita: cada aba mostra a parte do carro em que você está mexendo, há novas vistas (rodas, motor, aerofólio, escapamento, interior, por baixo, de cima) e o carro não
+  some mais atrás do painel.
+- Elevador, porta, faróis e som do motor na barra da oficina. O capô abre e mostra o motor, que muda com as peças.
+- As peças passam por uma prévia: você vê no carro, vê o que muda nos números e instala tudo de uma vez ou desfaz.
+- Sete peças de desempenho novas: eixo do turbo, válvula de alívio, anti-lag, volante do motor, largura dos pneus, ângulo de esterço e assoalho plano.
+- Seis itens visuais novos: aletas dianteiras, acabamento do aerofólio, faixa no pneu, gaiola pintada, cor dos faróis e cor das lanternas. Mais aerofólios, rodas, ponteiras
+  e seis pinturas de corrida.
+- Aba Acerto com 41 ajustes (eram 24): pressão do turbo por marcha, relação de cada marcha, diferencial, convergência, amortecedores… Mostra se o carro sai de frente ou de traseira,
+  tem seis acertos prontos e guarda os seus.
+
+**Imagem**
+- Mapeamento tonal com exposição que se adapta, sombras frias e grão de filme.
+- Sombras de contato embaixo do carro e nos cantos, reflexo do carro no asfalto, rastro das lanternas na pista, luz rebatida nas paredes do túnel e túnel refletido na pintura.
+- A fumaça dos pneus estourava em branco no perfil Baixa (celular). Corrigido.
+
+**Cidade**
+- Asfalto com granulação, remendos, trincas, faixas gastas e marcas de pneu. As marcas que você deixa ficam na pista.
+- Fachadas com textura própria, sujeira de chuva e profundidade nas janelas.
+
+## O que mudou na 0.5
+
+**Etapa 1 — GT-R**
+- Carroceria em superfície curva contínua, com 4,71 m × 1,90 m: capô longo, cabine recuada, traseira larga.
+- Aberturas recortadas de verdade: grade, faróis com projetores, quatro lanternas redondas, saída de ar, difusor com aletas, placa.
+- Quatro saídas de escape em dois pares, aerofólio com brake light, retrovisores e maçanetas embutidas.
+- Rodas de sete raios duplos, pneu com quatro sulcos e blocos, disco perfurado e pinça.
+- Três níveis de detalhe. Aceita as peças da oficina, danos, adesivos, cor, porta aberta e câmera interna.
+- É o carro principal: espera ao lado do jogador no jogo novo e é o padrão da Corrida rápida, da concessionária e da exposição. Partidas antigas o
+  recebem uma única vez, ao continuar. O Pópi e o Kaze RS seguem no jogo. O carro principal não pode ser vendido.
+
+**Direção e provas**
+- Launch control refeito: o turbo enche parado e a saída tem tração de verdade (tabela abaixo).
+- Modo **Arrancada**, dragódromo (402 m e 201 m) e endurance (6 h e 12 h).
+- Correções de câmera, toque, controle e textos.
+
+**Consertos achados no caminho**
+- As portas de todos os carros abriam para dentro da cabine; agora abrem para fora.
+- Pintura branca estourava de luz na loja e na garagem; o refletor agora se ajusta à cor.
+
+## Números medidos (física do jogo, modo Arcade, 0 a 100 km/h com launch)
+
+| Carro | 0.4 | 0.5 |
+|---|---|---|
+| Nissan GT-R | não existia | 2,90 s (sem launch, 3,20 s) |
+| Kaze RS | 3,42 s | 2,80 s |
+| Kaze Rally S | 5,62 s | 4,48 s |
+| Kaze K15 | 5,77 s | 5,07 s |
+| Falke 9R | 2,77 s | 2,30 s |
+
+GT-R: 570 cv, 754 Nm, tração integral, 1.752 kg, 312 km/h de máxima, 402 m em 10,34 s no dragódromo (modo Arrancada, pneus quentes).
+
+**Peso do modelo (triângulos):** em Alta/Ultra, de perto, 42.112 na carroceria e 8.872 por roda, só até 26 m da câmera. Em Baixa/Média (celular),
+13.124 e 2.088. Para comparar, o Kaze RS tem 22.712 e 2.856 em Alta. O Gol, com carroceria, vidros e interior, tem 41.868 em Alta e 10.968 em Baixa/Média, contra
+46.072 e 13.144 do GT-R na mesma conta: 9% e 17% a menos.
+
+## Decisões
+
+- **Carros realistas ficam em `src/vehicles/hero/`.** `Surface.js` (superfície e recortes), `HeroBody.js` (montagem), `HeroWheel.js`
+  (rodas), `HeroKit.js` (peças da oficina) e um arquivo de medidas por carro (`gtr.js`, `gol.js`). Os carros da Etapa 7 usam a mesma base.
+- **Como ligar um carro novo:** ficha em `VehicleSpecs.js` com `hero: 'id'`, medidas em `hero/id.js` e registro em `HEROES`, no `VehicleModel.js`.
+- **Mesma interface dos carros antigos**, para portas, interior, oficina e danos funcionarem sem código duplicado.
+- **Nome real, sem logotipo.** Os emblemas são próprios: um "R" no GT-R e um "G" no Gol. O nome fica em `name`, `badge` e nas marcas `nissan` e `volks` de `VehicleSpecs.js`. Distribuir ou
+  vender o jogo com nomes de marcas reais depende de licença.
+- **Textos:** o português é a chave; inglês e espanhol ficam em `src/core/lang/textos.js`.
+- **Salvamento:** formato continua na versão 3; o campo `flags` é opcional. Partidas da 0.5 e da 0.6 abrem na 0.7.
+- **Carros de presente:** a lista `GIFTS`, em `Dealership.js`, diz quais carros entram em partidas antigas, uma vez cada.
+- **Dimensões reais** ficam em `docs/DIMENSOES.md`, com as fontes. Os modelos são desenhados em código: modelos prontos da internet pedem licença.
+- **Superesportivos do modelo "Car Concept"** (Saetta, Vórtice, Zero, Raio) não aceitam teto, altura nem gaiola: a malha é única.
+
+## Pendências conhecidas
+
+- **Não existe "painel de desenvolvedor" neste projeto.** Há telemetria (`Y`) e contador de FPS (Configurações). Confirmar com o autor se ele quer que
+  seja criado ou se está em outra cópia do jogo.
+- Taxa de quadros, celular, controle e volante reais ainda não foram testados: o ambiente de teste não tem placa de vídeo nem aparelhos.
+- Safari e Firefox não testados.
+
+## Como testar
+
+```bash
+npm start
+```
+
+```bash
+npm run check
+```
+
+```bash
+npm run test:physics
+```
+
+Depois, no navegador:
+
+1. **Novo jogo ou Continuar:** o Gol está na vaga atrás do GT-R (em partida antiga, o GPS leva até ele).
+2. **Dirija** no modo Racing: ele é leve, sai de frente se entrar rápido demais e não tem ajuda eletrônica.
+3. **Oficina do Jorge:** abra capô e porta, instale turbo e aerofólio, troque a Cor secundária e o teto em duas cores.
+4. **Corrida rápida → VW Gol GTI Quadrado → Largar.**
+5. **Configurações → Gráficos:** *Sombras de contato* e *Granulado de filme* ligam e desligam.
+
+O artefato jogável (privado) usa os mesmos arquivos; só o `index.html` muda, porque carrega o Three.js de uma CDN.
+
+## Próximo passo
+
+Receber o teste da 0.7 e corrigir o que o autor apontar. Depois, o **Lamborghini Huracán** (Etapa 7, carro 2), com as medidas de `docs/DIMENSOES.md`, e esperar o teste
+antes do Mustang.

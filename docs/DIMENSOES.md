@@ -1,0 +1,76 @@
+# Dimensões reais dos carros da garagem
+
+Pesquisa feita em dezembro de 2026 para a Etapa 7 (garagem com vários carros). Medidas em milímetros, peso em quilos.
+Quando duas fontes não concordam, as duas medidas aparecem. O modelo 3D de cada carro é desenhado em código a partir destas
+medidas: nenhum modelo de terceiros foi baixado.
+
+## Resumo
+
+| | Nissan GT-R (R35, 2017 em diante) | Volkswagen Gol GTI 2.0 (1989 a 1994) | Lamborghini Huracán LP 610-4 | Ford Mustang GT 5.0 (S550) | Fiat Uno Mille | Chevrolet Montana 1.8 (2004) | Mitsubishi L200 Triton 3.2 HPE |
+|---|---|---|---|---|---|---|---|
+| Comprimento | 4.710 | 3.849 (CL e GL: 3.810) | 4.459 | 4.784 | 3.692 | 4.436 | 5.115 |
+| Largura sem espelhos | 1.895 | 1.601 | 1.924 | 1.916 | 1.548 | 1.646 | 1.800 a 1.815 |
+| Largura com espelhos | não encontrada | não encontrada | 2.236 | 2.080 | não encontrada | 1.954 | não encontrada |
+| Altura | 1.370 | 1.350 (1990: 1.355) | 1.165 | 1.381 (outra fonte: 1.371) | 1.445 | 1.456 (off-road: 1.490) | 1.780 |
+| Entre-eixos | 2.780 | 2.358 | 2.620 | 2.720 | 2.361 | 2.714 | 3.000 |
+| Bitola dianteira / traseira | 1.590 / 1.600 | 1.364 / 1.384 | 1.668 / 1.620 | 1.582 / 1.648 | 1.337 / 1.357 | 1.417 / 1.440 | 1.520 / 1.515 |
+| Vão livre | 105 a 109 | não encontrado | não encontrado | 143 | não encontrado | 153 | 220 |
+| Peso | 1.740 a 1.752 | 997 (1989 e 1990) a 1.025 (1994) | 1.422 seco, 1.474 vazio | 1.659 a 1.720 | 790 a 810 | 1.116 a 1.150 | **não encontrado** (cerca de 1.900 é estimativa) |
+| Pneus dianteiros | 255/40 ZRF20 | 185/60 R14 | 245/30 R20 | 255/40 R19 | 145/80 R13 | 175/70 R14 | 265/70 R16 |
+| Pneus traseiros | 285/35 ZRF20 | 185/60 R14 | 305/30 R20 | 275/40 R19 | 145/80 R13 | 175/70 R14 | 265/70 R16 |
+
+## Detalhes de cada um
+
+**Nissan GT-R.** O comprimento mudou com os anos: 4.655 (2007), 4.680 (2010) e 4.710 (2017 em diante). O jogo usa o último.
+
+**Volkswagen Gol GTI.** O "quadrado": primeira geração, com a frente reestilizada, vendido como GTI de 1989 a 1994. Motor AP-2000 de 1.984 cm³ com
+injeção, 120 cv a 5.600 rpm e 18,4 kgfm a 3.200 rpm, cinco marchas, tração dianteira, tanque de 55 L. As fontes dão máxima de 174 (teste) a 185 km/h e 0 a 100
+entre 8,8 e 10,4 s. O pneu está confirmado para o GTS de 1990, que usa a mesma medida. Uma fonte lista entre-eixos de 2.470 para 1994: é o do Gol da
+geração seguinte e foi descartado. O vão livre e o número de furos da roda não foram encontrados; o jogo usa 174 mm e 10 furos, a olho.
+
+**Lamborghini Huracán.** Motor central traseiro V10 5.2, 610 cv, tração integral.
+
+**Ford Mustang GT.** Geração S550, motor V8 5.0, tração traseira. É a geração das lanternas em três barras verticais.
+
+**Fiat Uno Mille.** Os de 1990 a 1994 têm 3.644 de comprimento. Alguns saíram com pneus 165/70 R13. Tanque de 50 L, porta-malas de 290 L.
+
+**Chevrolet Montana 1.8.** 114 cv, 0 a 100 km/h em 10,2 s, máxima de 180 km/h, tanque de 52 L. Caçamba de 1.143 L e 735 kg de carga.
+
+**Mitsubishi L200 Triton 3.2 HPE.** Turbodiesel 4M41 de 180 cv e 38 kgfm. Ângulo de entrada de 39° e central de 27°. Caçamba de 788 L e
+cerca de 1.005 a 1.015 kg de carga. Com acessórios, em 2014, o comprimento chega a 5.265.
+
+## Conferência do GT-R que já está no jogo
+
+Medido no próprio modelo 3D, dentro do jogo:
+
+| | Real | Modelo | Diferença |
+|---|---|---|---|
+| Comprimento | 4.710 | 4.717 | +7 |
+| Largura | 1.895 | 1.925 | +30 |
+| Altura | 1.370 | 1.368 | -2 |
+| Entre-eixos | 2.780 | 2.780 | 0 |
+| Bitola | 1.590 / 1.600 | 1.594 / 1.594 | +4 / -6 |
+| Peso na física | 1.752 | 1.752 | 0 |
+
+## Conferência do Gol que já está no jogo
+
+| | Real | Modelo | Diferença |
+|---|---|---|---|
+| Comprimento | 3.849 | 3.850 | +1 |
+| Largura | 1.601 | 1.613 | +12 |
+| Altura | 1.350 | 1.348 | -2 |
+| Entre-eixos | 2.358 | 2.358 | 0 |
+| Bitola | 1.364 / 1.384 | 1.374 / 1.374 | +10 / -10 |
+| Peso na física | 997 a 1.025 | 1.000 | dentro da faixa |
+| 0 a 100 km/h | 8,8 a 10,4 s | 9,1 s | dentro da faixa |
+| Velocidade máxima | 174 a 185 km/h | 183 km/h | dentro da faixa |
+
+## Fontes
+
+- Nissan GT-R: [Nissan Heritage Collection](https://www.nissan-global.com/EN/HERITAGE_COLLECTION/418_nissan_gt-r.html), [auto-data 2007](https://www.auto-data.net/en/nissan-gt-r-r35-3.8-v6-485hp-awd-dct-841), [auto-data 2010](https://www.auto-data.net/en/nissan-gt-r-r35-facelift-2010-3.8-v6-550hp-awd-dct-17838), [auto-data 2023](https://www.auto-data.net/en/nissan-gt-r-r35-facelift-2023-3.8-v6-565hp-awd-dct-47194)
+- Volkswagen Gol GTI (lidas pelo resumo da busca, porque a rede do ambiente bloqueia os sites): [Ficha Completa 1990](https://www.fichacompleta.com.br/carros/volkswagen/gol-gti-2-0-1990), [Ficha Completa 1990 e 1994](https://www.fichacompleta.com.br/carros/comparativo/gol-gti-2-0-1990-vs-gol-gti-2-0-1994), [Ficha Completa 1989 e 1992](https://www.fichacompleta.com.br/en/carros/comparativo/gol-gti-2-0-1989-vs-gol-gti-2-0-1992), [JK Carros GTi 1989](https://jkcarros.com.br/?p=4405), [JK Carros GTS 1990](https://jkcarros.com.br/?p=7763), [Car.blog.br 1989 e 1990](https://www.car.blog.br/1990/03/volkswagen-gol-gti-1989-e-1990-detalhes.html), [Autoentusiastas](https://autoentusiastas.com.br/?p=138596), [Revista Carro](https://revistacarro.com.br/gol-gti-o-sonho-de-consumo-dos-anos-90/), [Autopapo](https://autopapo.com.br/noticia/historia-vw-gol-quadrado/)
+- Lamborghini Huracán: [LamboCars](https://lambocars.com/huracan-lp610-4-specs-performance/), [auto-data](https://www.auto-data.net/en/lamborghini-huracan-lp-610-4-5.2-v10-610hp-awd-ldf-22766), [ZePerfs](https://zeperfs.com/en/fiche5170-lamborghini-huracan-lp-610-4.htm), [CarsGuide](https://www.carsguide.com.au/lamborghini/huracan/car-dimensions/2015)
+- Ford Mustang GT: [Paul Tan](https://paultan.org/research/ford/mustang/s550/gt-5.0-2018/), [ZePerfs](https://zeperfs.com/en/fiche5921-ford-mustang-gt-v8-5-0.htm), [CarExpert](https://www.carexpert.com.au/ford/mustang/2015-gt-5l-coupe-rwd-petrol-manual-jogkwafo20150303), [Yahoo Autos](https://autos.yahoo.com/2016-ford-mustang-gt-180000991.html)
+- Fiat Uno Mille: [Carzin](https://carzin.com.br/fiat/carros/uno-mille/2008/ficha-tecnica/), [Car.blog.br](https://www.car.blog.br/2020/10/fiat-uno-mille-1990-1994-fotos-consumo.html), [Carro.blog.br](https://carro.blog.br/fiat-uno-mille-economy-1-0-2012-preco-ficha-tecnica-consumo-equipamentos-e-fotos-compacto-faz-ate-146-km-l-e-e-ideal-para-o-dia-a-dia-na-cidade.html?tipo=amp)
+- Chevrolet Montana: [Ficha Completa](https://www.fichacompleta.com.br/carros/comparativo/montana-sport-1-8-2004-vs-montana-sport-1-8-2006), [Carzin](https://carzin.com.br/chevrolet/carros/montana/2004/ficha-tecnica/), [heycar](https://heycar.com.br/ficha-tecnica/ficha-tecnica-completa-do-chevrolet-montana-1-8-2004), [auto-data](https://www.auto-data.net/en/chevrolet-montana-i-sport-1.8-112-114hp-flexpower-48835)
+- Mitsubishi L200 Triton: [Ficha Completa 2018](https://www.fichacompleta.com.br/carros/mitsubishi/l200-triton-hpe-3-2-turbo-2018), [Ficha Completa 2008](https://www.fichacompleta.com.br/carros/mitsubishi/l200-triton-hpe-3-2-turbo-at-2008), [Autoo](https://www.autoo.com.br/mitsubishi/l200-triton/2017/hpe-32-16v-diesel-manual-4x4-4p/), [Mago dos Carros](https://magodoscarros.com/ficha-tecnica/l200-triton-hpe-32-cd-tb-intdiesel-aut/2014)

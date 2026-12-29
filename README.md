@@ -1,1 +1,137 @@
-# brasil-open-world
+# Brasil Open World
+
+Jogo 3D de mundo aberto para navegador, em **Nova Aurora**, uma cidade brasileira fictícia. HTML5, CSS3, JavaScript em módulos ES e
+Three.js (WebGL 2). Roda em computador e celular.
+
+**Versão 0.7.** O andamento das etapas de realismo está em [PROGRESSO.md](PROGRESSO.md). A seção "O que ainda não existe" diz o que falta do plano.
+
+## Como executar
+
+Precisa de Node.js 18 ou mais novo. Nada é baixado: Three.js, texturas, sons e modelos já vêm em `public/`.
+
+```bash
+npm start
+```
+
+Abra **http://localhost:5173**. No celular, use a mesma rede Wi-Fi e o endereço que aparece no terminal.
+Abrir o `index.html` direto do disco não funciona, porque os navegadores bloqueiam módulos fora de um servidor.
+
+```bash
+npm run check
+```
+
+```bash
+npm run test:physics
+```
+
+O primeiro confere a sintaxe de todos os módulos. O segundo mede aceleração, frenagem, curva e drift na física do jogo.
+
+## Controles
+
+Todas as teclas podem ser trocadas em **Configurações → Controles**.
+
+| Dirigindo | | A pé | |
+|---|---|---|---|
+| `W` `S` `A` `D` | acelerar, frear, virar | `W` `S` `A` `D` | andar |
+| `Espaço` | freio de mão | `Espaço` | pular |
+| `Shift` | nitro | `Shift` | correr |
+| `G` + acelerador | launch control | `E` | interagir |
+| `Q` / `R` | reduzir / subir marcha | `F` | entrar no veículo |
+| `X` | embreagem | `C` | trocar câmera |
+| `B` | modo Arcade / Racing / Drift / Arrancada | | |
+| `,` `.` `/` | setas e pisca-alerta | **Sempre** | |
+| `L` `H` `T` | faróis, buzina, rádio | `M` | mapa |
+| `V` | olhar para trás | `J` ou `Tab` | celular |
+| `Y` | telemetria | `Esc` ou `P` | pausa |
+| `Backspace` | recolocar na pista | | |
+| `E` / `F` | usar serviço / sair | | |
+
+- **Launch control:** parado, segure `G` com o acelerador (ou toque `G` e acelere). O giro e a pressão do turbo sobem; solte o `G` para largar.
+- **Modo Arrancada:** parado, toque `Espaço` para travar as rodas da frente, acelere para aquecer os pneus e toque `Espaço` de novo para soltar.
+- **Celular e tablet:** botões na tela; a direção pode ser por joystick ou por botões ◀ ▶.
+- **Controle:** gatilhos aceleram e freiam, `A` freio de mão, `B` nitro, `LB`/`RB` marchas, setas para câmera, launch, rádio e faróis.
+- **Volante:** Configurações → Controles → *Configurar como volante*, com calibragem de volante, acelerador, freio e embreagem.
+
+## O que existe
+
+**Direção.** Física própria em `src/sim/`: curva de torque por motor, turbo com atraso, batida de pino, temperatura, câmbio automático,
+manual e sequencial, embreagem, diferencial, pneus com temperatura, pressão e desgaste, ABS, controle de tração e de estabilidade,
+aerodinâmica, aquaplanagem, terra e areia, e suspensão independente por roda (mola, amortecedor, barra estabilizadora e fim de curso). Quatro modos: **Arcade**, **Racing**, **Drift** (com pontuação)
+e **Arrancada** (tração extra nas rodas motrizes, trocas rápidas, aquecimento de pneus). Batidas amassam a lataria no
+ponto do impacto e estragam motor, direção e rodas.
+
+**28 veículos**: o carro principal é o **Nissan GT-R** branco, acompanhado do **VW Gol GTI quadrado** azul e prata; os outros 26 são de 13 marcas fictícias, do Pópi 1.0 (77 cv) ao Vórtice Zero (1.479 cv), mais elétrico, motos, caminhão e ônibus. Interior
+com quadro de instrumentos que funciona e motorista com as mãos no volante. Pintura com sujeira e arranhões que aparecem com o uso.
+
+**Oficina do Jorge** (oito abas):
+- Desempenho: admissão, escapamento, comando, internos, turbo/biturbo/supercharger, eixo do turbo, válvula de alívio, anti-lag, nitro, câmbio, diferencial, freios, suspensão, pneus…
+- Visual: para-choques, saias, capô, para-lamas, aerofólio, aletas, teto, rodas (desenho, aro, cor), altura, insulfilm, faróis, lanternas, neon, ponteiras, placa.
+- Pintura (acabamentos e envelopamentos) e até 12 adesivos que você move, gira e recolore.
+- Acerto: 41 ajustes (remap, pressão por marcha, câmbio, diferencial, freios, suspensão, pneus e aerodinâmica), dinamômetro, seis acertos prontos e os seus.
+- Motor: montagem do zero, 19 etapas, com peças compradas na **AutoPeças Online** pelo celular do jogo.
+- Reparo, lavagem e ficha.
+
+**Mundo.** Cidade de 10 × 10 quarteirões com salas visíveis atrás das janelas, trânsito com semáforos, pedestres na faixa, e regiões fora
+dela: serra com túnel e mirante, deserto, mata, praia, ponte, autódromo, aeroporto, porto e zona rural. Ciclo de dia e noite, chuva e neblina.
+
+**16 provas:** circuito, sprint, arrancada, contra o relógio, rali e drift, mais o **dragódromo** (402 m e 201 m, com semáforo, tempo de reação e
+parciais) e o **endurance** (6 h e 12 h em 6 e 12 minutos, com combustível, desgaste e parada nos boxes), com adversários que dirigem carros de verdade na mesma física.
+
+**Concessionária, garagem e exposição:** giro em 360°, capô e portas que abrem, comparação de até três carros, test-drive e venda.
+
+**Interface:** menu, GPS com rota, mapa grande, telemetria, painel do carro, celular, cinco rádios, português, inglês e espanhol, tamanho do
+texto, legendas de sons, ajudas de direção, vibração.
+
+**Gráficos:** texturas PBR, instanciamento, reflexo planar nas ruas e no mar, sonda cúbica para prédios e carros, janelas e letreiros
+emissivos com bloom, ar volumétrico, sombras de contato, mapeamento tonal com exposição que se adapta, marcas de pneu e grão de filme. Níveis Baixa, Média, Alta e Ultra.
+
+**Salvamento** no navegador (IndexedDB), automático a cada 90 s, com conversão de partidas das versões anteriores.
+
+## Como foi testado
+
+Testes automáticos com Playwright (Chromium) e Node:
+- cada botão da oficina e dos demais painéis, em computador, celular em pé e deitado, e tablet;
+- salvar, recarregar e continuar; partida da v0.3 convertida; compra sem dinheiro; batida e conserto;
+- provas completadas por um piloto automático; todos os carros nos três modos;
+- telas em inglês e espanhol.
+
+**Não testado:** celular, controle e volante físicos (foram simulados), Safari e Firefox, e taxa de quadros real, porque o ambiente de
+teste não tem placa de vídeo. Se travar, comece por **Configurações → Gráficos → Qualidade** e *Resolução interna*.
+
+## O que ainda não existe
+
+- Empregos, missões, polícia e propriedades.
+- Multiplayer online. O plano está em `docs/MULTIPLAYER.md`; não há servidor.
+- Lamborghini, Mustang, Uno, Montana e L200: as medidas estão em `docs/DIMENSOES.md`; os modelos ainda não.
+- Entrar a pé nos prédios: as salas são vistas pela janela.
+- Ônibus e caminhões no trânsito, conversas com pedestres.
+
+## Estrutura
+
+```
+src/
+├── core/         Game (laço), GameFlow (telas e estados), Input, Settings, I18n e lang/textos.js
+├── sim/          CarPhysics e EngineModel: física pura, roda também no Node
+├── vehicles/     fichas, carrocerias, material de pintura, adesivos, instrumentos, danos
+│   └── hero/     carros de alto realismo: superfície curva, rodas, peças e a ficha de cada modelo (gtr.js, gol.js)
+├── economy/      carteira, posto, concessionária, oficina e loja de peças
+├── workshop/     bancada de montagem de motor
+├── race/         provas, traçados e adversários
+├── world/        cidade, regiões, prédios, céu e clima
+├── render/       pós-processamento, reflexos, ar volumétrico, salão
+├── interface/    menus, HUD, mapa, celular, oficina, toque
+├── audio/        efeitos, motor sintetizado e rádio
+├── traffic/ pedestrians/ player/ physics/ save/
+public/           texturas, sons, modelo, fontes e Three.js
+scripts/          verificações
+```
+
+Traduções: uma linha por frase em `src/core/lang/textos.js`, no formato `português|inglês|espanhol`.
+
+## Licenças
+
+Veja [CREDITS.md](CREDITS.md). Os modelos 3D do GT-R e do Gol foram feitos em código para este projeto. O jogo não usa logotipos, sons nem modelos de
+fabricantes ou de outros jogos. A exceção são os **nomes** "Nissan GT-R" e "VW Gol GTI", pedidos pelo autor do projeto: são marcas da Nissan e da Volkswagen, e usá-los num jogo distribuído ou
+vendido depende de licença. Para trocar, edite `name`, `badge` e as marcas `nissan` e `volks` em `src/vehicles/VehicleSpecs.js`.
+
+No console do navegador, `window.game` dá acesso ao estado do jogo para depuração.

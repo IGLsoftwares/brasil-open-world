@@ -1,0 +1,82 @@
+/**
+ * Dealership — regras de compra, venda, garagem e test-drive de veículos.
+ * Não conhece a interface: valida e executa as operações sobre a carteira e o VehicleManager.
+ */
+import { VEHICLE_SPECS, randomPlate } from '../vehicles/VehicleSpecs.js';
+import { performance as measurePerf, partsValue } from '../vehicles/Tuning.js';
+
+export const GARAGE_SLOTS = 16;
+/** O carro principal vem com o jogo; por isso não pode virar dinheiro na revenda. */
+export const MAIN_CAR = 'carro-principal';
+/** Carros que o jogador ganha: [marca na partida, id do veículo]. Quem já tinha partida salva recebe cada um uma única vez. */
+export const GIFTS = [['gtr', MAIN_CAR], ['gol', 'gol-quadrado']];
+export const TEST_DRIVE_SECONDS = 150;
+export const RESALE = 0.62; // fração do preço de tabela na revenda
+export const MODS_RESALE = 0.5;
+
+/** Valor de revenda: carro + metade das peças, menos quilometragem e danos. */
+export function resaleValue(spec, data = {}) {
+  const dmg = data.damage ? Math.max(data.damage.body || 0, data.damage.engine || 0) : 0, km = Math.max(0.75, 1 - (data.odo || 0) * 0.0004);
+  return Math.max(500, Math.round(((spec.price * RESALE * km + partsValue(spec, data.mods || {}) * MODS_RESALE) * (1 - dmg * 0.35)) / 100) * 100);
+}
+/** Desempenho medido na própria simulação do jogo. */
+export const performanceOf = (type, mods, setup) => measurePerf(VEHICLE_SPECS[type], mods, setup);
+
+export class Dealership {
+  constructor(game) { this.game = game; }
+  get wallet() { return this.game.wallet; }
+
+  /** Primeira vaga livre a partir de um ponto (fila dupla para trás). */
+  freeSpot(spot) {
+    const V = this.game.vehicles.vehicles, fx = Math.sin(spot.heading), fz = Math.cos(spot.heading), rx = -fz, rz = fx, C = this.game.world.collision;
+    for (let row = 0; row < 3; row++) for (let k = 0; k < 9; k++) {
+      const x = spot.x - fx * 7 * k + rx * 3.2 * row, z = spot.z - fz * 7 * k + rz * 3.2 * row;
+      if (V.some((v) => Math.hypot(v.pos.x - x, v.pos.z - z) < 5.4) || C.resolveCircle(x, z, 1.2, 0.2, 0.5).hit) continue;
+      return { x, z, heading: spot.heading };
+    }
+    return { x: spot.x, z: spot.z, heading: spot.heading };
+  }
+
+  buy(type, color, method, spot, mods) {
+    const spec = VEHICLE_SPECS[type]; if (!spec) return { ok: false, reason: 'Modelo indisponível' };
+    const r = this.wallet.pay(spec.price, `Aurora Motors — ${spec.name}`, method); if (!r.ok) return r;
+    const v = this.game.vehicles.spawn(type, { ...this.freeSpot(spot), color, mods, owned: true, id: `meu-${type}-${Date.now().toString(36)}`, plate: randomPlate(), fuel: spec.fuelCap, dirt: 0 });
+    return { ok: true, vehicle: v, method: r.method };
+  }
+
+  /** Lista de veículos do jogador (no mundo e na garagem). */
+  owned() {
+    const list = [];
+    for (const v of this.game.vehicles.vehicles) if (v.owned && !v.testDrive) list.push({ where: 'rua', v, spec: v.baseSpec, data: v.serialize() });
+    for (const d of this.game.garage) list.push({ where: 'garagem', data: d, spec: VEHICLE_SPECS[d.type] });
+    return list;
+  }
+
+  sell(entry) {
+    if (entry.data.id === MAIN_CAR) return { ok: false, reason: 'Este é o seu carro principal: não pode ser vendido' }; if (entry.data.id === GIFTS[1][1]) return { ok: false, reason: 'Este Gol foi um presente: não pode ser vendido' };
+    const value = resaleValue(entry.spec, entry.data);
+    if (entry.where === 'rua') { if (this.game.player.vehicle === entry.v) return { ok: false, reason: 'Saia do veículo antes de vendê-lo' }; this.game.vehicles.remove(entry.v); }
+    else { const i = this.game.garage.findIndex((d) => d.id === entry.data.id); if (i < 0) return { ok: false, reason: 'Veículo não encontrado' }; this.game.garage.splice(i, 1); }
+    this.wallet.receive(value, `Venda — ${entry.spec.name} (${entry.data.plate})`, 'banco');
+    return { ok: true, value };
+  }
+
+  startTestDrive(type, color, spot) {
+    const spec = VEHICLE_SPECS[type], v = this.game.vehicles.spawn(type, { ...this.freeSpot(spot), color, plate: 'TESTE01', fuel: spec.fuelCap, dirt: 0 });
+    v.testDrive = { left: TEST_DRIVE_SECONDS };
+    return v;
+  }
+
+  // -------------------------------------------------------------- garagem
+  store(v) {
+    if (!v.owned) return { ok: false, reason: 'Só é possível guardar veículos seus' };
+    if (this.game.garage.length >= GARAGE_SLOTS) return { ok: false, reason: `Garagem cheia (${GARAGE_SLOTS} vagas)` };
+    this.game.garage.push(v.serialize()); this.game.vehicles.remove(v);
+    return { ok: true };
+  }
+  retrieve(data, spot) {
+    const i = this.game.garage.findIndex((d) => d.id === data.id); if (i < 0) return { ok: false, reason: 'Veículo não encontrado' };
+    this.game.garage.splice(i, 1);
+    return { ok: true, vehicle: this.game.vehicles.spawn(data.type, { ...data, ...this.freeSpot(spot) }) };
+  }
+}

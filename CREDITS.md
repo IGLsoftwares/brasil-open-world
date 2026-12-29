@@ -1,0 +1,25 @@
+# Créditos e licenças
+
+A mesma lista aparece no jogo, em **Menu principal → Créditos**.
+
+| Recurso | Autor e origem | Licença | O que foi alterado |
+|---|---|---|---|
+| Modelo "Car Concept" (base de Saetta 830, Vórtice V12, Vórtice Zero e Eletra Raio) | Eric Chadwick, 2024, Darmstadt Graphics Group GmbH — [glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Malha simplificada, proporções alteradas e logotipos removidos |
+| Texturas em `public/textures/` | [Poly Haven](https://polyhaven.com) | CC0 | Redimensionadas e convertidas para WebP |
+| Motores em rotação (`motor0` a `motor5`) | domasx2, [OpenGameArt](https://opengameart.org) | CC0 | — |
+| Motor pesado | nayckron, OpenGameArt | CC BY 3.0 | Recortado em laço |
+| Pneus cantando | qubodup, OpenGameArt | CC BY 3.0 | Recortado em laço |
+| Batida | qubodup, OpenGameArt | CC0 | — |
+| Partida | looneybits, OpenGameArt | CC0 | — |
+| Chuva | kresiek-the-furry, OpenGameArt | CC0 | — |
+| Sirene | aquinn, OpenGameArt | CC0 | — |
+| Portas, vidro, latas, ar comprimido, passos, trovão, rodovia | rubberduck, OpenGameArt | CC0 | — |
+| Ferramentas | bmaczero, OpenGameArt | CC0 | — |
+| Fonte Barlow e Barlow Condensed | The Barlow Project Authors | SIL OFL 1.1 (`public/fonts/OFL.txt`) | — |
+| Three.js r170 | Autores do Three.js | MIT (`public/vendor/THREE-LICENSE`) | — |
+
+Todo o resto é gerado pelo código do jogo: demais carros, prédios, personagem, turbo, buzina, vento, mar e as músicas das cinco rádios.
+
+Nenhum som, modelo, mapa, música ou logotipo foi copiado de outro jogo ou de fabricante real. Lojas, ruas, a cidade de Nova Aurora e as
+marcas dos carros são fictícias, com duas exceções: "Nissan" e "GT-R" são marcas da Nissan; "Volkswagen", "VW" e "Gol" são marcas da Volkswagen. São citadas só como nome dos carros. Os dois
+modelos 3D foram feitos em código para este projeto, sem ligação com as empresas. Distribuir ou vender o jogo com esses nomes depende de licença.

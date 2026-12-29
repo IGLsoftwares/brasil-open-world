@@ -1,0 +1,19 @@
+{
+  "name": "brasil-open-world",
+  "version": "0.7.0",
+  "description": "Brasil Open World — jogo 3D de mundo aberto na cidade fictícia de Nova Aurora (Three.js)",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "node server/dev-server.js",
+    "dev": "node server/dev-server.js",
+    "vendor:three": "cp node_modules/three/build/three.module.min.js public/vendor/three.module.js",
+    "check": "node scripts/check.mjs",
+    "test:physics": "node scripts/test-physics.mjs && node scripts/test-handling.mjs"
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "three": "0.170.0"
+  },
+  "type": "module",
+  "private": true
+}

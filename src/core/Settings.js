@@ -6,7 +6,7 @@ import { bus } from './EventBus.js';
 
 export const QUALITY_PRESETS = {
   baixa: {
-    minSize: 0.0045, ao: false, aoSteps: 0, film: false, interiors: 0, facadeTex: false, volSteps: 0, props: 0.35, post: false, bloom: false, rays: false, reflections: false, volumetric: false, grade: false, msaa: 0, reflScale: 0.35,
+    motion: false, mbSteps: 0, minSize: 0.0045, ao: false, aoSteps: 0, film: false, interiors: 0, facadeTex: false, volSteps: 0, props: 0.35, post: false, bloom: false, rays: false, reflections: false, volumetric: false, grade: false, msaa: 0, reflScale: 0.35,
     label: 'Baixa',
     pixelRatio: 0.75,
     maxPixelRatio: 1,
@@ -21,7 +21,7 @@ export const QUALITY_PRESETS = {
     trees: 0.5,
   },
   media: {
-    minSize: 0.003, ao: true, aoSteps: 6, film: true, interiors: 90, facadeTex: true, volSteps: 0, props: 0.7, post: true, bloom: true, rays: false, reflections: false, volumetric: true, grade: true, msaa: 0, reflScale: 0.4,
+    motion: true, mbSteps: 5, minSize: 0.003, ao: true, aoSteps: 6, film: true, interiors: 90, facadeTex: true, volSteps: 0, props: 0.7, post: true, bloom: true, rays: false, reflections: false, volumetric: true, grade: true, msaa: 0, reflScale: 0.4,
     label: 'Média',
     pixelRatio: 1,
     maxPixelRatio: 1.25,
@@ -36,7 +36,7 @@ export const QUALITY_PRESETS = {
     trees: 0.8,
   },
   alta: {
-    minSize: 0.002, ao: true, aoSteps: 10, film: true, interiors: 170, facadeTex: true, volSteps: 14, props: 1, post: true, bloom: true, rays: true, reflections: true, volumetric: true, grade: true, msaa: 4, reflScale: 0.5,
+    motion: true, mbSteps: 8, minSize: 0.002, ao: true, aoSteps: 10, film: true, interiors: 170, facadeTex: true, volSteps: 14, props: 1, post: true, bloom: true, rays: true, reflections: true, volumetric: true, grade: true, msaa: 4, reflScale: 0.5,
     label: 'Alta',
     pixelRatio: 1,
     maxPixelRatio: 1.75,
@@ -51,7 +51,7 @@ export const QUALITY_PRESETS = {
     trees: 1,
   },
   ultra: {
-    minSize: 0.0013, ao: true, aoSteps: 16, film: true, interiors: 320, facadeTex: true, volSteps: 26, props: 1.4, post: true, bloom: true, rays: true, reflections: true, volumetric: true, grade: true, msaa: 4, reflScale: 0.75,
+    motion: true, mbSteps: 10, minSize: 0.0013, ao: true, aoSteps: 16, film: true, interiors: 320, facadeTex: true, volSteps: 26, props: 1.4, post: true, bloom: true, rays: true, reflections: true, volumetric: true, grade: true, msaa: 4, reflScale: 0.75,
     label: 'Ultra',
     pixelRatio: 1,
     maxPixelRatio: 2,
@@ -102,7 +102,8 @@ export function defaultSettings() {
     damage: 'leve', // desligado | leve | realista
     difficulty: 'medio',
     steer: { sensitivity: 1, deadzone: 0.08, linearity: 1.4 },
-    camera: { fov: 70, distance: 1, height: 1, shake: 1, follow: 1 },
+    camera: { fov: 70, distance: 1, height: 1, shake: 1, follow: 1, motion: 1, blur: 1 },
+    reduceMotion: 'auto', // auto (segue o aparelho) | true | false: menos tremida, sem desfoque de velocidade
     units: 'kmh',
     language: 'pt',
     subtitles: true,
@@ -113,7 +114,7 @@ export function defaultSettings() {
     keys: {}, // teclas remapeadas: { ação: [códigos] }
     wheel: null, // volante calibrado: { id, steer, throttle, brake, clutch, buttons }
     // Efeitos: 'auto' segue o preset de qualidade; true/false força
-    effects: { ao: 'auto', film: 'auto', bloom: 'auto', rays: 'auto', reflections: 'auto', grade: 'auto', volumetric: 'auto' },
+    effects: { ao: 'auto', film: 'auto', bloom: 'auto', rays: 'auto', reflections: 'auto', grade: 'auto', volumetric: 'auto', motion: 'auto' },
   };
 }
 
@@ -167,6 +168,9 @@ class SettingsStore {
     const d = this.data;
     return { mode: d.driveMode, assists: { ...d.assists, clutch: d.autoClutch }, autoShift: d.gearbox === 'auto', damage: { desligado: 0, leve: 0.45, realista: 1 }[d.damage] ?? 0.45, ...extra };
   }
+
+  /** Pediu menos movimento? No automático, vale a escolha feita no próprio aparelho. */
+  get calm() { const r = this.data.reduceMotion; return r === 'auto' ? !!(this._rm ||= matchMedia('(prefers-reduced-motion: reduce)')).matches : !!r; }
 
   get(path) { return path.split('.').reduce((o, k) => o?.[k], this.data); }
 

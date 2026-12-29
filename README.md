@@ -3,7 +3,7 @@
 Jogo 3D de carros para navegador, em **Nova Aurora**, uma cidade brasileira fictícia: corridas de rua, arrancadas, drift e personalização. A cidade é o cenário. HTML5, CSS3, JavaScript em módulos ES e
 Three.js (WebGL 2). Roda em computador e celular.
 
-**Versão 0.8.3.** O andamento das etapas de realismo está em [PROGRESSO.md](PROGRESSO.md). A seção "O que ainda não existe" diz o que falta do plano.
+**Versão 0.9.** O andamento das etapas de realismo está em [PROGRESSO.md](PROGRESSO.md). A seção "O que ainda não existe" diz o que falta do plano.
 
 ## Como executar
 
@@ -40,7 +40,8 @@ Todas as teclas podem ser trocadas em **Configurações → Controles**.
 | `G` + acelerador | launch control | `M` | mapa |
 | `B` | modo Arcade / Racing / Drift / Arrancada | `J` ou `Tab` | celular |
 | `,` `.` `/` | setas e pisca-alerta | `Esc` ou `P` | pausa |
-| `L` `H` `T` | faróis, buzina, rádio | `Y` | telemetria |
+| `L` `O` | faróis, farol alto | `Y` | telemetria |
+| `H` `T` | buzina, rádio | | |
 | `Backspace` | recolocar na pista | `F3` | painel de desempenho |
 
 - **Launch control:** parado, segure `G` com o acelerador (ou toque `G` e acelere). O giro e a pressão do turbo sobem; solte o `G` para largar.
@@ -74,8 +75,14 @@ com quadro de instrumentos que funciona. Pintura com sujeira e arranhões que ap
 **Mundo.** Cidade de 10 × 10 quarteirões, à noite por padrão, com janelas acesas, letreiros, neon e postes; pouco trânsito e semáforos. Em volta: serra com túnel e mirante, deserto,
 praia, ponte, autódromo, pista de pouso, porto e zona rural. Chuva e neblina. Em Configurações → Mundo dá para voltar ao ciclo de dia e noite ou jogar sempre de dia. Não há pedestres.
 
-**15 provas:** circuito, sprint, arrancada, contra o relógio, rali e drift, mais o **dragódromo** (402 m e 201 m, com semáforo, tempo de reação e
+**17 provas:** circuito, sprint, arrancada de rua (até quatro carros lado a lado), contra o relógio, rali e drift, mais o **dragódromo** (402 m e 201 m, com semáforo, tempo de reação e
 parciais) e o **endurance** (6 h e 12 h em 6 e 12 minutos, com combustível, desgaste e parada nos boxes), com adversários que dirigem carros de verdade na mesma física.
+Os rivais demoram a reagir na largada, escolhem o lado para passar e às vezes erram a freada. Atrás de outro carro há vácuo. Com câmbio manual ou sequencial, o jogo diz se a troca foi cedo, tarde ou perfeita.
+
+**Faróis e som:** farol baixo com linha de corte e farol alto, com brilho no asfalto molhado; cada tipo de motor tem voz própria (quatro em linha, boxer, seis contrapostos, V6, V8, V10, V12, diesel, elétrico);
+freio, ABS, turbo, troca de marcha e o vento de postes e carros que passam.
+
+**Câmera:** recua na arrancada, mergulha na freada, olha para a curva e abre a lente com a velocidade, com desfoque nas bordas. Tudo se ajusta ou desliga em Configurações → Câmera e Acessibilidade.
 
 **Concessionária, garagem e exposição:** giro em 360°, capô e portas que abrem, comparação de até três carros, test-drive e venda.
 
@@ -116,7 +123,7 @@ src/
 ├── core/         Game (laço), GameFlow (telas e estados), Input, Settings, I18n e lang/textos.js
 ├── sim/          CarPhysics e EngineModel: física pura, roda também no Node
 ├── vehicles/     fichas, carrocerias, material de pintura, adesivos, instrumentos, danos
-│   └── hero/     carros de alto realismo: superfície curva, rodas, peças e a ficha de cada modelo (gtr.js, gol.js)
+│   └── hero/     carros de alto realismo: superfície curva, rodas, peças e a ficha de cada modelo (gtr.js, gol.js, mustang.js, huracan.js, carrera.js)
 ├── economy/      carteira, posto, concessionária, oficina e loja de peças
 ├── workshop/     bancada de montagem de motor
 ├── race/         provas, traçados e adversários
@@ -133,7 +140,7 @@ Traduções: uma linha por frase em `src/core/lang/textos.js`, no formato `portu
 
 ## Licenças
 
-Veja [CREDITS.md](CREDITS.md). Os modelos 3D do GT-R, do Gol, do Mustang, do Huracán e do 911 foram feitos em código para este projeto. O jogo não usa logotipos, sons nem modelos de
+Veja [CREDITS.md](CREDITS.md). Os guias consultados estão em [docs/SKILLS.md](docs/SKILLS.md). Os modelos 3D do GT-R, do Gol, do Mustang, do Huracán e do 911 foram feitos em código para este projeto. O jogo não usa logotipos, sons nem modelos de
 fabricantes ou de outros jogos. A exceção são os **nomes** "Nissan GT-R", "VW Gol GTI", "Ford Mustang GT", "Lamborghini Huracán" e "Porsche 911 Carrera", pedidos pelo autor do projeto: são marcas das respectivas fabricantes, e usá-los num jogo distribuído ou
 vendido depende de licença. Para trocar, edite `name`, `badge` e as marcas `nissan`, `volks`, `ford`, `lambo` e `porsche` em `src/vehicles/VehicleSpecs.js`.
 

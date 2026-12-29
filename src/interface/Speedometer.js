@@ -44,7 +44,7 @@ export function drawSpeedometer(g, v, o) {
   g.clearRect(0, 0, L.w, L.h); g.drawImage(cache.c, 0, 0, L.w, L.h);
 
   // conta-giros em segmentos: branco, âmbar perto da troca e vermelho no corte (no elétrico, potência usada)
-  const p = el ? clamp(P ? Math.abs(v.lastAccel) / 11 : 0, 0, 1) : clamp(v.rpm / max, 0, 1), hot = !el && v.rpm > red * 0.93, st = SWEEP / L.n, lit = p * L.n; g.lineWidth = L.ring;
+  const p = el ? clamp(P ? Math.abs(v.lastAccel) / 11 : 0, 0, 1) : clamp(v.rpm / max, 0, 1), best = P && !el && v.controls.throttle > 0.5 && P.gear > 0 && P.gear < v.spec.gears && P.box !== 'auto' && !P.forceAuto && v.rpm > P.idealShift(P.gear) * 0.965, hot = !el && (best || v.rpm > red * 0.93), st = SWEEP / L.n, lit = p * L.n; g.lineWidth = L.ring;
   for (let i = 0; i < lit; i++) { const q = ((i + 0.5) / L.n) * max; g.globalAlpha = Math.min(1, lit - i); g.strokeStyle = el ? GREEN : hot || q >= red * 0.965 ? RED : q >= red * 0.8 ? AMBER : WHITE; g.beginPath(); g.arc(cx, cy, r, A0 + st * i + st * 0.12, A0 + st * (i + 1) - st * 0.12); g.stroke(); } g.globalAlpha = 1;
   // turbo à esquerda, nitro à direita
   g.lineWidth = big ? 3.5 : 3; g.lineCap = 'round'; if (boost) { const b = clamp((v.boost || 0) / Math.max(0.3, e.boost), 0, 1); if (b > 0.02) { g.strokeStyle = AMBER; g.beginPath(); g.arc(cx, cy, L.arc, 137 * D, (137 + 86 * b) * D); g.stroke(); } } if (nitro) { const n = clamp(P.nitro / P.nitroMax, 0, 1); if (n > 0.02) { g.strokeStyle = P.nos ? '#dff3ff' : BLUE; g.beginPath(); g.arc(cx, cy, L.arc, 43 * D, (43 - 86 * n) * D, true); g.stroke(); } } g.lineCap = 'butt';
@@ -53,7 +53,7 @@ export function drawSpeedometer(g, v, o) {
   g.textAlign = 'center'; g.textBaseline = 'alphabetic'; g.fillStyle = WHITE; g.font = `800 ${L.speed}px ${F}`; const sy = cy + L.speed * 0.2; g.fillText(Math.round(toUnit(Math.abs(v.forwardSpeed), o.units)), cx, sy); g.font = `600 ${L.unit}px ${F}`; g.fillStyle = GREY; g.fillText(o.units === 'mph' ? 'mph' : 'km/h', cx, sy + L.unit * 1.15);
   const [gf, gw, gh] = L.gear, gy = cy + L.disc - gh + (big ? 2 : 4); g.fillStyle = hot ? RED : AMBER; g.beginPath(); g.roundRect(cx - gw / 2, gy, gw, gh, 5); g.fill(); g.fillStyle = hot ? '#fff' : '#17140a'; g.font = `800 ${gf}px ${F}`; g.textBaseline = 'middle'; g.fillText(v.gear, cx, gy + gh / 2 + gf * 0.05);
   // setas e farol
-  const iy = cy - L.speed * 0.62, is = big ? 18 : 13, ix = big ? 30 : 20; if ((v.signal === 1 || v.signal === 2) && o.blink) paint(g, 'esq', cx - ix, iy, is, GREEN); if ((v.signal === -1 || v.signal === 2) && o.blink) paint(g, 'dir', cx + ix, iy, is, GREEN); if (v.headlightsOn) paint(g, 'farol', cx, iy - 1, is - 1, '#8fd0ff');
+  const iy = cy - L.speed * 0.62, is = big ? 18 : 13, ix = big ? 30 : 20; if ((v.signal === 1 || v.signal === 2) && o.blink) paint(g, 'esq', cx - ix, iy, is, GREEN); if ((v.signal === -1 || v.signal === 2) && o.blink) paint(g, 'dir', cx + ix, iy, is, GREEN); if (v.headlightsOn) paint(g, 'farol', cx, iy - 1, is - 1, v.lightsMode === 'high' ? '#4aa8ff' : GREEN);
 
   const lamps = [['ABS', P?.wheels.some((w) => w.abs < 0.97), P?.assists.abs], ['TCS', P?.tcs > 0.05, P?.assists.tcs], ['ESC', P?.escActive, P?.assists.esc]], armed = P?.launch === 'armed'; g.textBaseline = 'alphabetic';
   if (big) {

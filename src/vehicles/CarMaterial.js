@@ -65,10 +65,11 @@ export function makeCarMaterial({ physical = true } = {}) {
         else if (kIs(4.0) > 0.5) { float fl = 0.5 + 0.5 * sin(vOP.x * 520.0); col *= 0.45 + 0.35 * fl; met = 0.6; rgh = 0.12 + 0.1 * fl; emi = uHeadC * uL.x; col *= mix(vec3(1.0), uHeadC, 0.7); coat = 1.0; } else if (kIs(5.0) > 0.5) { emi = vec3(1.0, 0.03, 0.03) * uL.y; coat = 1.0; }
         else if (kIs(6.0) > 0.5) { emi = vec3(1.0, 0.42, 0.03) * (vOP.x > 0.0 ? uSig.x : uSig.y); coat = 1.0; } else if (kIs(7.0) > 0.5) { emi = vec3(0.95, 0.97, 1.0) * uL.z; coat = 1.0; }
         else if (kIs(12.0) > 0.5) { col *= 0.5; rgh = 0.2; } else if (kIs(18.0) > 0.5) { float g = texture2D(uNoise, vec2(length(vOP.yz) * 9.0, 0.3)).r; rgh += g * 0.15; emi = vec3(1.0, 0.18, 0.03) * max(0.0, uGlow - 1.0); }
+        if (uL.w > 0.01 && (kIs(10.0) + kIs(9.0) + kIs(12.0)) > 0.5) emi += (col * 0.5 + 0.0035) * uL.w * vec3(0.86, 0.92, 1.0) * (0.3 + 0.7 * clamp(0.5 + 0.5 * cN.y - 0.35 * cN.z, 0.0, 1.0)); // painel aceso clareia a cabine: dá para ler as formas à noite
         if (vK > 4.5 && vK < 7.5) { col *= 0.08 + 0.92 * uTail; emi *= 0.3 + 0.7 * uTail; } // lanterna fumê
         // sujeira: acumula embaixo e atrás das rodas; arranhões finos só de perto e bem sutis
         if (vK < 2.5 || kIs(16.0) > 0.5 || kIs(13.0) > 0.5 || kIs(17.0) > 0.5 || kIs(19.0) > 0.5) {
-          float hgt = kIs(16.0) + kIs(17.0) > 0.5 ? 0.55 : smoothstep(0.75, 0.08, vOP.y); float n0 = texture2D(uNoise, uvT * 0.37).r * 0.6 + nz.r * 0.4;
+          float hgt = kIs(16.0) + kIs(17.0) > 0.5 ? 0.55 : ( 1.0 - smoothstep( 0.08, 0.75, vOP.y ) ); float n0 = texture2D(uNoise, uvT * 0.37).r * 0.6 + nz.r * 0.4;
           dirt = clamp(uDirt * (0.18 + 1.5 * hgt) * smoothstep(0.62 - 0.45 * hgt, 0.95 - 0.3 * hgt, n0 + uDirt * 0.35), 0.0, 0.85) * (1.0 - 0.6 * uWetC);
           col = mix(col, vec3(0.115, 0.085, 0.058), dirt); rgh = mix(rgh, 0.92, dirt); met *= 1.0 - dirt; coat *= 1.0 - dirt * 0.95;
           scr = (texture2D(uNoise, uvT * 1.3 + 0.37).g * 0.8 + texture2D(uNoise, uvT.yx * 0.6).g * 0.6) * clamp(uScratch + uDamage * 1.6, 0.0, 1.0) * (pnt + kIs(16.0) + kIs(19.0) * 0.6);
@@ -77,9 +78,9 @@ export function makeCarMaterial({ physical = true } = {}) {
         diffuseColor.rgb = col;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(rgh, 0.03, 1.0);').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = met;')
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        { float d = length(vViewPosition); vec3 fl = texture2D(uNoise, uvT * 26.0).bbb - 0.5; float fk = pnt * uFinish.w * uFinish.y * smoothstep(9.0, 2.0, d);
+        { float d = length(vViewPosition); vec3 fl = texture2D(uNoise, uvT * 26.0).bbb - 0.5; float fk = pnt * uFinish.w * uFinish.y * ( 1.0 - smoothstep( 2.0, 9.0, d ) );
           normal = normalize(normal + (vec3(fl.x, texture2D(uNoise, uvT.yx * 23.0).b - 0.5, 0.0)) * 0.16 * fk + vec3(scr * 0.12) );
-          if (uWetC > 0.02 && d < 12.0 && pnt + kIs(19.0) > 0.5) { vec2 g = uvT * 42.0; vec2 id = floor(g), f = fract(g) - 0.5; float h = fract(sin(dot(id, vec2(127.1, 311.7))) * 43758.5); vec2 o = vec2(h - 0.5, fract(h * 17.0) - 0.5) * 0.5; float r = length(f - o), k = 0.12 + 0.2 * fract(h * 91.0); float drop = smoothstep(k, k * 0.6, r) * step(1.0 - uWetC * 0.55, fract(h * 53.0)); normal = normalize(normal + vec3((f - o) / k, 0.0) * drop * 0.7); } }`)
+          if (uWetC > 0.02 && d < 12.0 && pnt + kIs(19.0) > 0.5) { vec2 g = uvT * 42.0; vec2 id = floor(g), f = fract(g) - 0.5; float h = fract(sin(dot(id, vec2(127.1, 311.7))) * 43758.5); vec2 o = vec2(h - 0.5, fract(h * 17.0) - 0.5) * 0.5; float r = length(f - o), k = 0.12 + 0.2 * fract(h * 91.0); float drop = ( 1.0 - smoothstep( k * 0.6, k, r ) ) * step(1.0 - uWetC * 0.55, fract(h * 53.0)); normal = normalize(normal + vec3((f - o) / k, 0.0) * drop * 0.7); } }`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += emi;')
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
         #ifdef USE_CLEARCOAT

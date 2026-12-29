@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <title>Brasil Open World</title>
-  <meta name="claude:search" content="Jogo 3D de corrida e mundo aberto no navegador, na cidade brasileira fictícia de Nova Aurora. O jogador dirige 31 veículos em modo Arcade, Racing, Drift ou Arrancada, corre 15 provas, tuna carros na oficina, monta motores peça por peça, compra na concessionária e explora serra, deserto, praia e autódromo. Funciona com teclado, controle, volante e toque, em português, inglês e espanhol.">
+  <meta name="claude:search" content="Jogo 3D de corrida e mundo aberto no navegador, na cidade brasileira fictícia de Nova Aurora. O jogador dirige 31 veículos em modo Arcade, Racing, Drift ou Arrancada, corre 17 provas, tuna carros na oficina, monta motores peça por peça, compra na concessionária e explora serra, deserto, praia e autódromo. Funciona com teclado, controle, volante e toque, em português, inglês e espanhol.">
   <link rel="stylesheet" href="src/interface/styles.css">
   <script type="importmap">
     { "imports": { "three": "./public/vendor/three.module.js" } }
@@ -25,6 +25,7 @@
   <link rel="modulepreload" href="./src/core/lang/textos.js">
   <link rel="modulepreload" href="./src/core/GameFlow.js">
   <link rel="modulepreload" href="./src/sim/CarPhysics.js">
+  <link rel="modulepreload" href="./src/sim/Slipstream.js">
   <link rel="modulepreload" href="./src/sim/EngineModel.js">
   <link rel="modulepreload" href="./src/vehicles/VehicleSpecs.js">
   <link rel="modulepreload" href="./src/economy/Wallet.js">
@@ -87,7 +88,9 @@
   <link rel="modulepreload" href="./src/vehicles/hero/carrera.js">
   <link rel="modulepreload" href="./src/vehicles/CarMaterial.js">
   <link rel="modulepreload" href="./src/vehicles/Livery.js">
+  <link rel="modulepreload" href="./src/vehicles/lamps.js">
   <link rel="modulepreload" href="./src/player/DummyDriver.js">
+  <link rel="modulepreload" href="./src/render/headlightBeam.js">
   <link rel="modulepreload" href="./src/vehicles/Instruments.js">
   <link rel="modulepreload" href="./src/interface/icons.js">
   <link rel="modulepreload" href="./src/audio/AudioManager.js">
@@ -110,6 +113,8 @@
   <link rel="modulepreload" href="./src/interface/PhoneUI.js">
   <link rel="modulepreload" href="./src/render/PostProcessing.js">
   <link rel="modulepreload" href="./src/render/VolumetricAir.js">
+  <link rel="modulepreload" href="./src/render/LampGlow.js">
+  <link rel="modulepreload" href="./src/audio/PassBy.js">
   <link rel="modulepreload" href="./src/render/Effects.js">
   <link rel="modulepreload" href="./src/core/Performance.js">
   <link rel="modulepreload" href="./src/interface/PerfPanel.js">

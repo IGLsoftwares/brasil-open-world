@@ -13,6 +13,7 @@
  *
  * Eixos do corpo: u = frente, v = esquerda, r = guinada (anti-horária, vista de cima).
  */
+import { DRAG_CUT } from './Slipstream.js';
 import { RPM } from './EngineModel.js';
 const G = 9.81;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -72,7 +73,7 @@ export class CarPhysics {
     if (this.nitro === 0 || this.nitro > this.nitroMax) this.nitro = this.nitroMax;
     // relações: a última marcha atinge a velocidade máxima perto do corte; a 1ª, ~27% dela
     const n = s.gears, vTop = s.maxSpeed * 1.05, w = engine.redline * RPM * this.R, top1 = s.electric ? 1 : 0.27 + st.gearTrim * 0.05;
-    this.ratios = [];
+    this.ratios = []; this._ideal = null;
     for (let g = 1; g <= n; g++) this.ratios.push((w / (vTop * (n === 1 ? 1 : Math.pow(top1, (n - g) / (n - 1))))) * st.finalDrive * clamp(st[`gr${g}`] ?? 1, 0.6, 1.6));
     const P = s.kw * 1000 * 0.88, V = s.maxSpeed;
     this.cda = Math.max(0.2, (P - 0.013 * s.mass * G * V) / (0.6 * V * V * V)) + (st.aeroF + st.aeroR) * 0.035; this.cda *= s.dragMul ?? 1;
@@ -125,8 +126,16 @@ export class CarPhysics {
     if (g >= 1 && this.gear >= 1 && dir < 0) { // proteção contra sobregiro
       if (this.ratio(g) * (this.u / this.R) / RPM > this.e.redline * 1.06) { this.events.push('nogear'); return false; }
     }
+    // troca feita pelo jogador: guarda o giro da troca e o giro ideal, para dizer se saiu perfeita
+    if (dir > 0 && this.gear > 0 && !this.e.electric) this.lastShift = { x: this.rpm / this.idealShift(this.gear), cut: this.rpm > this.e.redline * 0.992, gear: g };
     this._setGear(g);
     return true;
+  }
+
+  /** Giro em que a marcha seguinte passa a empurrar mais que a atual: a hora certa de trocar. */
+  idealShift(g) {
+    const C = this._ideal || (this._ideal = []); if (C[g]) return C[g]; const e = this.e, r = this.ratio(g), q = this.ratio(g + 1), red = e.redline; let n = red * 0.55;
+    for (; n < red * 0.985; n += 50) { const m = (n * q) / r; if (e.torque(m, e.boostTarget(m, 1)) * q >= e.torque(n, e.boostTarget(n, 1)) * r) break; } return (C[g] = Math.min(n, red * 0.985));
   }
 
   _setGear(g) {
@@ -162,7 +171,7 @@ export class CarPhysics {
 
   /** env: { ground(x,z), surface(x,z) -> nome, wet 0..1, rain 0..1 } */
   step(dt, inp, env) {
-    this.events.length = 0;
+    if (this.events.length > 16) this.events.length = 0; // quem lê é que limpa: a troca manual acontece entre dois passos
     const n = Math.max(1, Math.ceil(dt * 480));
     this._pre(dt, inp, env);
     for (let i = 0; i < n; i++) this._sub(dt / n, inp, env);
@@ -374,7 +383,7 @@ export class CarPhysics {
     if (this.locked) { wg = 0; for (let i = 0; i < 4; i++) wg += share[i] * W[i].w; this.we = Math.max(0, wg * ratio); }
     // ---- chassi
     const sfR = (this.surf[0].roll * this.rollP[0] + this.surf[2].roll * this.rollP[1]) / 2;
-    const drag = 0.6 * this.cda * u * Math.abs(u) + (Math.abs(u) > 0.1 ? Math.sign(u) * sfR * Wt * loadK : 0);
+    const drag = 0.6 * this.cda * (1 - DRAG_CUT * (this.draft || 0)) * u * Math.abs(u) + (Math.abs(u) > 0.1 ? Math.sign(u) * sfR * Wt * loadK : 0);
     const gradF = this.airborne ? 0 : (gF - gR) / this.wb, gradL = this.airborne ? 0 : (gL - gRi) / this.t;
     const au = (Fu - drag) / mass - G * clamp(gradF, -0.7, 0.7), av = (Fv - 0.4 * v * Math.abs(v)) / mass - G * clamp(gradL, -0.7, 0.7);
     let Myaw = Mz;

@@ -20,8 +20,8 @@ void main(){
   for (int i = 0; i < STEPS; i++) {
     float t = len * pow((float(i) + j + 0.5) / (float(STEPS) + 0.5), 1.5), dl = t - prev; prev = t; vec3 p = camPos + ray * t; float dens = density * exp(-max(p.y - camPos.y, 0.0) * 0.03) * wisps(p), lit = 0.65;
     if (shadowOn > 0.5) { vec4 s = shadowM * vec4(p, 1.0); vec3 q = s.xyz / s.w; vec2 e = min(q.xy, 1.0 - q.xy); float k = smoothstep(0.0, 0.08, min(e.x, e.y)) * step(q.z, 1.0); if (k > 0.0) lit = mix(lit, step(q.z - 0.0015, unpackRGBAToDepth(textureLod(tShadow, q.xy, 0.0))), k); }
-    vec3 L = sunCol * phase * lit; vec4 m = textureLod(tLamp, p.xz / 2600.0 + 0.5, 0.0); float h = (p.y - m.g * 127.5) / 8.4, in01 = step(-0.05, h) * smoothstep(1.06, 0.92, h);
-    L += lampCol * lampK * 0.42 * pow(m.r, 1.0 + 4.5 * clamp(h, 0.0, 1.0)) * (0.25 + 1.1 * h * h) * in01 + vec3(1.0, 0.93, 0.82) * 0.9 * m.b * step(-0.05, h) * smoothstep(0.66, 0.56, h);
+    vec3 L = sunCol * phase * lit; vec4 m = textureLod(tLamp, p.xz / 2600.0 + 0.5, 0.0); float h = (p.y - m.g * 127.5) / 8.4, in01 = step(-0.05, h) * ( 1.0 - smoothstep( 0.92, 1.06, h ) );
+    L += lampCol * lampK * 0.42 * pow(m.r, 1.0 + 4.5 * clamp(h, 0.0, 1.0)) * (0.25 + 1.1 * h * h) * in01 + vec3(1.0, 0.93, 0.82) * 0.9 * m.b * step(-0.05, h) * ( 1.0 - smoothstep( 0.56, 0.66, h ) );
     vec3 v = p - headP; float r = length(v); L += headC * smoothstep(0.84, 0.985, dot(v / max(r, 0.01), headD)) / (1.0 + r * r * 0.012) * smoothstep(0.0, 1.5, r);
     sum += L * dens * dl;
   }
@@ -50,7 +50,7 @@ export class VolumetricAir {
     const u = this.mat.uniforms, s = env.sun, sh = s.shadow; camera.updateMatrixWorld(); u.tDepth.value = depth; u.invVP.value.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse); u.camPos.value.setFromMatrixPosition(camera.matrixWorld);
     u.shadowOn.value = s.castShadow && sh?.map ? 1 : 0; u.tShadow.value = sh?.map?.texture || null; if (sh) u.shadowM.value.copy(sh.matrix); const moon = env.night > 0.5; u.sunDir.value.copy(env.sunDir).multiplyScalar(moon ? -1 : 1); u.sunCol.value.set(s.color.r, s.color.g, s.color.b).multiplyScalar(s.intensity * (moon ? 0.5 : 0.62)); u.lampCol.value.set(1, 0.76, 0.45);
     const low = 1 - Math.min(1, Math.abs(env.elevation) / 0.45); u.density.value = 0.0035 + low * 0.004 + env.night * 0.003 + env.w.cloud * 0.001 + env.w.rain * 0.007 + env.w.fog * 0.016;
-    const H = this.head; if (H && H.intensity > 0) { u.headP.value.copy(H.position); u.headD.value.copy(this._d.copy(H.target.position).sub(H.position).normalize()); u.headC.value.set(1, 0.95, 0.84).multiplyScalar(0.9); } else u.headC.value.set(0, 0, 0);
+    const H = this.head; if (H && H.intensity > 0) { u.headP.value.copy(H.position); u.headD.value.copy(this._d.copy(H.target.position).sub(H.position).normalize()); u.headC.value.set(H.color.r, H.color.g, H.color.b).multiplyScalar(0.9 + 0.5 * Math.max(0, H.distance / 80 - 1)); } else u.headC.value.set(0, 0, 0);
     pass(this.mat, a); const v = this.blur.uniforms; v.tInput.value = a.texture; v.tDepth.value = depth; v.texel.value.set(1 / a.width, 1 / a.height); v.zn.value = camera.near; v.zf.value = camera.far; pass(this.blur, b); return b.texture;
   }
 }

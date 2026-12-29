@@ -3,8 +3,8 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.8.3 · **Última atualização:** 29/12/2026
-**Situação:** versão 0.8.3 com Ford Mustang GT, Lamborghini Huracán e Porsche 911 Carrera, em teste pelo autor. Próximos: Uno, Montana e L200, um por vez; e a etapa 0.9 (faróis, som, câmeras, sensação de velocidade).
+**Versão:** 0.9 · **Última atualização:** 29/12/2026
+**Situação:** versão 0.9 (faróis, som, câmera, corridas de rua e arrancadas), em teste pelo autor. Próximos: Uno, Montana e L200, um por vez.
 
 ## Regras do trabalho (pedidas pelo autor)
 
@@ -25,7 +25,7 @@
 | 2 | Materiais: verniz, vidros, plástico fosco, metal | parte feita na 0.6 (brilho do verniz, reflexo do túnel na pintura) |
 | 3 | Iluminação: sol, sombras suaves, nuvens, reflexos | parte feita na 0.6 (sombras de contato, luz do túnel, reflexo embaixo do carro) |
 | 4 | Cenário: rodovia elevada, guard-rail, placas, postes, névoa | parte feita na 0.6 (asfalto, faixas gastas, prédios); falta a rodovia elevada |
-| 5 | Câmera e velocidade: atraso, tremida, desfoque nas bordas, motor | a fazer |
+| 5 | Câmera e velocidade: atraso, tremida, desfoque nas bordas, motor | pronta na 0.9, em teste pelo autor |
 | 6 | Pós-processamento: contraste, vinheta, cor | parte feita na 0.6 (mapeamento tonal, exposição, sombras frias, grão) |
 | 7 | Garagem com 8 carros (GT-R, Gol quadrado, Lamborghini, Mustang, Porsche 911, Uno, Montana, L200 Triton) | GT-R, Gol, Mustang, Huracán e 911 prontos; dimensões em `docs/DIMENSOES.md` |
 
@@ -33,6 +33,33 @@
 
 O código fica em `IGLsoftwares/brasil-open-world` (GitHub) e o projeto `brasil-open-world` da Vercel está ligado a ele: cada envio à `main` atualiza o site.
 O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `public`.
+
+## O que mudou na 0.9 — experiência automotiva
+
+**Faróis e lanternas** (`render/headlightBeam.js`, `render/LampGlow.js`, `vehicles/lamps.js`)
+- Farol baixo com linha de corte que sobe para o acostamento, e farol alto (tecla `O`) com o dobro do alcance. Halógeno, xenônio ou LED conforme o carro.
+- No asfalto molhado o facho aparece no chão (`CarGround`, tipo 2); antes, na qualidade Média, ligar o farol quase não mudava a pista.
+- A luz do painel clareia de leve a cabine à noite.
+
+**Câmera e velocidade** (`CameraController.js`, `PostProcessing.js`)
+- Recuo na arrancada, mergulho na freada, tranco na troca, olhar para a curva, lente que abre e desfoque nas bordas. Controles em Configurações → Câmera; "Reduzir movimentos" em Acessibilidade.
+
+**Som** (`audio/engine-worklet.js`, `audio/PassBy.js`)
+- Motor refeito com duas bancadas de cilindros e escape: vozes novas de V6, V10 e seis contrapostos. Chiado de freio, ABS, ar de caminhão, acelerada na redução, vento de poste e de carro que cruza.
+
+**Corridas** (`race/RaceManager.js`, `sim/Slipstream.js`)
+- Provas novas: **Arrancada da Avenida** (402 m, quatro carros lado a lado) e **Circuito das Avenidas** (2 voltas, 6 rivais). São 17 no total.
+- Vácuo (34 % menos arrasto colado no carro da frente), distância em segundos para quem está na frente e atrás, aviso de troca perfeita, cedo ou tarde.
+- Rivais com tempo de reação, escolha de lado e erros. O ritmo deles é o mesmo da 0.8.3.
+
+**Defeitos antigos corrigidos**
+- Troca manual de marcha não fazia som nem tranco: o aviso era apagado antes de ser lido.
+- Lascas claras nas fachadas na qualidade Média: o céu refletido desenhava janela por janela em parede áspera.
+- `smoothstep` com bordas invertidas em 13 arquivos de shader: funcionava por sorte e podia sair errado em alguma placa.
+- Partida que não abre (danificada ou de versão mais nova) era sobrescrita pelo salvamento automático. Agora fica guardada e o jogo tenta a cópia de segurança.
+- Celular em pé: aviso não cobre mais as distâncias da corrida; opções dos menus com 44 px de altura.
+
+**Custo.** Igual ao da 0.8.3 nas qualidades Baixa, Média e Alta, parado e a 120 km/h (diferença dentro da margem do teste, sem placa de vídeo). Saíram dois sons de passos sem uso.
 
 ## O que mudou na 0.8.3
 
@@ -44,8 +71,7 @@ O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `publ
 ## Regras permanentes do autor
 
 - Otimizar sempre, sem quebrar nada do que já foi feito.
-- Usar as skills de https://github.com/gamedev-skills/awesome-gamedev-agent-skills em cada etapa, as que servem para jogo de navegador: `level-design`, `web-game-playtest`,
-  `game-feel`, `camera-systems`, `audio-design`, `input-systems`, `game-ui-ux`, `performance-optimization`, `physics-tuning`, `threejs-materials-lighting` e `create-game-assets`.
+- Usar as skills de https://github.com/gamedev-skills/awesome-gamedev-agent-skills para melhorar o jogo inteiro, todas as que servem. O que foi aplicado de cada uma está em `docs/SKILLS.md`.
 
 ## O que mudou na 0.8.2
 
@@ -223,6 +249,5 @@ O artefato jogável (privado) usa os mesmos arquivos; só o `index.html` muda, p
 
 ## Próximo passo
 
-1. **Lamborghini Huracán e Ford Mustang, juntos**, com as medidas de `docs/DIMENSOES.md`: carroceria, ficha, física, oficina, concessionária e garagem.
-2. **0.9, experiência automotiva:** faróis e lanternas com mais presença à noite, som de motor e de frenagem, sensação de velocidade, câmeras, corridas de rua e arrancadas.
-3. Uno, Montana e L200, um por vez, cada um esperando o teste do autor.
+1. Teste da 0.9 pelo autor.
+2. Uno, Montana e L200, um por vez, cada um esperando o teste do autor.

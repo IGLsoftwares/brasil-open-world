@@ -97,6 +97,22 @@ uniform sampler2D tScene; uniform sampler2D tBloom; uniform sampler2D tRays; uni
 uniform float exposure, bloomStrength, raysStrength, saturation, contrast, vignette, grain, time, useGrade, aoK, adapt, cool; uniform vec2 res;
 uniform vec3 raysColor, whiteBalance, lift, gamma, gain;
 varying vec2 vUv;
+#if MB > 0
+/**
+ * Desfoque de velocidade: cada ponto da cena risca na direção em que ele de fato andou na tela enquanto o
+ * "obturador" ficou aberto. Só conta o deslocamento do carro (girar a câmera não borra). Perto e nas bordas
+ * risca muito, o horizonte fica nítido. Os carros são caixas com movimento próprio: o do jogador não borra.
+ */
+uniform sampler2D tDepth; uniform mat4 uVP, uIVP; uniform vec3 uMove; uniform float uMbOn, uMbSide; uniform vec4 uBoxA[4], uBoxB[4], uBoxC[4];
+vec3 ppMotion(vec3 c){
+  vec4 p4 = uIVP * vec4(vec3(vUv, texture2D(tDepth, vUv).x) * 2.0 - 1.0, 1.0); vec3 p = p4.xyz / p4.w, D = uMove;
+  for (int i = 0; i < 4; i++) { vec4 A = uBoxA[i], B = uBoxB[i]; vec2 d = p.xz - A.xy, q = vec2(d.x * A.w - d.y * A.z, d.x * A.z + d.y * A.w); float y = p.y - B.z - q.y * uBoxC[i].w; if (abs(q.x) < B.x && abs(q.y) < B.y && y > 0.03 && y < B.w) D = uBoxC[i].xyz; }
+  if (dot(D, D) < 1e-6) return c;
+  vec4 a = uVP * vec4(p - D * uMbSide, 1.0); if (a.w < 0.25) { float w0 = (uVP * vec4(p, 1.0)).w; a = uVP * vec4(p - D * uMbSide * clamp((w0 - 0.25) / max(w0 - a.w, 1e-3), 0.0, 1.0), 1.0); }
+  vec2 v = (a.xy / max(a.w, 0.2)) * 0.5 + 0.5 - vUv; float l = length(v); if (l < 0.0008) return c; v *= min(1.0, 0.07 / l);
+  float j = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))); vec3 s = c; for (int i = 1; i < MB; i++) s += min(texture2D(tScene, vUv + v * (float(i) - 0.5 + j) / float(MB)).rgb, vec3(24.0)); return s / float(MB);
+}
+#endif
 vec3 ppRRTFit(vec3 v){ vec3 a = v * (v + 0.0245786) - 0.000090537; vec3 b = v * (0.983729 * v + 0.4329510) + 0.238081; return a / b; }
 vec3 ppAces(vec3 c){
   const mat3 I = mat3(vec3(0.59719,0.07600,0.02840), vec3(0.35458,0.90834,0.13383), vec3(0.04823,0.01566,0.83777));
@@ -109,6 +125,9 @@ vec3 ppSRGB(vec3 c){ return mix(pow(c, vec3(1.0/2.4)) * 1.055 - 0.055, c * 12.92
 float ppHash(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
 void main(){
   vec3 c = texture2D(tScene, vUv).rgb;
+  #if MB > 0
+  if (uMbOn > 0.5) c = ppMotion(c);
+  #endif
   if (aoK > 0.0) { float o = mix(1.0, texture2D(tAO, vUv).r, aoK * (1.0 - smoothstep(0.9, 2.6, max(c.r, max(c.g, c.b))))); c *= vec3(o * (0.93 + 0.07 * o), o * (0.965 + 0.035 * o), o); } // sombra de contato levemente azulada
   c += texture2D(tBloom, vUv).rgb * bloomStrength;
   c += texture2D(tRays, vUv).rgb * raysColor * raysStrength + texture2D(tAir, vUv).rgb;
@@ -122,7 +141,7 @@ void main(){
     c = mix(vec3(l), c, saturation * mix(0.66, 1.0, smoothstep(0.02, 0.45, l))); // sombra perde um pouco de cor, como em foto
     c += vec3(-0.016, 0.001, 0.026) * cool * (1.0 - smoothstep(0.0, 0.42, l)) * smoothstep(0.0, 0.06, l) + vec3(0.012, 0.004, -0.014) * cool * smoothstep(0.55, 0.95, l); // sombras frias, luzes quentes
     vec2 q = vUv - 0.5;
-    c *= mix(1.0, smoothstep(0.85, 0.2, length(q * vec2(1.1, 1.0))), vignette);
+    c *= mix(1.0, ( 1.0 - smoothstep( 0.2, 0.85, length(q * vec2(1.1, 1.0)) ) ), vignette);
     if (grain > 0.0) { vec2 g = floor(vUv * res); float n = ppHash(g + time * 61.7) + ppHash(g.yx * 1.31 + time * 37.1) - 1.0; c += n * grain * (1.0 - 0.6 * l); } // granulado de filme: mais forte no escuro
   }
   gl_FragColor = vec4(clamp(c, 0.0, 1.0), 1.0);
@@ -163,6 +182,7 @@ export class PostProcessing {
     this.grain = 0;
     this._proj = new THREE.Vector3();
     const mat = (frag, uniforms) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: frag, uniforms, depthTest: false, depthWrite: false });
+    const v4 = () => [0, 1, 2, 3].map(() => new THREE.Vector4(0, 0, 0, 1));
     this.m = {
       prefilter: mat(PREFILTER, { tInput: { value: null }, threshold: { value: 1.0 }, knee: { value: 0.5 }, texel: { value: new THREE.Vector2() } }),
       down: mat(DOWN, { tInput: { value: null }, texel: { value: new THREE.Vector2() } }),
@@ -176,8 +196,10 @@ export class PostProcessing {
         lift: { value: new THREE.Vector3() }, gamma: { value: new THREE.Vector3(1, 1, 1) }, gain: { value: new THREE.Vector3(1, 1, 1) },
         saturation: { value: 1.05 }, contrast: { value: 1.05 }, vignette: { value: 0.35 }, grain: { value: 0.012 },
         time: { value: 0 }, useGrade: { value: 1 },
+        tDepth: { value: null }, uVP: { value: new THREE.Matrix4() }, uIVP: { value: new THREE.Matrix4() }, uMove: { value: new THREE.Vector3() }, uMbOn: { value: 0 }, uMbSide: { value: 1 }, uBoxA: { value: v4() }, uBoxB: { value: v4() }, uBoxC: { value: v4() },
       }),
     };
+    this.mb = 0; this.m.composite.defines = { MB: 0 };
     this._ao = (n) => mat(AO(n), { tDepth: { value: null }, pInv: { value: new THREE.Matrix4() }, texel: { value: new THREE.Vector2() }, uP: { value: this._proj } });
     this.m.aoblur = mat(AOBLUR, { tInput: { value: null }, dir: { value: new THREE.Vector2() } });
     this.m.meter = mat(METER, { tScene: { value: null }, tPrev: { value: null }, rate: { value: 1 } });
@@ -187,7 +209,8 @@ export class PostProcessing {
     this._sun = new THREE.Vector3();
   }
 
-  configure({ enabled, bloom, rays, grade, samples, volumetric = 0, ao = 0, grain = 0 }) {
+  configure({ enabled, bloom, rays, grade, samples, volumetric = 0, ao = 0, grain = 0, motion = 0 }) {
+    if (motion !== this.mb) { this.mb = motion; this.m.composite.defines = { MB: motion }; this.m.composite.needsUpdate = true; }
     if (ao !== this.aoSteps) { this.m.ao?.dispose(); this.m.ao = ao ? this._ao(ao) : null; this.aoSteps = ao; }
     this.grain = grain;
     this.air.setSteps(volumetric);
@@ -248,6 +271,18 @@ export class PostProcessing {
     g.gain.set(1.02 + warm * 0.04, 1.0, 0.99 - warm * 0.04 + night * 0.03);
     g.sat = 1.1 + warm * 0.1 - rain * 0.22 - fog * 0.15 - night * 0.1;
     g.contrast = 1.06 + warm * 0.04 - fog * 0.08;
+  }
+
+  /**
+   * Desfoque deste quadro. v: carro do jogador; k: tempo de obturador em segundos (0 desliga);
+   * cars: outros carros por perto, cada um com a própria velocidade.
+   */
+  setMotion(camera, v, k, cars) {
+    const u = this.m.composite.uniforms; u.uMbOn.value = 0; if (!this.enabled || !this.mb || !v || k <= 0) return; const c = camera.position, vx = v.vel.x * k, vz = v.vel.y * k, list = this._cars || (this._cars = []); list.length = 0;
+    for (const o of cars) if (o !== v && o.object.visible) { const d = (o.pos.x - c.x) ** 2 + (o.pos.z - c.z) ** 2; if (d < 8100) { let i = list.length; list.push(o); o._md = d; while (i > 0 && list[i - 1]._md > d) { list[i] = list[i - 1]; list[--i] = o; } if (list.length > 3) list.length = 3; } }
+    for (let i = 0; i < 4; i++) { const o = i ? list[i - 1] : v, A = u.uBoxA.value[i], B = u.uBoxB.value[i], C = u.uBoxC.value[i]; if (!o) { B.set(0, 0, 0, 0); continue; } const s = o.spec; A.set(o.pos.x - c.x, o.pos.z - c.z, Math.sin(o.heading), Math.cos(o.heading)); B.set(s.W / 2 + 0.46, s.L / 2 + 0.22, o.groundY - c.y, s.H + 0.45); C.set(i ? vx - o.vel.x * k : 0, 0, i ? vz - o.vel.y * k : 0, Math.tan(o.terrainPitch || 0)); }
+    const e = camera.matrixWorldInverse.elements, R = this._rot || (this._rot = new THREE.Matrix4()); R.copy(camera.matrixWorldInverse); R.elements[12] = R.elements[13] = R.elements[14] = 0; u.uVP.value.multiplyMatrices(camera.projectionMatrix, R); u.uIVP.value.copy(u.uVP.value).invert();
+    u.uMove.value.set(vx, Math.sin(v.terrainPitch || 0) * Math.hypot(vx, vz), vz); u.uMbSide.value = -(vx * e[2] + vz * e[10]) >= 0 ? 1 : -1; u.uMbOn.value = 1; // o risco sempre sai do centro para fora: assim o carro não vaza para o fundo
   }
 
   render(scene, camera, env, dt) {
@@ -335,6 +370,7 @@ export class PostProcessing {
     const c = this.m.composite.uniforms;
     const g = this.grading;
     c.tScene.value = sceneTex;
+    c.tDepth.value = this.sceneRT.depthTexture;
     c.tBloom.value = bloomTex;
     c.tRays.value = raysTex;
     c.tAir.value = airTex;

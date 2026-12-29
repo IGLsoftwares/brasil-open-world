@@ -13,7 +13,7 @@ A mesma lista aparece no jogo, em **Menu principal → Créditos**.
 | Partida | looneybits, OpenGameArt | CC0 | — |
 | Chuva | kresiek-the-furry, OpenGameArt | CC0 | — |
 | Sirene | aquinn, OpenGameArt | CC0 | — |
-| Portas, vidro, latas, ar comprimido, passos, trovão, rodovia | rubberduck, OpenGameArt | CC0 | — |
+| Portas, vidro, latas, ar comprimido, trovão, rodovia | rubberduck, OpenGameArt | CC0 | — |
 | Ferramentas | bmaczero, OpenGameArt | CC0 | — |
 | Fonte Barlow e Barlow Condensed | The Barlow Project Authors | SIL OFL 1.1 (`public/fonts/OFL.txt`) | — |
 | Three.js r170 | Autores do Three.js | MIT (`public/vendor/THREE-LICENSE`) | — |

@@ -1,0 +1,27 @@
+# Guias usados no projeto
+
+Repositório indicado pelo autor: https://github.com/gamedev-skills/awesome-gamedev-agent-skills (Apache 2.0, 83 guias). Servem de consulta: nenhum código de lá foi copiado para o jogo.
+
+## Servem para este jogo e foram aplicados
+
+| Guia | O que mudou no jogo |
+|---|---|
+| `game-feel` | recuo na arrancada, mergulho na freada, tranco na troca, tremida que cresce com o quadrado do impacto, opção "Reduzir movimentos" |
+| `camera-systems` | mesma posição a 30, 60 e 144 quadros; olhar para a curva; lente que abre com a velocidade; zona morta redonda no analógico |
+| `audio-design` | vozes próprias de V6, V10 e seis contrapostos; limitador no fim da mistura; volumes na escala do ouvido; som de freio, ABS e vento de passagem |
+| `game-ai` | rivais com tempo de reação, escolha de lado que não fica trocando, erros humanos, ritmo mantido |
+| `level-design` | duas provas novas nas avenidas; quatro carros lado a lado na arrancada de rua; varredura de obstáculos (0.8.3) |
+| `physics-tuning` | vácuo atrás de outro carro; troca manual avaliada pelo giro ideal do próprio motor |
+| `game-visuals`, `shader-programming`, `threejs-materials-lighting` | facho de farol com linha de corte, luz no asfalto molhado, brilho das lanternas, luz de painel na cabine; `smoothstep` com bordas invertidas corrigido em todos os shaders |
+| `performance-optimization` | o facho sai antes da conta cara para quem está fora dele; motor sintetizado sem `exp`/`sin` no laço |
+| `game-ui-ux` | contraste 4,5:1 medido em todas as telas, alvos de toque de 44 px, foco visível, texto que cresce em telas grandes |
+| `input-systems` | todas as ações no teclado, controle, volante e toque, com teclas trocáveis |
+| `save-systems` | cópia de segurança por sessão; partida que não abre é guardada à parte em vez de ser sobrescrita |
+| `threejs-scene-setup`, `game-loop` | tempo por quadro limitado; volta certa depois de perder a placa de vídeo |
+| `web-game-playtest`, `create-game-assets`, `game-docs` | roteiro de testes, modelos dos carros e estes documentos |
+
+`threejs-gltf-loading`, `procedural-gen` e `ai-behavior-trees-utility-ai` tratam de coisas que o jogo já resolve de outro jeito.
+
+## Não servem
+
+Os guias de outros motores (Unity, Godot, Unreal, Roblox, Phaser, Pixi, Ebitengine e outros) e de outros gêneros (cartas, plataforma, história visual).

@@ -22,6 +22,7 @@ import { carrera } from './hero/carrera.js';
 import { makeCarMaterial, makeGlassMaterial, applyFinish } from './CarMaterial.js';
 import { drawLivery, liveryTexture, newLiveryCanvas } from './Livery.js';
 import { BRANDS } from './VehicleSpecs.js';
+import { lampColor, lampPoints } from './lamps.js';
 import { defaultMods } from './Tuning.js';
 
 export const MODEL_QUALITY = { physical: true, hiDist: 26, midDist: 95, lowDist: 420, hiQ: 2, livery: 1 };
@@ -105,7 +106,7 @@ export class VehicleModel {
   /** Pontos de encaixe, calculados no nível leve (não depende de construir o detalhado). */
   _points() {
     const spec = this.spec; this._full = conceptReady(); this._axles = null;
-    const e = bodyFor(spec, kitOf(this.mods), 1); this._probe = e; const p = e.src.points; this.points = p; this.f = e.src.f;
+    const e = bodyFor(spec, kitOf(this.mods), 1); this._probe = e; const p = e.src.points; this.points = p; this.f = e.src.f; this.lamps = p.lamps ||= lampPoints(e.geo.body, spec);
     this.seat = new THREE.Vector3(...p.seat); this.seatLean = p.lean; this.eye = new THREE.Vector3(p.seat[0], p.seat[1] + (this.moto ? 0.78 : 0.7), p.seat[2] - Math.sin(Math.max(0, p.lean)) * 0.45 + 0.1); this.hasDoor = !!e.geo.door || !(this.moto || this.heavy);
     const d = new THREE.Vector3(...p.doorOut); this.doorPoint = d; this.exitPoints = [d.clone(), new THREE.Vector3(-d.x, 0, d.z)]; this.door = this.hasDoor ? {} : null;
   }
@@ -123,7 +124,7 @@ export class VehicleModel {
   /** Aplica peças, cores, adesivos e altura. eff = especificação efetiva (clearance/track). */
   applyMods(mods, eff = this.spec) {
     const old = this._kitKey, m = (this.mods = { ...defaultMods(), ...mods }), u = this.u; this.eff = eff;
-    applyFinish(this.mat, m.finish); this._color2(); u.uRim.value.set(m.rimColor); u.uCaliper.value.set(m.caliper); u.uAccent.value.set(m.interior ?? INTERIOR[this.spec.style] ?? 0x2b2d31); u.uHeadC.value.setRGB(...(HEADC[m.headTint] || HEADC[0])); u.uTail.value = [1, 0.42, 0.14][m.tailTint] ?? 1;
+    applyFinish(this.mat, m.finish); this._color2(); u.uRim.value.set(m.rimColor); u.uCaliper.value.set(m.caliper); u.uAccent.value.set(m.interior ?? INTERIOR[this.spec.style] ?? 0x2b2d31); u.uHeadC.value.setRGB(...lampColor(this.spec, m.headTint).glass); u.uTail.value = [1, 0.42, 0.14][m.tailTint] ?? 1;
     const tint = [0.22, 0.42, 0.68, 0.9][m.tint] ?? 0.4; this.glassMat.opacity = tint; this.glassMat.color.setHex([0x1c2a26, 0x10151a, 0x07090b, 0x030404][m.tint] ?? 0x10151a);
     this.lowerOffset = (eff.clearance ?? this.spec.clearance) - this.spec.clearance;
     this._kitKey = KIT.map((k) => m[k]).join(','); if (old !== undefined && old !== this._kitKey) { for (const l of this.levels) this._drop(l); this.levels = []; const lv = this.level; this.level = -1; if (this._probe) { release(this._probe); this._probe = null; } this.setLevel(Math.max(0, lv)); }
@@ -245,7 +246,6 @@ export class VehicleModel {
   dispose() { for (const l of this.levels) this._drop(l); if (this._probe) release(this._probe); this.mat.dispose(); this.glassMat.dispose(); this.idMat.dispose(); this._idTex?.dispose(); this._ownLivery?.dispose(); this.neon?.geometry.dispose(); this.neon?.material.dispose(); }
 }
 /** Cor da luz dos faróis: branca, amarela, azulada. */
-export const HEADC = [[0.92, 0.96, 1], [1, 0.72, 0.16], [0.55, 0.75, 1]];
 /** Cor de bancos e detalhes quando o dono não escolheu outra. */
 const INTERIOR = { hatch: 0x34373c, hothatch: 0x1c1d20, van: 0xa08a63, sedan: 0x4a4e55, limo: 0x9a7448, suv: 0x5a4632, jeep: 0x3a3d33, pickup: 0x47423a, sport: 0x7a1518, muscle: 0x1b1b1d, classic: 0x8a5a2b, midus: 0x8c1a1a, driftcoupe: 0x23252a, rotor: 0x1b1b1d, rally: 0x1b3a7a, gt: 0x2a2b2f, gtr: 0x1c1d21, gol: 0x24272d, mustang: 0x1d1e22, huracan: 0x1c1c20, carrera: 0x231f1e, rearcoupe: 0x6b3a22, fastback: 0x8a7a66, berlinetta: 0x8c1a1a, supercar: 0x26272b, hyper: 0x1d1d20, ev: 0xb9b4aa, truck: 0x30343b, bus: 0x1f4e8c, moto: 0x1a1a1a };
 const COLAX = new THREE.Vector3(0, 0.3694, -0.9293).normalize();

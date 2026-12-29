@@ -52,7 +52,7 @@ vec3 tunnelAt(vec3 w, vec3 r, float rough){
   vec3 o = w - uTunA.xyz; vec2 d = uTunB.xy; float ol = o.x * d.y - o.z * d.x, oz = dot(o.xz, d), rl = r.x * d.y - r.z * d.x, rz = dot(r.xz, d), a = uTunB.w, b = 6.45;
   vec2 P = vec2(ol / a, max(o.y, 0.0) / b), Q = vec2(rl / a, r.y / b); float A = max(dot(Q, Q), 1e-4), B = dot(P, Q), C = min(dot(P, P) - 1.0, -0.02), t = min((-B + sqrt(B * B - A * C)) / A, 160.0);
   if (r.y < 0.0) t = min(t, max(o.y, 0.02) / -r.y); float y = max(o.y, 0.0) + r.y * t, l = ol + rl * t, s = uTunB.z + oz + rz * t, e = 0.12 + rough * 2.2 + t * 0.012, k = mod(s / 5.0, 2.0), u = min(k, 2.0 - k);
-  float c = (0.2 + 0.32 * (1.0 - u) + 0.05 * y) * (y < 2.2 ? 1.25 : 0.8), q = mod(s, 10.0), on = smoothstep(-e, e, q) * smoothstep(5.0 + e, 5.0 - e, q) + smoothstep(10.0 - e, 10.0 + e, q), m = smoothstep(0.22 + e, max(0.0, 0.22 - e), abs(abs(l) - 2.4)) * smoothstep(5.0, 5.7, y) * on * 0.44 / (0.44 + e);
+  float c = (0.2 + 0.32 * (1.0 - u) + 0.05 * y) * (y < 2.2 ? 1.25 : 0.8), q = mod(s, 10.0), on = smoothstep(-e, e, q) * ( 1.0 - smoothstep( 5.0 - e, 5.0 + e, q ) ) + smoothstep(10.0 - e, 10.0 + e, q), m = ( 1.0 - smoothstep( max(0.0, 0.22 - e), 0.22 + e, abs(abs(l) - 2.4) ) ) * smoothstep(5.0, 5.7, y) * on * 0.44 / (0.44 + e);
   vec3 wall = vec3(1.0, 0.88, 0.7) * c; if (y < 0.05) wall = vec3(0.075, 0.066, 0.055); return wall + vec3(3.2, 2.7, 1.9) * 2.2 * m; }
 `;
 
@@ -61,13 +61,13 @@ export const PROBE_GLSL = `uniform samplerCube tProbe; uniform vec3 uProbePos; u
 vec3 probeAt(vec3 w, vec3 r, float lod){ vec3 o = w - uProbePos; float b = dot(o, r), c = dot(o, o) - 1600.0, h = b * b - c; vec3 d = h > 0.0 ? o + r * (sqrt(h) - b) : r; return clamp(textureLod(tProbe, d, lod).rgb, 0.0, 24.0); }
 uniform vec3 uSkyT; uniform vec3 uSkyH; uniform float uNight;
 /** Sem a sonda (qualidade média/baixa): céu em degradê com a silhueta da cidade no horizonte. */
-vec3 skyFake(vec3 r){ float a = atan(r.x, r.z) * 9.0, k = fract(sin(floor(a) * 12.9898) * 43758.5453), top = 0.06 + 0.3 * k * k; vec3 c = mix(uSkyH, uSkyT, pow(clamp(r.y, 0.0, 1.0), 0.55)); vec2 w = vec2(fract(a) * 5.0, r.y * 60.0); float lit = step(0.72, fract(sin(dot(floor(w), vec2(41.3, 17.9)) + k * 90.0) * 9631.7)) * step(0.3, fract(w.x)) * step(0.4, fract(w.y)); vec3 b = uSkyH * 0.34 + vec3(1.0, 0.7, 0.4) * lit * uNight * 0.7; return mix(c, b, smoothstep(0.012, -0.012, r.y - top)); }
-${TUNNEL_GLSL}vec3 cityMirror(vec3 w, vec3 r, float lod){ if (uTunA.w > 0.99) return tunnelAt(w, r, lod * 0.08); vec3 c = uProbeOn > 0.5 ? probeAt(w, r, lod) : skyFake(r); return uTunA.w > 0.01 ? mix(c, tunnelAt(w, r, lod * 0.08), uTunA.w) : c; }
+vec3 skyFake(vec3 r, float lod){ float a = atan(r.x, r.z) * 9.0, k = fract(sin(floor(a) * 12.9898) * 43758.5453), top = 0.06 + 0.3 * k * k; vec3 c = mix(uSkyH, uSkyT, pow(clamp(r.y, 0.0, 1.0), 0.55)); vec2 w = vec2(fract(a) * 5.0, r.y * 60.0); float lit = step(0.72, fract(sin(dot(floor(w), vec2(41.3, 17.9)) + k * 90.0) * 9631.7)) * step(0.3, fract(w.x)) * step(0.4, fract(w.y)); lit = mix(lit, 0.12, clamp(0.15 + lod * 1.3, 0.0, 1.0)); /* superfície áspera não espelha janela por janela */ vec3 b = uSkyH * 0.34 + vec3(1.0, 0.7, 0.4) * lit * uNight * 0.45; float e = 0.012 + lod * 0.05; return mix(c, b, 1.0 - smoothstep(-e, e, r.y - top)); }
+${TUNNEL_GLSL}vec3 cityMirror(vec3 w, vec3 r, float lod){ if (uTunA.w > 0.99) return tunnelAt(w, r, lod * 0.08); vec3 c = uProbeOn > 0.5 ? probeAt(w, r, lod) : skyFake(r, lod); return uTunA.w > 0.01 ? mix(c, tunnelAt(w, r, lod * 0.08), uTunA.w) : c; }
 `;
 
 /** Qualidade baixa não tem mapa de ambiente: a pintura reflete um céu em degradê com o horizonte. */
 const SKY_SOFT = `uniform vec3 uSkyT; uniform vec3 uSkyH; uniform float uNight;
-vec3 skySoft(vec3 r, float rough){ float e = 0.05 + rough * 0.5; vec3 up = mix(uSkyH, uSkyT, pow(clamp(r.y, 0.0, 1.0), 0.6)); return mix(mix(vec3(0.09), uSkyH, 0.22), up, smoothstep(-e, e, r.y - 0.06)) + vec3(1.0, 0.72, 0.42) * uNight * 0.12 * smoothstep(0.3, 0.0, abs(r.y - 0.08)); }
+vec3 skySoft(vec3 r, float rough){ float e = 0.05 + rough * 0.5; vec3 up = mix(uSkyH, uSkyT, pow(clamp(r.y, 0.0, 1.0), 0.6)); return mix(mix(vec3(0.09), uSkyH, 0.22), up, smoothstep(-e, e, r.y - 0.06)) + vec3(1.0, 0.72, 0.42) * uNight * 0.12 * ( 1.0 - smoothstep( 0.0, 0.3, abs(r.y - 0.08) ) ); }
 `;
 
 /** Sonda: redesenha um lado do cubo por quadro e troca o cubo inteiro ao completar a volta. */

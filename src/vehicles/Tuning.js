@@ -156,6 +156,8 @@ export function setupLimits(field, mods, spec) {
 }
 
 /** Especificação efetiva + motor, a partir do carro de fábrica, das peças e do acerto. */
+/** Voz do motor: o mesmo bloco soa diferente conforme cilindros e arquitetura. key: id do carro, ou do bloco numa troca de motor. */
+export const voiceOf = (sound, cyl, key) => sound === 'boxer' && cyl === 6 ? 'flat6' : sound === 'sport' && cyl === 10 ? 'v10' : sound === 'six' && ['gtr', 'kaze', 'presidente', 'v6'].includes(key) ? 'v6' : sound;
 export function resolve(base, mods, setup) {
   mods = mods || {}; setup = setup || {};
   const m = { ...defaultMods(), ...mods }, st = { ...DEFAULT_SETUP, ...setup }, s = { ...base };
@@ -175,7 +177,7 @@ export function resolve(base, mods, setup) {
   };
   const map = { boost: st.boost, ignition: st.ignition, afr: st.afr, rev: st.rev };
   const engine = buildEngine(eb, parts, map);
-  s.kw = engine.cv * 0.7355; s.redline = engine.redline; s.cyl = eb.cyl; s.sound = swap?.sound || base.sound; s.idleRpm = eb.idle;
+  s.kw = engine.cv * 0.7355; s.redline = engine.redline; s.cyl = eb.cyl; s.sound = swap?.sound || base.sound; s.voice = voiceOf(s.sound, s.cyl, swap ? swap.block : base.id); s.idleRpm = eb.idle;
   s.gearbox = m.gearbox || base.gearbox; s.drive = m.drive || base.drive;
   s.shiftTime = Math.max(0.03, base.shiftTime * (1 - 0.22 * m.shift) * (m.gearbox === 'seq' && base.gearbox !== 'seq' ? 0.55 : 1));
   s.clutch = m.clutch; s.nitro = m.nitro;

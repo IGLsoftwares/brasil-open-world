@@ -5,7 +5,7 @@ export const CREDITS = [
   { t: 'Texturas', l: [`Asfalto, concreto, tijolo, reboco, metal, couro, terra, areia, rocha e outras: ${a('https://polyhaven.com', 'Poly Haven')}, domínio público (CC0).`] },
   { t: 'Sons', l: [
     `Motores em rotação: domasx2, ${a('https://opengameart.org', 'OpenGameArt')} (CC0).`, 'Motor pesado: nayckron, OpenGameArt (CC BY 3.0). Recortado em laço.', 'Pneus cantando: qubodup, OpenGameArt (CC BY 3.0). Recortado em laço.',
-    'Batida: qubodup (CC0). Partida: looneybits (CC0). Chuva: kresiek-the-furry (CC0). Sirene: aquinn (CC0).', 'Portas, vidro, latas, ar comprimido, passos, trovão e rodovia: rubberduck (CC0). Ferramentas: bmaczero (CC0).', 'Demais sons de motor, turbo, buzina, vento, mar e as músicas do rádio são gerados pelo próprio jogo.'] },
+    'Batida: qubodup (CC0). Partida: looneybits (CC0). Chuva: kresiek-the-furry (CC0). Sirene: aquinn (CC0).', 'Portas, vidro, latas, ar comprimido, trovão e rodovia: rubberduck (CC0). Ferramentas: bmaczero (CC0).', 'Demais sons de motor, turbo, buzina, vento, mar e as músicas do rádio são gerados pelo próprio jogo.'] },
   { t: 'Programas e fonte', l: [`${a('https://threejs.org', 'Three.js')} r170 (licença MIT).`, `Fonte ${a('https://github.com/jpt/barlow', 'Barlow')}, The Barlow Project Authors (SIL Open Font License 1.1).`] },
   { t: 'Marcas', l: ['Lojas, ruas, a cidade de Nova Aurora e as marcas dos carros são fictícias, com uma exceção: Nissan e GT-R são marcas da Nissan. Este jogo não tem ligação com a empresa nem usa o logotipo dela.'] },
 ];

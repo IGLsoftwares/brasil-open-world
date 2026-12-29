@@ -106,7 +106,7 @@ export const GameFlow = {
       onClose: () => { this.stage.show(false); if (!this.player.vehicle) this.enterVehicle(this.dealer.retrieve(last || this.garage[0], poi.spawn).vehicle); this.saveGame(); this.resume(); },
     });
   },
-  openWorkshop(v, tab) { this._freeze(); this.workshopUI.open(v, { tab, onClose: () => { this.stage.show(false); this.audio.setEngineTimbre(v.spec.sound, v.spec.redline, v.mods.exhaust); this.cam.yaw = v.heading; this.saveGame(); this.resume(); } }); },
+  openWorkshop(v, tab) { this._freeze(); this.workshopUI.open(v, { tab, onClose: () => { this.stage.show(false); this.audio.setEngineTimbre(v.spec.voice, v.spec.redline, v.mods.exhaust); this.cam.yaw = v.heading; this.saveGame(); this.resume(); } }); },
 
   // ------------------------------------------------------------------ posto
   openFuel(v) {

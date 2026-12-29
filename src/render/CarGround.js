@@ -2,16 +2,18 @@
  * CarGround — o que cada carro faz com o chão embaixo e em volta dele:
  *  - sombra de contato: escurece o asfalto sob a carroceria e sob cada pneu (o sol não chega ali);
  *  - rastro das lanternas e dos faróis: o risco de luz que corre pelo asfalto na direção de quem olha;
- *  - poça de luz: a lanterna e o farol clareiam o chão perto deles.
+ *  - poça de luz: a lanterna e o farol clareiam o chão perto deles;
+ *  - facho do carro dirigido no asfalto molhado: a água escurece a pista e engole a luz difusa do farol;
+ *    este desenho devolve os dois fachos ao chão, na medida em que a pista espelha.
  * São dois desenhos por quadro para todos os carros, então funciona também no celular.
  */
 import * as THREE from 'three';
 import { STREET } from './worldLight.js';
 import { NOISE_GLSL } from './groundShader.js';
+import { lampColor } from '../vehicles/lamps.js';
 
 const NEAR = 110, quad = () => { const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, 0, -1, 1, 0, -1, 1, 0, 1, -1, 0, 1]), 3)); g.setIndex([0, 2, 1, 0, 3, 2]); return g; };
 const inst = (g, name, n, size) => { const a = new THREE.InstancedBufferAttribute(new Float32Array(n * size), size); a.setUsage(THREE.DynamicDrawUsage); g.setAttribute(name, a); return a; };
-const HEADC = [[1, 0.9, 0.72], [1, 0.66, 0.2], [0.66, 0.8, 1]];
 
 export class CarGround {
   constructor(scene, max = 40) {
@@ -33,15 +35,17 @@ export class CarGround {
     const h = quad(); this.b0 = inst(h, 'aL', this.L, 4); this.b1 = inst(h, 'aC', this.L, 4); this.b2 = inst(h, 'aD', this.L, 4); this.b3 = inst(h, 'aN', this.L, 2); h.instanceCount = 0;
     this.uni = { uGloss: { value: 0.3 }, uStreet: STREET };
     const lm = new THREE.ShaderMaterial({ uniforms: this.uni, side: THREE.DoubleSide, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
-      // aL: lanterna (xyz) e altura; aC: cor e meia distância entre as duas; aD: direção para onde a luz sai (xz), tipo (0 rastro, 1 poça) e alcance; aN: inclinação do chão
+      // aL: lanterna (xyz) e altura; aC: cor e meia distância entre as duas; aD: direção para onde a luz sai (xz), tipo (0 rastro, 1 poça, 2 facho) e alcance; aN: inclinação do chão
       vertexShader: `attribute vec4 aL, aC, aD; attribute vec2 aN; uniform float uGloss; varying vec3 vC; varying vec4 vQ; varying vec2 vG; varying float vH; varying float vKind;
         void main(){ vC = aC.rgb; vKind = aD.z; float g = aL.y - aL.w; vec2 p;
           if (aD.z < 0.5) { vec2 to = cameraPosition.xz - aL.xz; float D = max(length(to), 0.01), H = max(cameraPosition.y - g, 0.05); vec2 d = to / D, n = vec2(-d.y, d.x); float mir = D * aL.w / (H + aL.w), len = min(mir * 2.6 + 1.2, D * 0.96), t = position.z * 0.5 + 0.5, x = mix(-0.25, len, t), side = position.x * (aC.w + 0.35 + 0.09 * x);
-            p = aL.xz + d * x + n * side; float c = (H + aL.w) / length(vec2(D, H + aL.w)), fr = 0.05 + 0.95 * pow(max(1.0 - c, 0.0), 4.0); vQ = vec4(side, x, mir, 0.09 + (0.075 - 0.045 * uGloss) * x); vH = aC.w; vC *= fr * smoothstep(0.0, 0.45, dot(d, aD.xy)) * smoothstep(90.0, 45.0, D); }
+            p = aL.xz + d * x + n * side; float c = (H + aL.w) / length(vec2(D, H + aL.w)), fr = 0.05 + 0.95 * pow(max(1.0 - c, 0.0), 4.0); vQ = vec4(side, x, mir, 0.09 + (0.075 - 0.045 * uGloss) * x); vH = aC.w; vC *= fr * smoothstep(0.0, 0.45, dot(d, aD.xy)) * ( 1.0 - smoothstep( 45.0, 90.0, D ) ); }
+          else if (aD.z > 1.5) { vec2 n = vec2(-aD.y, aD.x); float t = position.z * 0.5 + 0.5, f = aD.w * t, sd = position.x * (aC.w + 1.0 + 0.4 * f); p = aL.xz + aD.xy * f + n * sd; vQ = vec4(sd, f, t, 0.0); vH = aC.w; }
           else { vec2 n = vec2(-aD.y, aD.x); p = aL.xz + aD.xy * (aD.w * (0.42 + position.z)) + n * position.x * (aC.w * 1.6 + aD.w * 0.42); vQ = vec4(position.x, position.z, 0.0, 0.0); vH = 0.0; }
           vG = p; vec2 q = p - aL.xz; vec4 v = viewMatrix * vec4(p.x, g + dot(aN, q) + 0.05, p.y, 1.0); gl_Position = projectionMatrix * v; }`,
       fragmentShader: `uniform float uGloss; varying vec3 vC; varying vec4 vQ; varying vec2 vG; varying float vH; varying float vKind;\n${NOISE_GLSL}
         void main(){ float a; if (vKind < 0.5) { float s = vQ.w, l = (vQ.x - vH) / s, r = (vQ.x + vH) / s, e = (vQ.y - vQ.z) / (vQ.z * 0.62 + 0.5); a = (exp(-l * l) + exp(-r * r)) * exp(-e * e) * smoothstep(-0.2, 0.1, vQ.y); a *= mix(0.45 + 0.9 * gnoise(vG * vec2(9.0, 9.0)) * gnoise(vG * 2.3), 1.0, uGloss) / (1.0 + 7.0 * s); }
+          else if (vKind > 1.5) { float f = vQ.y, s = 0.42 + 0.115 * f, l = (vQ.x - vH) / s, r = (vQ.x + vH) / s, w = vQ.x / (1.0 + 0.27 * f), u = 1.0 - vQ.z; a = (exp(-l * l) + exp(-r * r) + 0.55 * exp(-w * w)) * smoothstep(0.4, 5.0, f) * u * u * (0.62 + 0.55 * gnoise(vG * vec2(11.0, 11.0))); }
           else { float r = dot(vQ.xy, vQ.xy); a = max(0.0, 1.0 - r); a = a * a * (0.7 + 0.5 * gnoise(vG * 14.0)); }
           if (a < 0.003) discard; gl_FragColor = vec4(vC * a, 1.0);
           #include <tonemapping_fragment>
@@ -61,7 +65,7 @@ export class CarGround {
       // lanternas e faróis
       const U = v.model.u?.uL?.value; if (!U || lift > 0.3 || v.model.level > 2) continue; const q = v.model.pose, head = U.x, tail = Math.min(1.6, U.y), K = dark * 0.94 + 0.06, C = m[8], D = m[10], hy = Math.min(0.95, s.H * 0.53) + (q?.y || 0), nx = -m[4] / Math.max(0.3, m[5]), nz = -m[6] / Math.max(0.3, m[5]), hw = moto ? 0 : s.W * 0.36, z0 = s.L / 2 - 0.06, dim = v.model.u.uTail?.value ?? 1;
       if (tail > 0.02) { const x = m[12] - C * z0, z = m[14] - D * z0, e = tail * K * (0.3 + 0.7 * dim), y = ground + nx * (x - m[12]) + nz * (z - m[14]) + hy; { const g = 1 + 0.7 * mirror + 0.8 * tunnel; put(x, y, z, hy, 1.15 * g * e, 0.026 * g * e, 0.022 * g * e, hw, -C, -D, 0, 0, nx, nz); } put(x, y, z, hy, 0.06 * e * dark, 0.002 * e, 0.0018 * e, hw, -C, -D, 1, 2.6, nx, nz); }
-      if (head > 0.02) { const x = m[12] + C * z0, z = m[14] + D * z0, c = HEADC[v.mods?.headTint] || HEADC[0], e = head * K, y = ground + nx * (x - m[12]) + nz * (z - m[14]) + hy; put(x, y, z, hy, 3 * e * c[0], 3 * e * c[1], 3 * e * c[2], hw, C, D, 0, 0, nx, nz); if (v !== current && dark > 0.15) put(x, y, z, hy, 0.11 * e * c[0], 0.11 * e * c[1], 0.11 * e * c[2], hw, C, D, 1, 9, nx, nz); }
+      if (head > 0.02) { const x = m[12] + C * z0, z = m[14] + D * z0, c = lampColor(s, v.mods?.headTint).beam, e = head * K * (1 + 0.5 * (v.model.lights?.high || 0)), y = ground + nx * (x - m[12]) + nz * (z - m[14]) + hy; put(x, y, z, hy, 3 * e * c[0], 3 * e * c[1], 3 * e * c[2], hw, C, D, 0, 0, nx, nz); if (v === current) { const w = this.uni.uGloss.value * dark * e; if (w > 0.03) put(x, y, z, hy, 0.7 * w * c[0], 0.7 * w * c[1], 0.7 * w * c[2], hw, C, D, 2, 30 + 16 * (v.model.lights?.high || 0), nx, nz); } else if (dark > 0.15) put(x, y, z, hy, 0.11 * e * c[0], 0.11 * e * c[1], 0.11 * e * c[2], hw, C, D, 1, 9, nx, nz); }
     }
     this.shadow.geometry.instanceCount = n; this.shadow.visible = n > 0; this.light.geometry.instanceCount = k; this.light.visible = k > 0;
     for (const a of [this.a0, this.a1, this.a2, this.aS, this.aW]) { a.clearUpdateRanges(); a.addUpdateRange(0, n * a.itemSize); a.needsUpdate = n > 0; } for (const a of [this.b0, this.b1, this.b2, this.b3]) { a.clearUpdateRanges(); a.addUpdateRange(0, k * a.itemSize); a.needsUpdate = k > 0; }

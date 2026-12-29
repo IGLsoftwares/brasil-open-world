@@ -164,18 +164,19 @@ class SaveSystemImpl {
 
   async saveGame(data, slot = 'slot1') {
     const payload = { ...data, version: SAVE_VERSION, savedAt: Date.now() };
+    // cópia de segurança: a partida como estava ao abrir o jogo, uma vez por sessão
+    if (!this._bak?.has(slot)) { (this._bak ||= new Set()).add(slot); const old = await this.get('saves', slot); if (old) await this.put('saves', `${slot}.bak`, old); }
     return this.put('saves', slot, payload);
   }
 
   async loadGame(slot = 'slot1') {
-    const raw = await this.get('saves', slot);
-    if (!raw) return null;
-    try {
-      return migrateSave(raw);
-    } catch (err) {
-      console.error('[Save] save corrompido ou incompatível', err);
-      return null;
+    // a partida; se ela não abrir (corrompida ou de uma versão mais nova), a cópia de segurança.
+    // O que não abriu vai para outra gaveta: o próximo salvamento não apaga nada do jogador.
+    for (const k of [slot, `${slot}.bak`]) {
+      const raw = await this.get('saves', k); if (!raw) continue;
+      try { return migrateSave(raw); } catch (err) { console.warn(`[Save] ${k} não abriu`, err?.message || err); if (k === slot) { await this.put('saves', `${slot}.guardado`, raw); (this._bak ||= new Set()).add(slot); } }
     }
+    return null;
   }
 
   async hasSave(slot = 'slot1') {
@@ -183,7 +184,7 @@ class SaveSystemImpl {
   }
 
   async deleteSave(slot = 'slot1') {
-    return this.remove('saves', slot);
+    await this.remove('saves', `${slot}.bak`); return this.remove('saves', slot);
   }
 
   async saveSettings(s) {

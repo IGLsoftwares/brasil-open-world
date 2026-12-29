@@ -11,9 +11,8 @@ import { VEHICLE_SPECS, randomPlate } from './VehicleSpecs.js';
 import { mulberry32 } from '../core/MathUtils.js';
 import { dummyDriver } from '../player/DummyDriver.js';
 import { LIGHT } from '../render/worldLight.js';
-
-/** Cor do facho: branco quente, amarelo, azulado. */
-const HEADL = [[1, 0.88, 0.68], [1, 0.62, 0.16], [0.62, 0.78, 1]];
+import { BEAM, beamReady } from '../render/headlightBeam.js';
+import { lampColor } from './lamps.js';
 
 export class VehicleManager {
   constructor(scene, world) {
@@ -108,11 +107,12 @@ export class VehicleManager {
   _updateHeadlight() {
     const v = this.current, L = this.headlight, tail = v ? Math.min(1.5, v.model.lights?.brake || 0) : 0; LIGHT.uHeadK.value.setScalar(0); LIGHT.uTailK.value.setRGB(1.5 * tail, 0.06 * tail, 0.05 * tail);
     if (v) LIGHT.uTailP.value.set(v.pos.x - Math.sin(v.heading) * (v.spec.L / 2 + 0.1), v.groundY + 0.8, v.pos.z - Math.cos(v.heading) * (v.spec.L / 2 + 0.1));
-    if (!v || !v.headlightsOn) { L.intensity = 0; return; }
-    const fx = Math.sin(v.heading), fz = Math.cos(v.heading), y = v.groundY + v.spec.clearance + 0.55;
-    L.position.set(v.pos.x + fx * (v.spec.L / 2 - 0.1), y, v.pos.z + fz * (v.spec.L / 2 - 0.1));
-    L.target.position.set(v.pos.x + fx * 28, y - 1.9 + Math.sin(v.terrainPitch) * 28, v.pos.z + fz * 28);
-    L.color.setRGB(...(HEADL[v.mods.headTint] || HEADL[0])); L.intensity = 12; LIGHT.uHeadP.value.copy(L.position); LIGHT.uHeadD.value.subVectors(L.target.position, L.position).normalize(); LIGHT.uHeadK.value.copy(L.color); // queda suave: não estoura quando há uma parede logo à frente
+    const U = v?.model.lights, on = U ? Math.max(0, (U.head - 0.16) / 0.84) : 0; if (!on || !v.headlightsOn) { L.intensity = 0; return; }
+    // o facho sai da lente, segue a ladeira e acompanha a carroceria: na freada ele abaixa, na arrancada sobe
+    const M = v.model, P = M.lamps.head, moto = v.spec.style === 'moto', fx = Math.sin(v.heading), fz = Math.cos(v.heading), p = v.terrainPitch + (v.pitch || 0) * 0.7, high = U.high || 0, c = lampColor(v.spec, v.mods.headTint).beam, y = v.groundY + P[1] + M.pose.y + M.lowerOffset + Math.sin(p) * P[2];
+    L.position.set(v.pos.x + fx * P[2], y, v.pos.z + fz * P[2]); L.target.position.set(L.position.x + fx * 28, y + Math.tan(p) * 28 - (beamReady ? 0 : 1.9), L.position.z + fz * 28); L.color.setRGB(c[0], c[1], c[2]);
+    if (beamReady) { L.decay = -(1 + (moto ? 0 : P[0])); L.distance = BEAM.low + (BEAM.high - BEAM.low) * high; L.intensity = (moto ? 17 : 30) * on; } else L.intensity = 12 * on;
+    LIGHT.uHeadP.value.copy(L.position); LIGHT.uHeadD.value.set(fx, Math.tan(p) - 0.03 * (1 - high), fz).normalize(); LIGHT.uHeadK.value.copy(L.color).multiplyScalar(on * (1 + 0.6 * high));
   }
 
   serialize() { return this.vehicles.filter((v) => !v.traffic && !v.testDrive && !v.racer).map((v) => v.serialize()); }

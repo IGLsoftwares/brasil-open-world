@@ -11,6 +11,8 @@ import * as THREE from 'three';
 import { buildVehicleModel } from './VehicleModel.js';
 import { resolve, defaultMods } from './Tuning.js';
 import { CarPhysics } from '../sim/CarPhysics.js';
+import { lampKind } from './lamps.js';
+import { DRAG_CUT } from '../sim/Slipstream.js';
 import { clamp, damp, lerp } from '../core/MathUtils.js';
 import { groundHeight, surfaceAt } from '../world/CityLayout.js';
 
@@ -44,7 +46,8 @@ export class Vehicle {
     this.driver = null;
     this.phys = null;
     this.engineOn = false;
-    this.lightsMode = opts.lightsMode || 'auto'; // auto | on | off
+    this.lightsMode = opts.lightsMode || 'auto'; // auto | on | high | off
+    this.lampRate = lampKind(spec).rate;
     this.signal = 0; // -1 direita, 1 esquerda, 2 alerta
     this.headlightsOn = this.braking = this.reversing = false;
     this.rpm = 0; this.gear = 'N'; this.slip = 0; this.boost = 0; this.temp = opts.temp ?? 60;
@@ -196,7 +199,7 @@ export class Vehicle {
     Object.assign(inp, { throttle: thr, brake: brk, steer: c.steer, handbrake: c.handbrake, clutch: c.clutch, nitro: c.nitro, launch: c.launch, analog: c.analog, wantReverse, noFuel: this.fuel <= 0 });
     env.wet = world.wetness || 0; env.rain = world.rain || 0;
     p.step(dt, inp, env);
-    this.events = p.events.length ? [...(this.events || []), ...p.events].slice(-8) : this.events || [];
+    this.events = p.events.length ? [...(this.events || []), ...p.events].slice(-8) : this.events || []; p.events.length = 0;
     this.pos.x = p.x; this.pos.z = p.z; this.vel.set(p.vx, p.vz); this.heading = p.h;
     this._collide(world.collision);
     this.engineOn = this.fuel > 0 && !p.stalled;
@@ -233,7 +236,7 @@ export class Vehicle {
     if (c.handbrake) F -= Math.sign(vF) * Math.min(s.brake * (driven ? 0.45 : 1.2), muW * 0.6);
     const cda = this._cda ?? (this._cda = Math.max(0.2, (s.kw * 900 - 0.013 * s.mass * G * s.maxSpeed) / (0.6 * s.maxSpeed ** 3)));
     const roll = 0.013 * s.mass * G + (driven && !c.throttle && !c.brake ? s.mass * 0.35 : 0);
-    let nF = vF + ((F - Math.sign(vF) * roll - 0.6 * cda * vF * av) / s.mass) * dt;
+    let nF = vF + ((F - Math.sign(vF) * roll - 0.6 * cda * (1 - DRAG_CUT * (this.draft || 0)) * vF * av) / s.mass) * dt;
     if (vF !== 0 && Math.sign(nF) !== Math.sign(vF) && Math.abs(F) < roll) nF = 0;
     this.lastAccel = clamp((nF - vF) / Math.max(dt, 1e-4), -15, 15);
     const grip = s.grip * wet * (driven ? 1 : 0.35), nL = vL * Math.exp(-grip * dt), maxLat = s.mu * wet * W / s.mass;
@@ -302,9 +305,10 @@ export class Vehicle {
     m.refreshPose();
     // luzes
     const dark = world.night > 0.35 || (world.fog || 0) > 0.5 || (world.wetness || 0) > 0.6;
-    this.headlightsOn = this.lightsMode === 'on' || (this.lightsMode === 'auto' && dark && !!this.driver);
+    this.headlightsOn = this.lightsMode === 'on' || this.lightsMode === 'high' || (this.lightsMode === 'auto' && dark && !!this.driver);
     this.blink = (this.blink + dt) % 0.8; const on = this.blink < 0.42 ? 1 : 0, sg = this.signal;
-    const L = this._L || (this._L = {}); L.head = this.headlightsOn ? 1 : this.driver ? 0.16 : 0; L.brake = this.braking ? 1 : this.headlightsOn ? 0.28 : 0; L.reverse = this.reversing ? 1 : 0; L.dash = this.driver ? 1 : 0; L.left = (sg === 1 || sg === 2) ? on : 0; L.right = (sg === -1 || sg === 2) ? on : 0;
+    const L = this._L || (this._L = {}); const q = dt ? 1 - Math.exp(-this.lampRate * dt) : 1, to = (k, v) => { const a = L[k] || 0; L[k] = Math.abs(v - a) < 0.01 ? v : a + (v - a) * q; }; // lâmpada demora a esquentar; LED não
+    to('head', this.headlightsOn ? 1 : this.driver ? 0.16 : 0); to('high', this.headlightsOn && this.lightsMode === 'high' ? 1 : 0); to('brake', this.braking ? 1 : this.headlightsOn ? 0.28 : 0); L.reverse = this.reversing ? 1 : 0; L.dash = this.driver ? 1 : 0; L.left = (sg === 1 || sg === 2) ? on : 0; L.right = (sg === -1 || sg === 2) ? on : 0;
     m.setLights(L);
     // sujeira acumulada
     if (this.driver && dt) { const wet = world.wetness || 0, sf = this.phys ? this.phys.surf?.[0] : null; this.dirt = clamp(this.dirt + Math.abs(vF) * dt * (sf && sf.mu < 0.8 ? 0.0011 : 0.000022 + wet * 0.00006) - (world.rain || 0) * 0.0009 * dt, 0, 1); }

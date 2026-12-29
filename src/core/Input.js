@@ -22,6 +22,7 @@ export const ACTIONS = {
   hazard: { label: 'Pisca-alerta', keys: ['Slash', 'KeyN'], ctx: 'drive' },
   horn: { label: 'Buzina', keys: ['KeyH'], pad: 10, ctx: 'drive' },
   lights: { label: 'Faróis', keys: ['KeyL'], pad: 15, ctx: 'drive' },
+  highBeam: { label: 'Farol alto', keys: ['KeyO'], ctx: 'drive' },
   radio: { label: 'Rádio: próxima estação', keys: ['KeyT'], pad: 14, ctx: 'drive' },
   lookBack: { label: 'Olhar para trás', keys: ['KeyV'], pad: 11, ctx: 'drive' },
   reset: { label: 'Recolocar o carro na pista', keys: ['Backspace'], ctx: 'drive' },
@@ -104,7 +105,7 @@ export class Input {
       P.lx = clamp(((ax[W.steer?.axis ?? 0] || 0) - (W.steer?.center || 0)) / (W.steer?.range || 1), -1, 1); P.throttle = ped(W.throttle); P.brake = ped(W.brake); P.clutch = ped(W.clutch); P.ly = P.rx = P.ry = 0;
       for (const a in W.buttons || {}) if (bt[W.buttons[a]]?.pressed) now.add(a);
     } else {
-      P.lx = dz(ax[0] || 0); P.ly = -dz(ax[1] || 0); P.rx = dz(ax[2] || 0); P.ry = dz(ax[3] || 0); P.brake = bt[6]?.value || 0; P.throttle = bt[7]?.value || 0; P.clutch = 0;
+      P.lx = dz(ax[0] || 0); P.ly = -dz(ax[1] || 0); { const x = ax[2] || 0, y = ax[3] || 0, m = Math.hypot(x, y), q = dz(Math.min(1, m)) / (m || 1); P.rx = x * q; P.ry = y * q; } /* câmera: zona morta redonda, sem prender nos eixos */ P.brake = bt[6]?.value || 0; P.throttle = bt[7]?.value || 0; P.clutch = 0;
       for (const a in ACTIONS) { const b = ACTIONS[a].pad; if (b !== undefined && bt[b]?.pressed) now.add(a); }
       for (const [n, b] of [['ok', 0], ['voltar', 1], ['up', 12], ['down', 13], ['esq', 14], ['dir', 15]]) if (bt[b]?.pressed) now.add('nav:' + n);
       if (P.ly > 0.6) now.add('nav:up'); if (P.ly < -0.6) now.add('nav:down');

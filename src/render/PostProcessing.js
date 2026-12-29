@@ -106,7 +106,7 @@ varying vec2 vUv;
 uniform sampler2D tDepth; uniform mat4 uVP, uIVP; uniform vec3 uMove; uniform float uMbOn, uMbSide; uniform vec4 uBoxA[4], uBoxB[4], uBoxC[4];
 vec3 ppMotion(vec3 c){
   vec4 p4 = uIVP * vec4(vec3(vUv, texture2D(tDepth, vUv).x) * 2.0 - 1.0, 1.0); vec3 p = p4.xyz / p4.w, D = uMove;
-  for (int i = 0; i < 4; i++) { vec4 A = uBoxA[i], B = uBoxB[i]; vec2 d = p.xz - A.xy, q = vec2(d.x * A.w - d.y * A.z, d.x * A.z + d.y * A.w); float y = p.y - B.z - q.y * uBoxC[i].w; if (abs(q.x) < B.x && abs(q.y) < B.y && y > 0.03 && y < B.w) D = uBoxC[i].xyz; }
+  for (int i = 0; i < 4; i++) { vec4 A = uBoxA[i], B = uBoxB[i]; vec2 d = p.xz - A.xy, q = vec2(d.x * A.w - d.y * A.z, d.x * A.z + d.y * A.w); float y = p.y - B.z - q.y * uBoxC[i].w; if (abs(q.x) < B.x && abs(q.y) < B.y && y > 0.05 && y < B.w) D = mix(D, uBoxC[i].xyz, smoothstep(0.05, 0.17, y) * min(1.0, min(B.x - abs(q.x), B.y - abs(q.y)) * 6.0)); } // sem degrau entre o carro nítido e o chão riscado
   if (dot(D, D) < 1e-6) return c;
   vec4 a = uVP * vec4(p - D * uMbSide, 1.0); if (a.w < 0.25) { float w0 = (uVP * vec4(p, 1.0)).w; a = uVP * vec4(p - D * uMbSide * clamp((w0 - 0.25) / max(w0 - a.w, 1e-3), 0.0, 1.0), 1.0); }
   vec2 v = (a.xy / max(a.w, 0.2)) * 0.5 + 0.5 - vUv; float l = length(v); if (l < 0.0008) return c; v *= min(1.0, 0.07 / l);

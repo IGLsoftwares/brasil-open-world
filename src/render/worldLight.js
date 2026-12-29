@@ -14,6 +14,7 @@ export const LIGHT = {
   uLit: { value: new THREE.Vector4(0.6, 0.1, 1, 0.4) }, // chance de janela acesa: escritório, moradia, loja, galpão
   uTunA: { value: new THREE.Vector4(0, 0, 0, 0) }, uTunB: { value: new THREE.Vector4(0, 1, 0, 6) }, // túnel: origem e quanto; direção, distância percorrida e meia largura
   uHeadP: { value: new THREE.Vector3() }, uHeadD: { value: new THREE.Vector3(0, 0, 1) }, uHeadK: { value: new THREE.Color(0, 0, 0) }, uTailP: { value: new THREE.Vector3() }, uTailK: { value: new THREE.Color(0, 0, 0) },
+  uAmbU: { value: new THREE.Color() }, uAmbD: { value: new THREE.Color() }, // luz do céu e do chão que os materiais lisos do cenário recebem
   uWet: { value: 0 }, uSkyT: { value: new THREE.Color(0x2f7fd6) }, uSkyH: { value: new THREE.Color(0xb9dcf2) },
 };
 
@@ -39,12 +40,18 @@ export const LAMP_GLSL = 'uniform sampler2D tLamp; uniform float uLampK; uniform
 /** Faz um material receber a luz dos postes. `mat.userData.lampM.value` abate a luz de quem está sob um teto; o define LAMP_MUL faz o mesmo por parte da malha. */
 export function withLamps(mat, k = 1) {
   if (!mat || mat._lamps) return mat; mat._lamps = true; const uM = (mat.userData.lampM = { value: k });
-  return patchMaterial(mat, 'lamp', (s) => {
-    Object.assign(s.uniforms, { tLamp: LIGHT.tLamp, uLampK: LIGHT.uLampK, uLampC: LIGHT.uLampC, uLampM: uM });
+  const flat = mat.isMeshLambertMaterial; return patchMaterial(mat, flat ? 'lampF' : 'lamp', (s) => {
+    Object.assign(s.uniforms, { tLamp: LIGHT.tLamp, uLampK: LIGHT.uLampK, uLampC: LIGHT.uLampC, uLampM: uM }); if (flat) { s.uniforms.uAmbU = LIGHT.uAmbU; s.uniforms.uAmbD = LIGHT.uAmbD; }
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLampW;').replace('#include <project_vertex>', '#include <project_vertex>\n{ vec4 lw = vec4(transformed, 1.0);\n#ifdef USE_INSTANCING\nlw = instanceMatrix * lw;\n#endif\nvLampW = (modelMatrix * lw).xyz; }');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vLampW; uniform float uLampM;\n#ifndef LAMP_MUL\n#define LAMP_MUL 1.0\n#endif\n${LAMP_GLSL}`).replace('#include <lights_fragment_begin>', '#include <lights_fragment_begin>\n#if defined( RE_IndirectDiffuse )\nirradiance += lampAt(vLampW) * uLampM * LAMP_MUL * (0.55 + 0.45 * inverseTransformDirection(normal, viewMatrix).y);\n#endif');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vLampW; uniform float uLampM;${flat ? ' uniform vec3 uAmbU, uAmbD;' : ''}\n#ifndef LAMP_MUL\n#define LAMP_MUL 1.0\n#endif\n${LAMP_GLSL}`).replace('#include <lights_fragment_begin>', `#include <lights_fragment_begin>\n#if defined( RE_IndirectDiffuse )\n{ float up = inverseTransformDirection(normal, viewMatrix).y; irradiance += lampAt(vLampW) * uLampM * LAMP_MUL * (0.55 + 0.45 * up)${flat ? ' + mix(uAmbD, uAmbU, up * 0.5 + 0.5)' : ''}; }\n#endif`);
   });
 }
+
+/**
+ * Material do cenário: cor lisa e luz difusa, sem brilho, sem relevo e sem mapa de reflexo. É o mais barato que ainda
+ * recebe sol, sombra, postes e o farol do carro. O material completo (MeshStandardMaterial) fica só para os carros.
+ */
+export const flat = (o = {}) => withLamps(new THREE.MeshLambertMaterial(o));
 
 /** Reflexo do túnel calculado na pintura: acha onde o raio bate na abóbada e lê ali as luminárias e a parede. Acompanha o carro em qualquer velocidade. */
 export const TUNNEL_GLSL = `uniform vec4 uTunA, uTunB;
@@ -136,6 +143,8 @@ export function updateWorldLight(env, dt, k = 1) {
   const h = env.minutes / 60, n = env.night, bump = (a, b, s = 1) => THREE.MathUtils.smoothstep(h, a, a + s) * (1 - THREE.MathUtils.smoothstep(h, b - s, b));
   LIGHT.uTime.value += dt; LIGHT.uHour.value = h; LIGHT.uNight.value = n; LIGHT.uDay.value = THREE.MathUtils.smoothstep(env.elevation, -0.05, 0.25) * (1 - env.w.cloud * 0.4); LIGHT.uWet.value = env.wetness;
   const work = bump(7, 20.5), eve = Math.max(bump(17.5, 24, 1.2), bump(5, 7.5) * 0.6);
-  LIGHT.uLit.value.set(0.32 + work * 0.34, 0.1 + eve * 0.55, 0.7 + bump(7.5, 22.5) * 0.3, 0.25 + n * 0.35);
-  const on = THREE.MathUtils.smoothstep(n, 0.25, 0.7); LIGHT.uLampK.value = on * 6.4 * k; LIGHT.uSkyT.value.copy(env.skyUniforms.uTop.value); LIGHT.uSkyH.value.copy(env.skyUniforms.uHorizon.value); return on;
+  LIGHT.uLit.value.set(0.32 + work * 0.1, 0.1 + eve * 0.55, 0.7 + bump(7.5, 22.5) * 0.3, 0.25 + n * 0.35);
+  const on = THREE.MathUtils.smoothstep(n, 0.25, 0.7); LIGHT.uLampK.value = on * 6.4 * k; LIGHT.uSkyT.value.copy(env.skyUniforms.uTop.value); LIGHT.uSkyH.value.copy(env.skyUniforms.uHorizon.value);
+  const a = Math.PI * env.scene.environmentIntensity * (0.55 + 1.25 * n); LIGHT.uAmbU.value.copy(LIGHT.uSkyH.value).lerp(LIGHT.uSkyT.value, 0.4).multiplyScalar(a); LIGHT.uAmbD.value.copy(LIGHT.uSkyH.value).multiplyScalar(a * 0.42);
+  for (const c of [LIGHT.uAmbU.value, LIGHT.uAmbD.value]) { const l = c.r * 0.3 + c.g * 0.55 + c.b * 0.15; c.r += (l - c.r) * 0.45; c.g += (l - c.g) * 0.45; c.b += (l - c.b) * 0.45; } return on; // na sombra o cenário não vira azul-marinho
 }

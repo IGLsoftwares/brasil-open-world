@@ -3,8 +3,8 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.9.1 · **Última atualização:** 29/12/2026
-**Situação:** versão 0.9.1 (otimização para celular e PC, luzes fracas), em teste pelo autor. Próximo: um carro por vez, da lista pedida pelo autor (Uno, Montana, L200 e os do repositório 3D-Models).
+**Versão:** 0.9.2 · **Última atualização:** 29/12/2026
+**Situação:** versão 0.9.2 (cidade simples e leve), em teste pelo autor. Em andamento: Ferrari 599 GTO (0.9.3). Depois, um carro por vez da lista do autor (Uno, Montana, L200 e os do repositório 3D-Models).
 
 ## Regras do trabalho (pedidas pelo autor)
 
@@ -14,7 +14,7 @@
 4. Se uma etapa ameaçar o desempenho, avisar **antes** de aplicar.
 5. Reaproveitar materiais e iluminação. Se um modelo pesar, simplificar primeiro o que não se vê.
 6. Não dizer que algo está pronto sem testar. Nada de botão sem função.
-7. O jogo é de carros: corridas de rua, arrancadas, velocidade, personalização e direção. A cidade é cenário, bonito à noite e leve. Sem personagem e sem pedestres.
+7. O jogo é de carros: corridas de rua, arrancadas, velocidade, personalização e direção. A cidade é cenário **bem simples**: cores lisas, sem salas nos prédios e quase sem textura. O detalhe vai para o carro e para a pista. Sem personagem e sem pedestres.
 8. Todo ajuste de tela vale para celular, tablet, notebook e PC.
 9. Luzes, reflexos e névoa sempre fracos. O autor não quer brilho intenso, reflexo planar nem luz volumétrica aparecendo.
 
@@ -34,6 +34,39 @@
 
 O código fica em `IGLsoftwares/brasil-open-world` (GitHub) e o projeto `brasil-open-world` da Vercel está ligado a ele: cada envio à `main` atualiza o site.
 O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `public`.
+
+## O que mudou na 0.9.2 — cidade simples e leve
+
+O autor testou a 0.9.1 no aparelho dele e, mesmo no Médio, o jogo estava pesado. Pediu para tirar as salas dos prédios e a maioria das texturas.
+
+**Saiu do cenário**
+- Salas atrás das janelas, sacadas, toldos, aparelhos de ar, platibandas e caixas-d'água. Ficou a parede lisa com a grade de janelas (algumas acesas à noite), a vitrine e o letreiro (`facadeShader.js`, `Buildings.js`).
+- Texturas de parede, calçada, grama, terra, areia, rocha, telha, casca e folha. Tudo é cor lisa (`flat` em `worldLight.js`). A pasta `public/textures` foi de 2,7 MB para 0,5 MB: asfalto, pista e o interior da oficina e da garagem.
+- Copas de árvore e coqueiros têm menos triângulos e nenhuma textura.
+
+**Ficou**
+- Carros sem nenhum corte, asfalto e pista com textura (lida duas vezes por ponto, eram muitas), faixas, marcas de pneu, poças só com chuva, faróis, postes, neon, semáforos, posto, regiões e todas as corridas.
+
+**Média sem efeitos de tela.** Brilho, sombra de contato, desfoque, grão e filtro de cor ficam desligados na Média em Automático. Quem quiser liga um a um em Configurações → Gráficos. Na Alta e na Ultra continuam ligados.
+**Teto de pontos por qualidade** (`pixels` em `Settings.js`): tela de resolução muito alta não multiplica mais o trabalho. Baixa 0,85 milhão, Média 1,6, Alta 3,8, Ultra 9.
+**Sombra mais leve** (`shadowLite.js`): 4 leituras por ponto e nenhuma à noite.
+
+**Números** (cidade à noite, mesmo trajeto, 0.9.1 → 0.9.2; navegador sem placa de vídeo, um teste por vez)
+
+| | Baixa | Média |
+|---|---|---|
+| Tempo de imagem por quadro | 92 → 48 ms | 195 → 77 ms |
+| Desenhos por quadro | 167 → 160 | 220 → 189 |
+| Triângulos por quadro | 146 → 124 mil | 195 → 157 mil |
+| Texturas na memória de vídeo | 34 → 13 | 54 → 16 |
+
+O tempo vale para comparar as versões entre si; não é o FPS de um aparelho de verdade.
+
+**Defeitos corrigidos**
+- Quem abria a garagem ou a oficina nos primeiros segundos via piso e parede pretos até a textura chegar. Agora ela é baixada na hora e uma cor neutra segura o lugar.
+- Lixeiras e hidrantes mudavam de quantidade com a qualidade, mas a batida ficava a da primeira. Agora a quantidade é a mesma em toda qualidade.
+
+**Não medido:** FPS em aparelho de verdade, Safari e Firefox.
 
 ## O que mudou na 0.9.1 — otimização e luzes fracas
 
@@ -286,7 +319,7 @@ O artefato jogável (privado) usa os mesmos arquivos; só o `index.html` muda, p
 
 ## Próximo passo
 
-1. Teste da 0.9.1 pelo autor, de preferência no celular (F3 ou Configurações → Gráficos → Painel de desempenho mostra o FPS).
+1. Teste da 0.9.2 pelo autor, de preferência no celular (F3 ou Configurações → Gráficos → Painel de desempenho mostra o FPS).
 2. Carros novos, um por vez, cada um esperando o teste do autor: Uno, Montana, L200 e a lista de https://github.com/Vivekkk-1/3D-Models.
    - Desse repositório, só dois arquivos têm licença clara para uso com crédito: Ferrari 599 GTO (Black Snow, CC BY 4.0) e Concept Car 037 (Unity Fan). BMW M8, BMW M5 e Supra são CC BY-NC; os demais têm sinais de extração de outros jogos. Para esses, o caminho é modelar do zero, como foi feito com o GT-R.
    - Os arquivos têm de 200 a 800 mil triângulos: precisam ser muito simplificados antes de entrar.

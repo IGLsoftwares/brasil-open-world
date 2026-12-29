@@ -6,14 +6,14 @@
  * setores de 384 m para que o frustum culling descarte setores fora da tela:
  *  - mobiliário urbano: lixeiras, hidrantes, frades (balizadores), floreiras e pontos de ônibus;
  *  - natureza: tufos de capim (balançam com o vento no shader), flores e pedras.
- * A densidade acompanha o preset de qualidade.
+ * A densidade acompanha o preset de qualidade (menos a do que bate no carro: lixeiras e hidrantes).
  */
 import * as THREE from 'three';
 import { CITY, cellRect, districtOfCell, inBlock, HEIGHTFIELD, groundHeight, ROAD_RECTS } from './CityLayout.js';
 import { mulberry32, fbm } from '../core/MathUtils.js';
 import { MeshBatch } from './MeshBatch.js';
 import { regionFree, desertK } from './Regions.js';
-import { withLamps } from '../render/worldLight.js';
+import { flat, patchMaterial } from '../render/worldLight.js';
 
 const SECTOR = 384;
 
@@ -41,10 +41,10 @@ function grassGeometry() {
 function propGeometries() {
   // lixeira: corpo afunilado, aro escuro, boca e pé (a cor da instância tinge o corpo claro)
   const lb = new MeshBatch();
-  lb.cylinder(0, 0, 0, 0.2, 0.1, 10, 0x2a2d2f, {});
-  lb.cylinder(0, 0.1, 0, 0.25, 0.66, 14, 0xffffff, {});
-  lb.cylinder(0, 0.76, 0, 0.275, 0.07, 14, 0x3a3d40, {});
-  lb.cylinder(0, 0.83, 0, 0.17, 0.012, 12, 0x0c0d0e, {});
+  lb.cylinder(0, 0, 0, 0.2, 0.1, 6, 0x2a2d2f, {});
+  lb.cylinder(0, 0.1, 0, 0.25, 0.66, 8, 0xffffff, {});
+  lb.cylinder(0, 0.76, 0, 0.275, 0.07, 8, 0x3a3d40, {});
+  lb.cylinder(0, 0.83, 0, 0.17, 0.012, 6, 0x0c0d0e, {});
   const bin = lb.toGeometry();
   const hydrant = new THREE.CylinderGeometry(0.13, 0.16, 0.7, 8);
   hydrant.translate(0, 0.35, 0);
@@ -83,26 +83,18 @@ export class PropScatter {
     this.count = 0;
   }
 
-  _windMaterial(base) {
-    const m = base;
-    const wind = this.windUniform;
-    m.onBeforeCompile = (shader) => {
-      shader.uniforms.uWind = wind;
-      shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nuniform float uWind;')
-        .replace(
-          '#include <begin_vertex>',
-          `#include <begin_vertex>
+  /** Capim: a ponta balança, a base fica presa no chão. */
+  _windMaterial(m) {
+    return patchMaterial(m, 'capim', (s) => {
+      s.uniforms.uWind = this.windUniform; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uWind;')
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
           #ifdef USE_INSTANCING
             vec2 ip = instanceMatrix[3].xz;
             float sway = sin(uWind * 1.7 + ip.x * 0.21 + ip.y * 0.17) * 0.6 + sin(uWind * 3.1 + ip.x * 0.7) * 0.25;
             transformed.x += sway * 0.12 * position.y * position.y;
             transformed.z += sway * 0.06 * position.y * position.y;
-          #endif`
-        );
-    };
-    m.customProgramCacheKey = () => 'wind-grass';
-    return m;
+          #endif`);
+    });
   }
 
   build() {
@@ -110,17 +102,10 @@ export class PropScatter {
     const rng = mulberry32(4242);
     const G = propGeometries();
     const mats = {
-      bin: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.5, metalness: 0.1 }),
-      paint: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45, metalness: 0.2 }),
-      metal: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4, metalness: 0.6 }),
-      concrete: new THREE.MeshStandardMaterial({ color: 0xb7b2a8, roughness: 0.9 }),
-      bush: new THREE.MeshStandardMaterial({ color: 0x3f7a2e, roughness: 0.9, flatShading: true }),
-      rock: new THREE.MeshStandardMaterial({ color: 0x8a8378, roughness: 0.95, flatShading: true }),
-      flower: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6, emissive: 0x000000 }),
-      shelter: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.4, metalness: 0.3 }),
-      grass: this._windMaterial(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide })),
+      bin: flat({ vertexColors: true }), paint: flat(), metal: flat({ color: 0xb8b8b8 }), concrete: flat({ color: 0xb7b2a8 }),
+      bush: flat({ color: 0x3f7a2e, flatShading: true }), rock: flat({ color: 0x8a8378, flatShading: true }), flower: flat(), shelter: flat({ vertexColors: true }),
+      grass: this._windMaterial(flat({ vertexColors: true, side: THREE.DoubleSide })),
     };
-    for (const m of Object.values(mats)) withLamps(m);
     // listas de instâncias por tipo: { x, y, z, rot, s, color }
     const L = { bin: [], hydrant: [], bollard: [], planter: [], bush: [], rock: [], flower: [], shelter: [], grass: [] };
     const colliders = this.layout.colliders;
@@ -143,13 +128,13 @@ export class PropScatter {
         const r = cellRect(i, j);
         const dist = districtOfCell(i, j);
         const y = CITY.CURB;
-        // lixeiras e hidrantes ao longo das calçadas
+        // lixeiras e hidrantes ao longo das calçadas (mesma quantidade em toda qualidade: eles batem no carro)
         for (let k = 0; k < 4; k++) {
           const t = 8 + (k + 0.5) * 18;
           const edge = [[r.x0 + t, r.z0 + 1.6, 0], [r.x0 + t, r.z1 - 1.6, Math.PI], [r.x0 + 1.6, r.z0 + t, Math.PI / 2], [r.x1 - 1.6, r.z0 + t, -Math.PI / 2]][k];
           const ax = k < 2 ? 1 : 0, az = 1 - ax; // afasta ao longo da calçada, nunca para o asfalto
-          if (rng() < 0.75 * density) L.bin.push({ x: edge[0] + 3 * ax, y, z: edge[1] + 3 * az, rot: edge[2], color: dist === 'ALTO' ? 0x2f4d3a : rng() < 0.5 ? 0xc65a22 : 0x4d555b });
-          if (rng() < 0.3 * density) L.hydrant.push({ x: edge[0] - 5 * ax, y, z: edge[1] - 5 * az, rot: 0, color: 0xc1121f });
+          if (rng() < 0.24) L.bin.push({ x: edge[0] + 3 * ax, y, z: edge[1] + 3 * az, rot: edge[2], color: dist === 'ALTO' ? 0x2f4d3a : rng() < 0.5 ? 0xc65a22 : 0x4d555b });
+          if (rng() < 0.1) L.hydrant.push({ x: edge[0] - 5 * ax, y, z: edge[1] - 5 * az, rot: 0, color: 0xc1121f });
         }
         // frades (balizadores) nas quatro esquinas
         for (const [cx, cz, sx, sz] of [[r.x0, r.z0, 1, 1], [r.x1, r.z0, -1, 1], [r.x0, r.z1, 1, -1], [r.x1, r.z1, -1, -1]]) {

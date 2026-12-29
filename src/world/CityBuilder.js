@@ -2,7 +2,7 @@
  * CityBuilder — converte os dados do CityLayout em malhas 3D otimizadas.
  *
  *  - Prédios (Buildings), árvores (Trees), postes e objetos pequenos são instanciados.
- *  - Ruas, calçadas e pátios usam texturas reais projetadas pelo mundo (groundShader), com poças e reflexo.
+ *  - Só o asfalto e a pista têm textura (groundShader); calçadas, pátios, grama e volumes são cor lisa.
  *  - O resto é mesclado por bloco de 192 m e por material: poucas chamadas de desenho e bom descarte.
  *  - As regiões em volta (RegionMeshes), os postos e oficinas (StationMeshes) e o relevo (Terrain) entram aqui.
  *  - Construção em etapas, para a barra de carregamento andar.
@@ -10,8 +10,8 @@
 import * as THREE from 'three';
 import { MeshBatch } from './MeshBatch.js';
 import { CITY, ROAD_RECTS, roadCenter, cellRect, groundHeight } from './CityLayout.js';
-import { Buildings, FACADE_LAYERS } from './Buildings.js';
-import { buildTerrain, TERRAIN_LAYERS } from './Terrain.js';
+import { Buildings } from './Buildings.js';
+import { buildTerrain } from './Terrain.js';
 import { Trees } from './Trees.js';
 import { buildRegions } from './RegionMeshes.js';
 import { buildStations } from './StationMeshes.js';
@@ -19,10 +19,10 @@ import { roadById } from './Regions.js';
 import { WorldCull, splitInstances } from './WorldCull.js';
 import { CityLights } from './CityLights.js';
 import { nextFrame } from '../core/MathUtils.js';
-import { layerArray, pbrSet, texturesReady, textureScale } from '../render/assets.js';
-import { groundMaterial, wornPaint } from '../render/groundShader.js';
+import { texturesReady, textureScale } from '../render/assets.js';
+import { roadMaterial, plainGround, lanePaint, waterMaterial } from '../render/groundShader.js';
 import { buildSkidMarks } from './SkidMarks.js';
-import { withLamps, patchMaterial, buildLampMap, updateWorldLight, STREET, PLANAR } from '../render/worldLight.js';
+import { flat, patchMaterial, buildLampMap, updateWorldLight, STREET, PLANAR } from '../render/worldLight.js';
 
 const CHUNK = 192;
 const chunkKey = (x, z) => `${Math.floor((x + CITY.WORLD) / CHUNK)},${Math.floor((z + CITY.WORLD) / CHUNK)}`;
@@ -45,35 +45,38 @@ export class CityBuilder {
   }
 
   _createMaterials() {
-    const t = this.tex, std = (o) => withLamps(new THREE.MeshStandardMaterial(o)), G = groundMaterial;
+    // cores médias dos materiais de verdade (luz linear), no lugar das fotos: o chão continua com o mesmo tom
+    const t = this.tex, rgb = (r, g, b, k = 1) => new THREE.Color().setRGB(r * k, g * k, b * k), G = plainGround;
     const m = {
-      // chão
-      street: G('asfalto', { scale: 0.22, road: true, grid: true, macro: 0.28, gain: 1.65, offset: -1 }),
-      road: G('asfalto', { scale: 0.22, road: true, macro: 0.3, gain: 1.65, offset: -1 }),
-      pista: G('pista', { scale: 0.3, macro: 0.3, gain: 2.1, offset: -1 }),
-      dirt: G('l_terra', { scale: 0.3, macro: 0.4, wet: 0.5, gain: 1.35, offset: -1 }),
-      concrete: G('piso_posto', { scale: 0.18, macro: 0.25, gain: 1.05, offset: -1 }),
-      sidewalk: G('calcada', { scale: 0.34, macro: 0.3, wet: 0.7, gain: 1.35 }),
-      bloquete: G('bloquete', { scale: 0.45, macro: 0.35, tint: true, wet: 0.6 }),
-      posto: G('piso_posto', { scale: 0.2, macro: 0.2, gain: 1.1, wet: 0.9 }),
-      oficina: G('piso_oficina', { scale: 0.25, macro: 0.25, gain: 1.3, wet: 0.8 }),
-      grass: G('l_grama', { scale: 0.3, macro: 0.35, tint: true, wet: 0.15, rough: 0.96 }),
-      calcadao: new THREE.MeshStandardMaterial({ map: t.calcadao, vertexColors: true, roughness: 0.6 }),
-      court: std({ map: t.court, vertexColors: true, roughness: 0.7 }),
-      water: new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.08, metalness: 0.1, normalMap: t.waterNormal }),
-      markings: wornPaint(std({ vertexColors: true, roughness: 0.62, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })),
+      // pista: os únicos pisos com textura
+      street: roadMaterial('asfalto', { scale: 0.22, gain: 1.65, mean: 0.062, grid: true }),
+      road: roadMaterial('asfalto', { scale: 0.22, gain: 1.65, mean: 0.062 }),
+      pista: roadMaterial('pista', { scale: 0.3, gain: 2.1, mean: 0.013 }),
+      markings: lanePaint(),
+      // outros pisos
+      dirt: G(rgb(0.125, 0.086, 0.049, 1.25), { offset: -1 }),
+      concrete: G(rgb(0.252, 0.231, 0.189, 1.05), { offset: -1 }),
+      sidewalk: G(rgb(0.244, 0.201, 0.157, 1.27)),
+      bloquete: G(rgb(0.93, 0.93, 0.93), { tint: true }),
+      posto: G(rgb(0.252, 0.231, 0.189, 1.1)),
+      oficina: G(rgb(0.093, 0.095, 0.089, 1.3)),
+      grass: G(rgb(0.93, 0.93, 0.93), { tint: true }),
+      calcadao: flat({ map: t.calcadao, vertexColors: true }),
+      court: flat({ map: t.court, vertexColors: true }),
+      water: waterMaterial(0xffffff, t.waterNormal, { vertexColors: true }),
+      sea: waterMaterial(0x1b6f8f, t.waterNormal),
       // volumes
-      plain: std({ vertexColors: true, roughness: 0.85 }),
-      painted: std({ vertexColors: true, roughness: 0.32, metalness: 0.05 }),
-      metal: std({ vertexColors: true, roughness: 0.42, metalness: 0.65 }),
-      detail: std({ roughness: 0.8 }), // peças instanciadas: a cor vem de cada instância
-      telha: std({ ...pbrSet('telha', [0.5, 0.5], 1.2), vertexColors: true, metalness: 0 }),
-      telhaMetal: std({ ...pbrSet('telha_metal', [0.5, 0.5]), vertexColors: true }),
-      signs: new THREE.MeshStandardMaterial({ map: t.signs.map, emissiveMap: t.signs.emissive, emissive: 0xffffff, emissiveIntensity: 0.05, roughness: 0.5, side: THREE.FrontSide }), // `emissive` tem um canal só: ver abaixo
-      lampHead: new THREE.MeshStandardMaterial({ color: 0xfff4d6, emissive: 0xffd9a0, emissiveIntensity: 0 }),
-      pole: std({ color: 0x565c62, roughness: 0.5, metalness: 0.6 }),
-      sea: new THREE.MeshStandardMaterial({ color: 0x1b6f8f, roughness: 0.06, metalness: 0.2, normalMap: t.waterNormal, transparent: true, opacity: 0.92 }),
+      plain: flat({ vertexColors: true }),
+      painted: flat({ vertexColors: true }),
+      metal: flat({ vertexColors: true, color: 0xb4b4b4 }),
+      detail: flat(), // peças instanciadas: a cor vem de cada instância
+      telha: flat({ color: rgb(0.299, 0.083, 0.025, 1.2), vertexColors: true }),
+      telhaMetal: flat({ color: rgb(0.4, 0.4, 0.4), vertexColors: true }),
+      signs: flat({ map: t.signs.map, emissiveMap: t.signs.emissive, emissive: 0xffffff, emissiveIntensity: 0.05 }), // `emissive` tem um canal só: ver abaixo
+      lampHead: flat({ color: 0xfff4d6, emissive: 0xffd9a0, emissiveIntensity: 0 }),
+      pole: flat({ color: 0x565c62 }),
     };
+    m.signs.userData.lampM.value = 0.6;
     patchMaterial(m.signs, 'placa', (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= pow(texture2D(emissiveMap, vEmissiveMapUv).r, 2.2);'); });
     t.waterNormal.repeat.set(60, 60);
     this.seaReflect = { value: 0.85 };
@@ -101,10 +104,10 @@ export class CityBuilder {
   async build(layout, onProgress = () => {}) {
     this.layout = layout;
     onProgress(0.03, 'Carregando texturas…');
-    const [fc, fn, tc, tn] = await Promise.all([layerArray('c', FACADE_LAYERS), layerArray('n', FACADE_LAYERS), layerArray('c', TERRAIN_LAYERS), layerArray('n', TERRAIN_LAYERS), texturesReady()]);
+    await texturesReady();
     onProgress(0.14, 'Moldando serra, dunas e praias…');
     await nextFrame();
-    this.terrain = buildTerrain(this.root, tc, tn);
+    this.terrain = buildTerrain(this.root);
     this._buildSea();
     onProgress(0.26, 'Asfaltando ruas e avenidas…');
     await nextFrame();
@@ -116,7 +119,7 @@ export class CityBuilder {
     onProgress(0.4, 'Erguendo prédios de Nova Aurora…');
     await nextFrame();
     this.buildings = new Buildings(this.root, this.settings);
-    this.buildings.build(layout.buildings, fc, fn, this.materials.detail);
+    this.buildings.build(layout.buildings, this.materials.detail);
     this.cull.occ.set(layout.buildings.filter((b) => !b.rotY && b.h > 3 && Math.max(b.w, b.d) > 4).map((b) => ({ x0: b.x - b.w / 2, x1: b.x + b.w / 2, z0: b.z - b.d / 2, z1: b.z + b.d / 2, y1: b.y0 + (b.style <= 2 && b.h > 34 ? b.h * 0.5 : b.h) }))); // torre com recuo tapa só até a metade
     for (const b of layout.buildings) if (b.roof === 'gable') this._gable(b);
     onProgress(0.58, 'Abrindo postos e oficinas…');
@@ -274,7 +277,7 @@ export class CityBuilder {
 
   /** Recria as árvores (usado ao mudar a qualidade gráfica). */
   rebuildTrees() { this.trees.rebuild(this.layout.trees); this.cull.reset(); }
-  applyQuality() { this.buildings.applyQuality(); this.cull.reset(); }
+  applyQuality() { this.cull.reset(); }
 
   // ------------------------------------------------------------------- postes
   _buildLamps(lamps) {
@@ -369,7 +372,7 @@ export class CityBuilder {
     const colors = [0xe63946, 0xf4a261, 0x2a9d8f, 0x457b9d, 0xe9c46a, 0x9b5de5];
     for (let k = 0; k < spokes / 2; k++) {
       const ang = (k / (spokes / 2)) * Math.PI * 2;
-      const m = new THREE.Mesh(cabinG, new THREE.MeshStandardMaterial({ color: colors[k % colors.length], roughness: 0.5, emissive: colors[k % colors.length], emissiveIntensity: 0 }));
+      const m = new THREE.Mesh(cabinG, flat({ color: colors[k % colors.length], emissive: colors[k % colors.length], emissiveIntensity: 0 }));
       m.position.set(Math.cos(ang) * a.r, Math.sin(ang) * a.r - 1.2, 0);
       m.castShadow = true;
       wheel.add(m);
@@ -422,9 +425,8 @@ export class CityBuilder {
       this.coneUniforms.uIntensity.value = vol;
       this.lampCones.visible = vol > 0.003;
     }
-    this.buildings.update(camera.position, n, env.time);
-    this.trees.update(camera.position);
-    this.stations.update(S.light(on, 0.4)); this.lights.update(on, env.fog.far);
+    this.buildings.update(n, env.time);
+    this.stations.update(S.light(on, 0.4)); this.lights.update(on, env.fog.far, STREET.value.x);
     this.tex.waterNormal.offset.x += dt * 0.004;
     this.tex.waterNormal.offset.y += dt * 0.0025;
     for (const a of this.animated) a.update(dt, n);

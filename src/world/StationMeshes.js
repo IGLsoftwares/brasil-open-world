@@ -4,8 +4,7 @@
  */
 import * as THREE from 'three';
 import { MeshBatch } from './MeshBatch.js';
-import { pbrSet } from '../render/assets.js';
-import { withLamps } from '../render/worldLight.js';
+import { flat } from '../render/worldLight.js';
 import { FUEL_PRICE, KWH_PRICE } from '../economy/Services.js';
 
 const GREEN = 0x0d5c49, GOLD = 0xf2b91d;
@@ -13,7 +12,7 @@ const canvas = (w, h, draw) => { const c = document.createElement('canvas'); c.w
 const F = '"Barlow Condensed", "Arial Narrow", sans-serif', brl = (v) => v.toFixed(2).replace('.', ',');
 
 export function buildStations(root, L, M) {
-  const G = new THREE.Group(); G.name = 'Postos e oficinas'; root.add(G); const body = new MeshBatch(), metal = new MeshBatch(), light = new MeshBatch(), glow = [], lit = (map) => { const m = new THREE.MeshStandardMaterial({ map, emissiveMap: map, emissive: 0xffffff, emissiveIntensity: 0.25, roughness: 0.4 }); glow.push(m); return m; };
+  const G = new THREE.Group(); G.name = 'Postos e oficinas'; root.add(G); const body = new MeshBatch(), metal = new MeshBatch(), light = new MeshBatch(), glow = [], lit = (map) => { const m = flat({ map, emissiveMap: map, emissive: 0xffffff, emissiveIntensity: 0.25 }); glow.push(m); return m; };
   const plate = (x, y, z, w, h, ry, mat) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.y = ry; G.add(m); return m; };
   const totem = lit(canvas(384, 768, (g, w, h) => { g.fillStyle = '#0d5c49'; g.fillRect(0, 0, w, h); g.fillStyle = '#f2b91d'; g.beginPath(); g.arc(w / 2, 122, 74, 0, 7); g.fill(); g.fillStyle = '#0d5c49'; g.beginPath(); g.moveTo(w / 2, 62); g.quadraticCurveTo(w / 2 + 62, 142, w / 2, 176); g.quadraticCurveTo(w / 2 - 62, 142, w / 2, 62); g.fill(); g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = `700 62px ${F}`; g.fillText('AURORA', w / 2, 262); [['GASOLINA', FUEL_PRICE], ['ETANOL', 4.39], ['DIESEL S10', 6.09], ['CARGA kWh', KWH_PRICE]].forEach(([n, v], i) => { const y = 292 + i * 116; g.fillStyle = '#08382d'; g.fillRect(24, y, w - 48, 102); g.fillStyle = '#bfe0d3'; g.font = `600 32px ${F}`; g.textAlign = 'left'; g.fillText(n, 40, y + 38); g.fillStyle = '#ffd34d'; g.font = `700 60px ${F}`; g.textAlign = 'right'; g.fillText(brl(v), w - 40, y + 84); }); }));
   const fascia = lit(canvas(1024, 96, (g, w, h) => { g.fillStyle = '#0d5c49'; g.fillRect(0, 0, w, h); g.fillStyle = '#f2b91d'; g.fillRect(0, h - 16, w, 16); g.fillStyle = '#fff'; g.font = `700 64px ${F}`; g.textBaseline = 'middle'; for (const x of [40, 560]) g.fillText('POSTO AURORA', x, 42); })), screen = lit(canvas(256, 160, (g, w, h) => { g.fillStyle = '#0c1412'; g.fillRect(0, 0, w, h); g.fillStyle = '#7dffb0'; g.font = `700 46px ${F}`; g.textAlign = 'right'; g.fillText('0,00', w - 16, 52); g.fillText('0,000', w - 16, 102); g.fillStyle = '#c9d6d0'; g.font = `600 24px ${F}`; g.textAlign = 'left'; g.fillText('R$', 14, 48); g.fillText('LITROS', 14, 98); g.fillText(`R$ ${brl(FUEL_PRICE)}/L`, 14, 144); }));
@@ -29,7 +28,7 @@ export function buildStations(root, L, M) {
     metal.box(tx + 2.4, y, tz + 1, 0.4, 1.35, 0.32, 0x2f6fb0); body.box(tx + 2.4, y + 1.35, tz + 1, 0.46, 0.3, 0.2, 0xf1f3f2); // calibrador
   }
   // ------------------------------------------------ oficinas: marquise, elevadores, armários e portas de aço
-  const steelDoor = withLamps(new THREE.MeshStandardMaterial({ ...pbrSet('porta_aco', [1.6, 1.6]) })), roofM = withLamps(new THREE.MeshStandardMaterial({ ...pbrSet('telha_metal', [3, 3]), side: THREE.DoubleSide }));
+  const steelDoor = flat({ color: 0x8292a0 }), roofM = flat({ color: 0xaaaaaa, side: THREE.DoubleSide });
   const neon = lit(canvas(1024, 160, (g, w, h) => { g.fillStyle = '#14181b'; g.fillRect(0, 0, w, h); g.strokeStyle = '#ff5a2a'; g.lineWidth = 8; g.strokeRect(10, 10, w - 20, h - 20); g.fillStyle = '#ffd34d'; g.font = `800 104px ${F}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('TUNING • FUNILARIA • DINO', w / 2, h / 2 + 8); }));
   for (const s of L.shops) if (s.kind === 'oficina') {
     const fx = s.x - s.w / 2, y = 0.17, z = s.z, D = 7; for (let k = -1; k <= 1; k++) plate(fx - 0.06, y + 2.1, z + k * 7.4, 5.6, 4.2, -Math.PI / 2, steelDoor); const r = new THREE.Mesh(new THREE.PlaneGeometry(D, s.d - 2), roofM); r.rotation.set(-Math.PI / 2, 0.07, 0); r.position.set(fx - D / 2, y + 4.85, z); r.castShadow = r.receiveShadow = true; G.add(r); body.box(fx - D, y + 4.45, z, 0.18, 0.5, s.d - 2, 0xc2481f); plate(fx - D - 0.1, y + 5.2, z, 9.6, 1.5, -Math.PI / 2, neon);

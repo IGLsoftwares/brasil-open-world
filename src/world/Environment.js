@@ -7,6 +7,7 @@
  */
 import * as THREE from 'three';
 import { packSky } from '../render/fog.js';
+import '../render/shadowLite.js';
 import { clamp, lerp, smoothstep, damp, mulberry32 } from '../core/MathUtils.js';
 
 export const WEATHER = {
@@ -32,7 +33,7 @@ varying vec3 vDir;
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
 float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
   return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }
-float fbm(vec2 p){ float s=0., a=.5; for(int i=0;i<5;i++){ s+=noise(p)*a; p*=2.03; a*=.5; } return s; }
+float fbm(vec2 p){ float s=0., a=.5; for(int i=0;i<4;i++){ s+=noise(p)*a; p*=2.03; a*=.5; } return s; }
 void main() {
   vec3 d = normalize(vDir);
   float h = d.y;
@@ -50,7 +51,7 @@ void main() {
     col += step(0.9982, s) * uNight * (1.0 - uCloud) * smoothstep(0.0, 0.25, h) * vec3(1.0);
   }
   // Nuvens procedurais
-  if (h > 0.0) {
+  if (h > 0.0 && uCloud > 0.16) { // céu limpo: não há nuvem para calcular
     vec2 uv = d.xz / (h + 0.12) * 1.6 + vec2(uTime * 0.008, uTime * 0.003);
     float n = fbm(uv);
     float c = smoothstep(1.0 - uCloud * 0.95 - 0.05, 1.1 - uCloud * 0.5, n + uCloud * 0.35);
@@ -103,7 +104,7 @@ export class Environment {
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), skyMat);
     this.sky.scale.setScalar(1000);
     this.sky.frustumCulled = false;
-    this.sky.renderOrder = -10;
+    this.sky.renderOrder = 100; // por último entre os sólidos: só o pedaço de céu que aparece é calculado
     scene.add(this.sky);
 
     // Luzes

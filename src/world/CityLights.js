@@ -64,7 +64,7 @@ export class CityLights {
     const g = new THREE.InstancedBufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]); g.instanceCount = n; g.setAttribute('aPos', new THREE.InstancedBufferAttribute(pos, 4)); g.setAttribute('aCol', new THREE.InstancedBufferAttribute(col, 4));
     const mat = (uniforms, vertexShader, fragmentShader) => new THREE.ShaderMaterial({ uniforms: { uFar: this.uFar, ...uniforms }, vertexShader, fragmentShader, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide }), add = (M, order) => { const o = new THREE.Mesh(g, M); o.frustumCulled = false; o.renderOrder = order; o.name = 'Brilho'; this.root.add(o); return o; };
     this.halo = add(mat({ uK: this.uK }, `${HEAD}
-      void main(){ vQ = position.xy; vec4 mv = viewMatrix * vec4(aPos.xyz, 1.0); float d = -mv.z, f = ( 1.0 - smoothstep( uFar * 0.55, uFar, d ) ); if (d < 1.0 || f <= 0.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+      void main(){ vQ = position.xy; vec4 mv = viewMatrix * vec4(aPos.xyz, 1.0); float d = -mv.z, f = ( 1.0 - smoothstep( uFar * 0.3, uFar * 0.7, d ) ); if (d < 1.0 || f <= 0.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
         vC = aCol.rgb * uK * f; mv.xyz *= 1.0 - 0.7 / d; mv.xy += position.xy * aCol.a * (0.75 + d * 0.011); gl_Position = projectionMatrix * mv; }`,
       'varying vec3 vC; varying vec2 vQ; void main(){ float r = length(vQ); if (r > 1.0) discard; float a = 1.0 - r; gl_FragColor = vec4(vC * (a * a * a * 0.55 + exp(-r * r * 46.0) * 1.3), 1.0); }'), 6);
     this.streak = add(mat({ uK: this.uS }, `${HEAD}
@@ -74,9 +74,9 @@ export class CityLights {
       'varying vec3 vC; varying vec2 vQ; void main(){ float x = 1.0 - vQ.x * vQ.x, y = 1.0 - abs(vQ.y); gl_FragColor = vec4(vC * x * x * y * y, 1.0); }'), 4);
   }
 
-  /** on: 0 (dia) a 1 (noite). Com bloom ligado, o halo fica mais fraco para não somar demais. */
-  update(on, far) {
-    const S = this.settings, bloom = S.effect('bloom') && S.preset.post; this.uK.value = S.light(on * (bloom ? 0.4 : 0.95), 0.2); this.uFar.value = far; const wet = S.data.streets === 'realista' ? 0.3 : 1; this.uS.value = PLANAR.reflEnabled.value ? 0 : S.light(on * 0.42 * wet, 0.4);
+  /** on: 0 (dia) a 1 (noite); rain: quanto a rua está molhada (seca, o risco no asfalto nem é desenhado). Com bloom ligado, o halo fica mais fraco para não somar demais. */
+  update(on, far, rain = 0) {
+    const S = this.settings, bloom = S.effect('bloom') && S.preset.post; this.uK.value = S.light(on * (bloom ? 0.4 : 0.95), 0.2); this.uFar.value = far; const wet = S.data.streets === 'realista' ? rain : 1; this.uS.value = PLANAR.reflEnabled.value ? 0 : S.light(on * 0.42 * wet, 0.4);
     this.halo.visible = on > 0.02; this.streak.visible = this.uS.value > 0.01; this.day.value = 0.16 + S.light(on * (bloom ? 2.2 : 1.5), 0.4); this.edge.color.setScalar(S.light(bloom ? 2.4 : 1.25, 0.35)); for (const e of this.edges) e.visible = on > 0.1;
   }
 }

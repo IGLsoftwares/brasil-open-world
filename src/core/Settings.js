@@ -4,9 +4,10 @@
 import { SaveSystem } from '../save/SaveSystem.js';
 import { bus } from './EventBus.js';
 
+/** props: quantidade de capim, flores e lixeiras; pixels: teto de milhões de pixels desenhados por quadro (telas grandes são reduzidas). */
 export const QUALITY_PRESETS = {
   baixa: {
-    motion: false, mbSteps: 0, minSize: 0.0045, ao: false, aoSteps: 0, film: false, interiors: 0, facadeTex: false, volSteps: 0, props: 0.35, post: false, bloom: false, rays: false, reflections: false, volumetric: false, grade: false, msaa: 0, reflScale: 0.35,
+    motion: false, mbSteps: 0, minSize: 0.0045, ao: false, aoSteps: 0, film: false, volSteps: 0, props: 0.15, pixels: 0.85, post: false, bloom: false, rays: false, reflections: false, volumetric: false, grade: false, msaa: 0, reflScale: 0.35,
     label: 'Baixa',
     pixelRatio: 0.75,
     maxPixelRatio: 1,
@@ -21,7 +22,8 @@ export const QUALITY_PRESETS = {
     trees: 0.5,
   },
   media: {
-    motion: true, mbSteps: 5, minSize: 0.003, ao: true, aoSteps: 6, film: true, interiors: 90, facadeTex: true, volSteps: 0, props: 0.7, post: true, bloom: true, rays: false, reflections: false, volumetric: false, grade: true, msaa: 0, reflScale: 0.35,
+    // leve de propósito: a imagem sai direto na tela, sem nenhum efeito por cima (dá para religar um a um nas Configurações)
+    motion: false, mbSteps: 5, minSize: 0.004, ao: false, aoSteps: 6, film: false, volSteps: 0, props: 0.3, pixels: 1.6, post: false, bloom: false, rays: false, reflections: false, volumetric: false, grade: false, msaa: 0, reflScale: 0.35,
     label: 'Média',
     pixelRatio: 1,
     maxPixelRatio: 1.25,
@@ -36,7 +38,7 @@ export const QUALITY_PRESETS = {
     trees: 0.8,
   },
   alta: {
-    motion: true, mbSteps: 8, minSize: 0.002, ao: true, aoSteps: 10, film: true, interiors: 170, facadeTex: true, volSteps: 14, props: 1, post: true, bloom: true, rays: true, reflections: false, probe: true, volumetric: false, grade: true, msaa: 4, reflScale: 0.4,
+    motion: true, mbSteps: 8, minSize: 0.002, ao: true, aoSteps: 10, film: true, volSteps: 14, props: 0.6, pixels: 3.8, post: true, bloom: true, rays: true, reflections: false, probe: true, volumetric: false, grade: true, msaa: 4, reflScale: 0.4,
     label: 'Alta',
     pixelRatio: 1,
     maxPixelRatio: 1.75,
@@ -51,7 +53,7 @@ export const QUALITY_PRESETS = {
     trees: 1,
   },
   ultra: {
-    motion: true, mbSteps: 10, minSize: 0.0013, ao: true, aoSteps: 16, film: true, interiors: 320, facadeTex: true, volSteps: 26, props: 1.4, post: true, bloom: true, rays: true, reflections: false, probe: true, volumetric: false, grade: true, msaa: 4, reflScale: 0.5,
+    motion: true, mbSteps: 10, minSize: 0.0013, ao: true, aoSteps: 16, film: true, volSteps: 26, props: 1, pixels: 9, post: true, bloom: true, rays: true, reflections: false, probe: true, volumetric: false, grade: true, msaa: 4, reflScale: 0.5,
     label: 'Ultra',
     pixelRatio: 1,
     maxPixelRatio: 2,

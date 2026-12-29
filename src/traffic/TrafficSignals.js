@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { CITY, roadCenter, groundHeight } from '../world/CityLayout.js';
 import { bySector } from '../world/WorldCull.js';
+import { flat } from '../render/worldLight.js';
 
 const GREEN = 14, YELLOW = 3, ALLRED = 1.5;
 const SECTOR = 280;
@@ -67,7 +68,7 @@ export class TrafficSignals {
     }
     const dummy = new THREE.Object3D(), cyl = (n) => { const g = new THREE.CylinderGeometry(0.07, 0.09, 3.9, n, 1, true); g.translate(0, 1.95, 0); return g; };
     const poleG = cyl(6), boxG = new THREE.BoxGeometry(0.34, 1.0, 0.24), bulbG = new THREE.CircleGeometry(0.1, 8);
-    const poleM = new THREE.MeshStandardMaterial({ color: 0x2d3236, roughness: 0.5, metalness: 0.6 }), boxM = new THREE.MeshStandardMaterial({ color: 0x15181b, roughness: 0.6 }), bulbM = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: true });
+    const poleM = flat({ color: 0x2d3236 }), boxM = flat({ color: 0x15181b }), bulbM = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: true });
     const place = (x, y, z, rotY, dy, fwd) => {
       dummy.position.set(x + Math.sin(rotY) * fwd, y + dy, z + Math.cos(rotY) * fwd);
       dummy.rotation.set(0, rotY, 0);

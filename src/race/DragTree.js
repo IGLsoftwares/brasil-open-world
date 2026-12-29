@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 import { DRAG } from '../world/Regions.js';
-import { withLamps } from '../render/worldLight.js';
+import { flat } from '../render/worldLight.js';
 
 const OFF = 0x1a1c1e, HEIGHTS = [2.3, 2.1, 1.82, 1.54, 1.26, 0.98, 0.7]; // pré-alinhado, alinhado, 3 amarelas, verde, vermelha
 const ON = [0xfff2c8, 0xfff2c8, 0xffa51f, 0xffa51f, 0xffa51f, 0x27ff6a, 0xff2a1c];
@@ -12,7 +12,7 @@ const ON = [0xfff2c8, 0xfff2c8, 0xffa51f, 0xffa51f, 0xffa51f, 0x27ff6a, 0xff2a1c
 export class DragTree {
   constructor(scene) {
     const G = (this.group = new THREE.Group()); G.position.set(DRAG.tree, 0.02, DRAG.z); G.name = 'Dragódromo'; scene.add(G);
-    const dark = withLamps(new THREE.MeshStandardMaterial({ color: 0x23272a, roughness: 0.55, metalness: 0.3 })), box = (w, h, d, x, y, z, m = dark) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = true; G.add(o); return o; };
+    const dark = flat({ color: 0x23272a }), box = (w, h, d, x, y, z, m = dark) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = true; G.add(o); return o; };
     box(0.5, 0.42, 0.7, 0, 0.21, 0); box(0.12, 2.3, 0.12, 0, 1.3, 0); box(0.16, 1.95, 0.72, 0, 1.52, 0);
     // lâmpadas: 7 por raia, viradas para os carros (que vêm de -X)
     this.lamps = new THREE.InstancedMesh(new THREE.SphereGeometry(0.105, 10, 7), new THREE.MeshBasicMaterial({ toneMapped: false }), 14); const M = new THREE.Matrix4(); this.col = new THREE.Color(); this.state = [];

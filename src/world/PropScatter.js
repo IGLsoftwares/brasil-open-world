@@ -147,8 +147,9 @@ export class PropScatter {
         for (let k = 0; k < 4; k++) {
           const t = 8 + (k + 0.5) * 18;
           const edge = [[r.x0 + t, r.z0 + 1.6, 0], [r.x0 + t, r.z1 - 1.6, Math.PI], [r.x0 + 1.6, r.z0 + t, Math.PI / 2], [r.x1 - 1.6, r.z0 + t, -Math.PI / 2]][k];
-          if (rng() < 0.75 * density) L.bin.push({ x: edge[0] + 3, y, z: edge[1], rot: edge[2], color: dist === 'ALTO' ? 0x2f4d3a : rng() < 0.5 ? 0xc65a22 : 0x4d555b });
-          if (rng() < 0.3 * density) L.hydrant.push({ x: edge[0] - 5, y, z: edge[1], rot: 0, color: 0xc1121f });
+          const ax = k < 2 ? 1 : 0, az = 1 - ax; // afasta ao longo da calçada, nunca para o asfalto
+          if (rng() < 0.75 * density) L.bin.push({ x: edge[0] + 3 * ax, y, z: edge[1] + 3 * az, rot: edge[2], color: dist === 'ALTO' ? 0x2f4d3a : rng() < 0.5 ? 0xc65a22 : 0x4d555b });
+          if (rng() < 0.3 * density) L.hydrant.push({ x: edge[0] - 5 * ax, y, z: edge[1] - 5 * az, rot: 0, color: 0xc1121f });
         }
         // frades (balizadores) nas quatro esquinas
         for (const [cx, cz, sx, sz] of [[r.x0, r.z0, 1, 1], [r.x1, r.z0, -1, 1], [r.x0, r.z1, 1, -1], [r.x1, r.z1, -1, -1]]) {

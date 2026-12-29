@@ -3,7 +3,7 @@
 Jogo 3D de carros para navegador, em **Nova Aurora**, uma cidade brasileira fictícia: corridas de rua, arrancadas, drift e personalização. A cidade é o cenário. HTML5, CSS3, JavaScript em módulos ES e
 Three.js (WebGL 2). Roda em computador e celular.
 
-**Versão 0.8.2.** O andamento das etapas de realismo está em [PROGRESSO.md](PROGRESSO.md). A seção "O que ainda não existe" diz o que falta do plano.
+**Versão 0.8.3.** O andamento das etapas de realismo está em [PROGRESSO.md](PROGRESSO.md). A seção "O que ainda não existe" diz o que falta do plano.
 
 ## Como executar
 
@@ -105,7 +105,7 @@ teste não tem placa de vídeo. Se travar, comece por **Configurações → Grá
 
 - Empregos, missões, polícia e propriedades.
 - Multiplayer online. O plano está em `docs/MULTIPLAYER.md`; não há servidor.
-- Lamborghini, Mustang, Uno, Montana e L200: as medidas estão em `docs/DIMENSOES.md`; os modelos ainda não.
+- Uno, Montana e L200: as medidas estão em `docs/DIMENSOES.md`; os modelos ainda não.
 - Ônibus e caminhões no trânsito.
 - WebGPU: o jogo usa WebGL 2; o painel só informa se o navegador tem WebGPU.
 

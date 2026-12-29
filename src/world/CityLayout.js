@@ -11,7 +11,7 @@
  * Ao sul fica o mar (orla e porto); ao redor, o Anel Rodoviário AU-101 e a zona rural.
  */
 import { mulberry32, fbm, smoothstep, range, pick, clamp } from '../core/MathUtils.js';
-import { shapedHeight, regionGround, regionSurface, regionFree, populateRegions } from './Regions.js';
+import { shapedHeight, regionGround, regionSurface, regionFree, roadAt, populateRegions } from './Regions.js';
 
 export const CITY = {
   PITCH: 96, // distância entre eixos de ruas
@@ -679,26 +679,25 @@ export function generateCity(seed = 2025) {
     addBox({ x: 326 + ((k % 2) * 2 - 1) * 4, z: 570 + Math.floor(k / 2) * 18, y0: 7, w: 6, h: 2.6 * (1 + (k % 3)), d: 12, color: pick(rng, CONTAINER) }, false);
   }
 
-  // ----- Anel rodoviário: guard-rails, iluminação e pórtico -----
+  // ----- Anel rodoviário: iluminação e pórtico -----
   const R = CITY.RING, HW = CITY.RING_W / 2;
+  // poste que cairia na boca de uma estrada anda alguns metros para o lado
+  const ringLamp = (x, z, dir) => { for (const k of [0, 9, -9]) { const X = x + (dir[1] ? k : 0), Z = z + (dir[0] ? k : 0), r = roadAt(X, Z, 12); if (!r || r.d > r.road.w / 2 + 1.2) { L.lamps.push({ x: X, z: Z, dir, tall: true }); return; } } };
   for (let t = -R; t <= R; t += 40) {
-    L.lamps.push({ x: t, z: -R - HW - 0.8, dir: [0, 1], tall: true });
+    ringLamp(t, -R - HW - 0.8, [0, 1]);
   }
   for (let t = -R + 20; t <= CITY.MAX; t += 40) {
-    L.lamps.push({ x: -R - HW - 0.8, z: t, dir: [1, 0], tall: true });
-    L.lamps.push({ x: R + HW + 0.8, z: t, dir: [-1, 0], tall: true });
+    ringLamp(-R - HW - 0.8, t, [1, 0]);
+    ringLamp(R + HW + 0.8, t, [-1, 0]);
   }
-  const rail = (x, z, w, d) => addBox({ x, z, y0: 0, w, h: 0.8, d, color: 0xb0b6ba });
-  rail(0, -R - HW - 0.3, 2 * R + 2 * HW, 0.3);
-  rail(-R - HW - 0.3, -60, 0.3, 2 * R - 120 + 2 * HW);
-  rail(R + HW + 0.3, -60, 0.3, 2 * R - 120 + 2 * HW);
+  // Sem mureta: o Anel é aberto para a grama e para as estradas das regiões (aeroporto, serra, deserto, autódromo).
   // Pórtico de sinalização
   addBox({ x: -11, z: -R + 30, y0: 0, w: 0.6, h: 7, d: 0.6, color: 0x777777 });
   addBox({ x: 11, z: -R + 30, y0: 0, w: 0.6, h: 7, d: 0.6, color: 0x777777 });
   L.signs.push({ x: 0, y: 7.5, z: -R + 30, w: 16, h: 2, rotY: Math.PI, key: 'RODOVIA', double: true });
-  L.signs.push({ x: -2, y: 4.2, z: -R + 40, w: 9, h: 1.125, rotY: Math.PI, key: 'BEMVINDO', double: true });
-  addBox({ x: -2 - 4.2, z: -R + 40, y0: 0, w: 0.3, h: 4.2, d: 0.3, color: 0x777777 });
-  addBox({ x: -2 + 4.2, z: -R + 40, y0: 0, w: 0.3, h: 4.2, d: 0.3, color: 0x777777 });
+  L.signs.push({ x: -14, y: 4.2, z: -R + 40, w: 9, h: 1.125, rotY: Math.PI, key: 'BEMVINDO', double: true });
+  addBox({ x: -14 - 4.2, z: -R + 40, y0: 0, w: 0.3, h: 4.2, d: 0.3, color: 0x777777 });
+  addBox({ x: -14 + 4.2, z: -R + 40, y0: 0, w: 0.3, h: 4.2, d: 0.3, color: 0x777777 });
 
   // ----- Zona rural: fazenda, plantações e matas -----
   const fx = -760, fz = -320;
@@ -706,9 +705,9 @@ export function generateCity(seed = 2025) {
   addBuilding({ x: fx + 30, z: fz + 6, w: 18, d: 14, h: 6, y0: 0, facade: 'warehouse', color: 0x9e2a2b, roof: 'gable', roofColor: 0x6b6b6b });
   L.cylinders.push({ x: fx + 46, y0: 0, z: fz - 6, r: 3.5, h: 14, color: 0xcfd3d6, seg: 14 });
   L.colliders.push({ type: 'circle', x: fx + 46, z: fz - 6, r: 3.6, h: 14 });
-  L.signs.push({ x: -R - 40, y: 3, z: fz, w: 6, h: 0.75, rotY: Math.PI / 2, key: 'FAZENDA', double: true });
-  addBox({ x: -R - 40, z: fz - 2.8, y0: 0, w: 0.25, h: 3, d: 0.25, color: 0x6b4a2b });
-  addBox({ x: -R - 40, z: fz + 2.8, y0: 0, w: 0.25, h: 3, d: 0.25, color: 0x6b4a2b });
+  L.signs.push({ x: -R - 40, y: 3, z: fz - 13, w: 6, h: 0.75, rotY: Math.PI / 2, key: 'FAZENDA', double: true });
+  addBox({ x: -R - 40, z: fz - 15.8, y0: 0, w: 0.25, h: 3, d: 0.25, color: 0x6b4a2b });
+  addBox({ x: -R - 40, z: fz - 10.2, y0: 0, w: 0.25, h: 3, d: 0.25, color: 0x6b4a2b });
   // Cercas da fazenda
   for (let k = 0; k < 4; k++) {
     const a = [[fx + 10, fz - 30, 90, 0.2], [fx + 10, fz + 40, 90, 0.2], [fx - 35, fz + 5, 0.2, 70], [fx + 55, fz + 5, 0.2, 70]][k];

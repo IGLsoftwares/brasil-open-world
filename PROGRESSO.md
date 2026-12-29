@@ -3,8 +3,8 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.8.2 · **Última atualização:** 29/12/2026
-**Situação:** versão 0.8.2 com Ford Mustang GT, Lamborghini Huracán e Porsche 911 Carrera, em teste pelo autor. Próximos: Uno, Montana e L200, um por vez; e a etapa 0.9 (faróis, som, câmeras, sensação de velocidade).
+**Versão:** 0.8.3 · **Última atualização:** 29/12/2026
+**Situação:** versão 0.8.3 com Ford Mustang GT, Lamborghini Huracán e Porsche 911 Carrera, em teste pelo autor. Próximos: Uno, Montana e L200, um por vez; e a etapa 0.9 (faróis, som, câmeras, sensação de velocidade).
 
 ## Regras do trabalho (pedidas pelo autor)
 
@@ -33,6 +33,19 @@
 
 O código fica em `IGLsoftwares/brasil-open-world` (GitHub) e o projeto `brasil-open-world` da Vercel está ligado a ele: cada envio à `main` atualiza o site.
 O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `public`.
+
+## O que mudou na 0.8.3
+
+- **Mureta branca do Anel Rodoviário retirada** (pedido do autor). Era da primeira versão e fechava as entradas do aeroporto, da serra, do deserto e do autódromo.
+- Varredura de obstáculos em todas as pistas e ruas (passo de 0,5 m). Saíram do asfalto: postes de luz no meio das entradas do autódromo e da serra; pés das placas
+  Bem-vindo, Aeroporto, Autódromo e Fazenda; hidrantes e lixeiras das calçadas leste e oeste.
+- Continuam: guarda-corpo da ponte, guard-rail do barranco da serra, muro dos boxes e muros do dragódromo.
+
+## Regras permanentes do autor
+
+- Otimizar sempre, sem quebrar nada do que já foi feito.
+- Usar as skills de https://github.com/gamedev-skills/awesome-gamedev-agent-skills em cada etapa, as que servem para jogo de navegador: `level-design`, `web-game-playtest`,
+  `game-feel`, `camera-systems`, `audio-design`, `input-systems`, `game-ui-ux`, `performance-optimization`, `physics-tuning`, `threejs-materials-lighting` e `create-game-assets`.
 
 ## O que mudou na 0.8.2
 

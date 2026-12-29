@@ -20,13 +20,25 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const damp = (a, b, l, dt) => a + (b - a) * (1 - Math.exp(-l * dt));
 
-/** Modos de condução. */
+/**
+ * Modos de condução. Além do pneu (mu, alpha, kappa…), cada modo tem um jeito próprio de fazer curva:
+ *  lat [devagar, a 180 km/h]  aderência lateral extra (não muda arrancada nem frenagem em linha reta);
+ *  aero    asa ativa: pressão extra a 180 km/h, em fração do peso, só quando o carro vira ou freia; airbrake: arrasto dela;
+ *  agil    força que leva a guinada ao que o volante pede; rate: velocidade do volante no teclado [virar, voltar];
+ *  ease    quanto o motor alivia com o volante todo virado; prior: quanto do pneu fica reservado para a curva;
+ *  plant   quanto a traseira segura a mais que a frente em curva;
+ *  scrub   quanto a roda esterçada freia o carro (1 = pneu de verdade);
+ *  turnIn  frear ou soltar o acelerador já virando ajuda o carro a apontar.
+ */
 export const MODES = {
-  arcade: { label: 'Arcade', desc: 'Fácil e divertido: muita aderência, ajudas ligadas, freio de mão generoso.', mu: 1.3, muR: 1.02, alpha: 0.15, kappa: 0.13, slide: 0.94, align: 0.85, steer: 1, abs: 1, tcs: 1, esc: 0.8, damp: 1.6, power: 1.08, forceAssists: true },
-  racing: { label: 'Racing', desc: 'Simulação: aderência real, transferência de peso e as ajudas que você escolher.', mu: 1.0, muR: 1.0, alpha: 0.115, kappa: 0.1, slide: 0.8, align: 0.5, steer: 1, abs: null, tcs: null, esc: null, betaK: 1, damp: 0.35, power: 1, driftAssist: 0 },
-  drift: { label: 'Drift', desc: 'Traseira solta, mais esterço, contraesterço assistido e pontuação de drift.', mu: 1.04, muR: 0.84, alpha: 0.17, kappa: 0.16, slide: 0.93, align: 0.92, steer: 1.45, abs: 1, tcs: 0, esc: 0, damp: 0.5, power: 1.18, lock: 0.9, driftAssist: 1 },
-  arrancada: { label: 'Arrancada', desc: 'Para sair colado: tração extra nas rodas motrizes, trocas rápidas e carro firme em linha reta. Freio de mão com acelerador aquece os pneus.', mu: 1.12, muR: 1, muD: 1.28, alpha: 0.13, kappa: 0.13, slide: 0.92, align: 0.7, steer: 0.75, abs: 1, tcs: 1, esc: 1, betaK: 1, damp: 2, power: 1.1, lock: 0.6, shiftK: 0.4, drag: true },
+  arcade: { label: 'Arcade', desc: 'Modo de rua: o carro gruda, aponta na hora e alivia o motor sozinho nas curvas fechadas.', tip: 'gruda e aponta na hora', mu: 1.3, muR: 1.02, alpha: 0.15, kappa: 0.13, slide: 0.94, align: 0.85, steer: 1, abs: 1, tcs: 1, esc: 0.8, damp: 1.6, power: 1.08, forceAssists: true, lat: [1.62, 1.4], aero: 0.22, airbrake: 0.1, agil: 5, rate: [5.6, 7.5], ease: 0.72, prior: 0.6, turnIn: 0.25, plant: 1.14, scrub: 0.4 },
+  racing: { label: 'Racing', desc: 'Pista: a asa gruda mais quanto mais rápido você vai. Freie antes da curva, aponte e dose o acelerador.', tip: 'freie antes e dose o acelerador', mu: 1.0, muR: 1.0, alpha: 0.115, kappa: 0.1, slide: 0.86, align: 0.5, steer: 1, abs: null, tcs: null, esc: null, betaK: 1, damp: 0.35, power: 1, driftAssist: 0, lat: [1.52, 1.4], aero: 0.6, airbrake: 0.45, agil: 3, rate: [4.6, 7], ease: 0, prior: 0.4, turnIn: 1, plant: 1.05, scrub: 0.6 },
+  drift: { label: 'Drift', desc: 'Traseira solta em qualquer tração, mais esterço, contraesterço assistido e pontuação de drift.', tip: 'jogue a traseira e segure no acelerador', mu: 1.04, muR: 0.84, alpha: 0.17, kappa: 0.16, slide: 0.93, align: 0.92, steer: 1.45, abs: 1, tcs: 0, esc: 0, damp: 0.5, power: 1.18, lock: 0.9, driftAssist: 1, lat: [1.12, 1.05], aero: 0, agil: 0, rate: [6, 8], ease: 0, prior: 0, turnIn: 0.6, rearK: 0.3, looseR: { FWD: 0.2, AWD: 0.11 } },
+  arrancada: { label: 'Arrancada', desc: 'Para sair colado: tração extra nas rodas motrizes, trocas rápidas e carro firme em linha reta. Freio de mão com acelerador aquece os pneus.', tip: 'tudo para a largada, volante mais pesado', mu: 1.12, muR: 1, muD: 1.28, alpha: 0.13, kappa: 0.13, slide: 0.92, align: 0.7, steer: 0.9, abs: 1, tcs: 1, esc: 1, betaK: 1, damp: 2, power: 1.1, lock: 0.6, shiftK: 0.4, drag: true, lat: [1.3, 1.15], aero: 0.1, airbrake: 0.1, agil: 2.6, rate: [3.8, 6.5], ease: 0.45, prior: 0.5, turnIn: 0.2, plant: 1.1, scrub: 0.6 },
 };
+/** Ficha técnica (0–100, máxima, frenagem e aderência da concessionária e da oficina): pneu de rua, sem ajuda nenhuma na curva. */
+const SHEET = { ...MODES.racing, slide: 0.8, lat: null, aero: 0, agil: 0, rate: null, ease: 0, prior: 0, turnIn: 0, plant: 1, scrub: 1 };
+const modeOf = (id) => (id === 'ficha' ? SHEET : MODES[id]);
 
 /** Superfícies: atrito, resistência ao rolamento e aspereza (trepidação). */
 export const SURFACES = {
@@ -62,7 +74,7 @@ export class CarPhysics {
   }
 
   configure(spec, engine, setup = {}, mode = 'arcade') {
-    this.s = spec; this.e = engine; this.set = { ...DEFAULT_SETUP, ...setup }; this.modeId = MODES[mode] ? mode : 'arcade'; this.m = MODES[this.modeId];
+    this.s = spec; this.e = engine; this.set = { ...DEFAULT_SETUP, ...setup }; this.modeId = modeOf(mode) ? mode : 'arcade'; this.m = modeOf(this.modeId);
     const s = spec, st = this.set;
     this.wb = s.wheelBase; this.a = s.wheelBase * (1 - s.wf); this.b = s.wheelBase * s.wf; this.t = Math.max(0.5, s.track || 0.5);
     this.cgh = Math.max(0.2, s.cgh + st.rideH * 0.01);
@@ -203,15 +215,24 @@ export class CarPhysics {
     water = (env.rain || 0) * (env.wet || 0);
     this.aqua = damp(this.aqua, water * smooth(21, 36, sp) * (this.surf[0].mu > 0.8 ? 1 : 0.3) * (s.tread ?? 1), 5, dt);
     // direção: limite conforme a velocidade + autoalinhamento (caster), base do contraesterço
-    const inS = clamp(inp.steer, -1, 1), rate = Math.abs(inS) > Math.abs(this.sIn) && inS * this.sIn >= 0 ? 3.6 : 6.5;
+    const inS = clamp(inp.steer, -1, 1), turnR = m.rate || [3.6, 6.5], rate = Math.abs(inS) > Math.abs(this.sIn) && inS * this.sIn >= 0 ? turnR[0] * (m.rate ? 0.42 + 1.25 * Math.abs(this.sIn) : 1) : turnR[1]; // toque curto corrige de leve; segurar vira de verdade
     this.sIn = inp.analog ? damp(this.sIn, inS, 18, dt) : this.sIn + clamp(inS - this.sIn, -rate * dt, rate * dt);
-    const max = Math.min(0.95, s.steerMax * m.steer), muG = s.mu * m.mu * G;
+    // aderência lateral do modo: cheia no asfalto, metade do ganho na terra; a chuva e a aquaplanagem tiram de tudo
+    const f0 = this.surf[0], grip = f0.mu * (1 - (env.wet || 0) * f0.wet) * (1 - this.aqua * 0.72); this.latK = m.lat && s.track ? 1 + (m.lat[0] + (m.lat[1] - m.lat[0]) * smooth(16, 50, sp) - 1) * (f0.mu < 0.8 ? 0.5 : 1 - 0.4 * (env.wet || 0)) * (s.mass > 5000 ? 0.35 : 1) : 1;
+    // asa ativa: levanta para virar ou frear e deita na reta, então a velocidade máxima não muda
+    this.wing = damp(this.wing || 0, m.aero && u > 8 ? Math.max(Math.abs(this.sIn), clamp(inp.brake, 0, 1)) : 0, 7, dt); this.wingN = (m.aero || 0) * this.wing * s.mass * G * Math.min(1.6, (u / 50) ** 2);
+    const max = Math.min(0.95, s.steerMax * m.steer), muG = s.mu * m.mu * G * this.latK * (1 + this.wingN / (s.mass * G));
     const lim = Math.min(max, Math.atan((this.wb * muG) / Math.max(sp * sp, 1)) + m.alpha * 1.15);
     const vf = this.v + this.a * this.r;
     const flow = u > 3 ? Math.atan2(vf, u) * smooth(3, 8, u) : 0; // direção do fluxo na roda dianteira
     const pull = this.damage.steering * 0.05 * Math.sin(this.damageSide || 1);
     const target = clamp(this.sIn * lim + flow * m.align + pull, -max, max);
     this.steer = damp(this.steer, target, 22, dt);
+    // guinada que o jogador está pedindo: o raio que o volante faz ou o máximo que o pneu aguenta, o que for menor
+    this.rWant = u > 3 ? this.sIn * Math.min((u * Math.tan(max)) / this.wb, (0.88 * muG * grip) / Math.max(u, 3)) : 0;
+    this.ease = (m.ease || 0) * smooth(0.35, 0.95, Math.abs(this.sIn)) * smooth(11, 20, u) * (inp.handbrake ? 0 : 1);
+    this.hold = (m.prior || 0) * smooth(0.25, 0.8, Math.abs(this.sIn)) * smooth(6, 14, Math.abs(u)); // parte do pneu guardada para a curva
+    this.loose = m.driftAssist ? damp(this.loose || 0, Math.max(Math.abs(this.sIn), inp.handbrake ? 1 : 0, u > 4 ? smooth(0.1, 0.3, Math.abs(Math.atan2(this.v, u))) : 0), 8, dt) : 0; // no Drift, a traseira só solta quando o carro vira: em linha reta ele traciona normal
     // launch control
     const canArm = inp.launch && Math.abs(u) < 1.2 && !this.e.electric;
     if (canArm && inp.throttle > 0.4) { if (this.launch !== 'armed') this.events.push('lcArm'); this.launch = 'armed'; if (this.gear !== 1) { this.gear = 1; this.shiftT = 0; } this.locked = false; }
@@ -252,7 +273,7 @@ export class CarPhysics {
     const gy = (gF * this.b + gR * this.a) / this.wb, dF = down * this.aeroBal, dR = down - dF; this.gy = gy; // altura do chão embaixo do centro de massa
     this.vy += ((sumF - down) / mass - G) * dt; this.y += this.vy * dt;
     this.pitchV += ((Mp - dF * this.a + dR * this.b + mass * this.ax * this.cgh) / this.Ip) * dt; this.pitchA += this.pitchV * dt;
-    if (bike) { this.rollA = this.rollV = 0; } else { this.rollV += ((Mr + mass * this.ay * this.cgh) / this.Ir) * dt; this.rollA += this.rollV * dt; }
+    if (bike) { this.rollA = this.rollV = 0; } else { this.rollV += ((Mr + (mass * this.ay * this.cgh) / this.latK) / this.Ir) * dt; this.rollA += this.rollV * dt; }
     this.tp = Math.atan2(gF - gR, this.wb); this.tr = bike ? 0 : Math.atan2(gL - gRi, this.t);
     // limites: a carroceria não atravessa o chão nem capota
     if (this.y < gy - 0.16) { this.y = gy - 0.16; if (this.vy < 0) this.vy *= -0.1; }
@@ -260,7 +281,7 @@ export class CarPhysics {
     if (!this.airborne) { const pr = this.pitchA - this.tp, rr = this.rollA - this.tr; if (Math.abs(pr) > 0.13) { this.pitchA = this.tp + Math.sign(pr) * 0.13; this.pitchV *= 0.5; } if (Math.abs(rr) > 0.13) { this.rollA = this.tr + Math.sign(rr) * 0.13; this.rollV *= 0.5; } } else { this.pitchV *= 1 - 0.6 * dt; this.rollV *= 1 - 0.6 * dt; }
     const loadK = clamp(sumF / Wt, 0, 2.2);
     // ---- trem de força
-    const split = this.burn && this.split < 1 ? 0 : this.split, share = [split / 2, split / 2, (1 - split) / 2, (1 - split) / 2]; // integral: solta o eixo dianteiro para aquecer os traseiros
+    const muR = m.muR - (m.looseR?.[s.drive] || 0) * this.loose, split = this.burn && this.split < 1 ? 0 : this.split < 1 && m.rearK ? this.split * (1 - (1 - m.rearK) * this.loose) : this.split, share = [split / 2, split / 2, (1 - split) / 2, (1 - split) / 2]; // integral: solta o eixo dianteiro para aquecer os traseiros
     const ratio = this.shiftT > 0 ? 0 : this.ratio();
     let wg = 0; for (let i = 0; i < 4; i++) wg += share[i] * W[i].w; // velocidade do diferencial
     const rpm = this.we / RPM;
@@ -282,14 +303,14 @@ export class CarPhysics {
     if (this.shiftT > 0 && this.box === 'manual') Te *= 0.15;
     // controle de tração: reduz torque se a roda motriz patina
     let kMax = 0; for (let i = 0; i < 4; i++) if (share[i] > 0) kMax = Math.max(kMax, W[i].k * Math.sign(ratio || 1));
-    const slipK = clamp(st.tcsSlip, 0.4, 2.2), kT = m.kappa * 1.15 * slipK, go = this.launch === 'go';
+    const slipK = clamp(st.tcsSlip, 0.4, 2.2), kT = m.kappa * 1.15 * slipK * (1 - this.hold), go = this.launch === 'go';
     // Em linha reta (e sempre no launch), o controle de tração entrega exatamente o torque que os pneus aguentam, corrigido pelo
     // escorregamento medido. Em curva, corta o motor quando a roda passa do limite.
     const exact = !this.airborne && (go || (this.tcsOn && Math.abs(this.sIn) < 0.25 && Math.abs(v) < 1.2)) && ratio !== 0;
     const Tgrip = exact ? (Math.max(0, this.gripT || 0) / (Math.abs(ratio) * 0.92)) * (1 + clamp(1 - kMax / (m.kappa * 0.95 * (go ? 1 : slipK)), -1.6, 0.45) * 0.45) : Infinity;
     if (exact) this.tcs = 0; else if (this.tcsOn && !this.airborne) this.tcs = clamp(this.tcs + (kMax > kT ? (kMax - kT) * 90 : -3.2) * dt, 0, 0.94); else this.tcs = 0;
     this.tcsCut = exact && Te > Tgrip ? 1 - Tgrip / Te : this.tcs;
-    Te *= 1 - this.tcs;
+    Te *= (1 - this.tcs) * (go ? 1 : 1 - this.ease);
     if (thr < 0.98 || this.cut > 0 || this.shiftT > 0) Te -= e.friction(rpm) * (1 - thr);
     if (!this.stalled && !inp.noFuel && rpm < e.idle && !e.electric) Te += Math.min(e.nm * 0.35, (e.idle - rpm) * e.nm * 0.004);
     // embreagem
@@ -331,14 +352,14 @@ export class CarPhysics {
     let Fu = 0, Fv = 0, Mz = 0, driveSat = 0, gripT = 0;
     for (let i = 0; i < 4; i++) {
       const w = W[i], front = i < 2, y = (i % 2 ? -1 : 1) * this.t / 2, x = front ? this.a : -this.b;
-      const load = L[i]; w.load = load;
+      const load = L[i] > 0 ? L[i] + (this.wingN * (front ? s.wf : 1 - s.wf)) / 2 : 0; w.load = L[i];
       const vu = u - this.r * y, vv = v + this.r * x;
       const an = (front ? this.steer : 0) + this.toe[i], c = Math.cos(an), sn = Math.sin(an);
       const vx = vu * c + vv * sn, vy = -vu * sn + vv * c; // no referencial da roda
       const den = Math.max(Math.abs(vx), 3.2);
       const sf = this.surf[i];
       const N0 = (Wt * (front ? s.wf : 1 - s.wf)) / 2;
-      let mu = s.mu * m.mu * (front ? 1 : m.muR) * (sf.mu < 0.8 ? sf.mu * (s.offroad ? 1.28 : 1) : sf.mu) * (1 - wet * sf.wet) * (1 - this.aqua * 0.72) * this.press[i >> 1] * (1 - 0.3 * this.wear * this.wear);
+      let mu = s.mu * m.mu * (front ? 1 : muR) * (sf.mu < 0.8 ? sf.mu * (s.offroad ? 1.28 : 1) : sf.mu) * (1 - wet * sf.wet) * (1 - this.aqua * 0.72) * this.press[i >> 1] * (1 - 0.3 * this.wear * this.wear);
       if (m.muD && share[i] > 0) mu *= m.muD * (1 + 0.1 * this.hot);
       mu *= 1 - 0.09 * clamp(load / Math.max(N0, 1) - 1, -1, 2);
       const hb = this.burn ? share[i] === 0 : inp.handbrake && !front;
@@ -348,7 +369,7 @@ export class CarPhysics {
         const sx = k / kp, sy = a / ap, sg = Math.hypot(sx, sy) || 1e-6;
         const f = sg < 1 ? sg * (1.5 - 0.5 * sg * sg) : m.slide + (1 - m.slide) * Math.exp(-(sg - 1) * 0.9);
         const F = mu * load * f;
-        return { k, a, sg, fx: (F * sx) / sg, fy: (-F * sy) / sg * (front ? this.latF : this.latR) };
+        return { k, a, sg, fx: (F * sx) / sg, fy: (-F * sy) / sg * (front ? this.latF : this.latR * (m.plant || 1)) * this.latK };
       };
       const f0 = force(w.w);
       const slope = f0.sg < 1 ? (mu * load * 1.5 * R) / (kp * den) : (mu * load * 0.25 * R) / (kp * den);
@@ -358,7 +379,7 @@ export class CarPhysics {
       let Tb = FbT * (front ? st.brakeBias : 1 - st.brakeBias) / 2;
       if (this.absOn && Tb > 0 && Math.abs(vx) > 2.5) {
         const lock = -f0.k * Math.sign(vx);
-        w.abs = clamp(w.abs + (lock > kp * 1.25 ? -(lock - kp * 1.25) * 60 : 5) * dt, 0.12, 1);
+        const lim = kp * 1.25 * (1 - this.hold * 0.7); w.abs = clamp(w.abs + (lock > lim ? -(lock - lim) * 60 : 5) * dt, 0.12, 1);
         Tb *= w.abs;
       } else w.abs = 1;
       if (hb) Tb += mu * load * R * 1.6;
@@ -369,7 +390,7 @@ export class CarPhysics {
       const f = force(wn);
       w.k = f.k; w.a = f.a; w.sat = f.sg; w.fx = f.fx; w.fy = f.fy;
       if (share[i] > 0) { driveSat = Math.max(driveSat, f.sg); const lat = Math.min(0.92, Math.abs(f.a) / ap); gripT += mu * load * R * Math.sqrt(1 - lat * lat); } // o que sobra do pneu para tracionar, fora o que a curva já usa
-      const fx = f.fx * c - f.fy * sn, fy = f.fx * sn + f.fy * c;
+      const fx = f.fx * c - f.fy * sn * (front ? m.scrub ?? 1 : 1), fy = f.fx * sn + f.fy * c;
       Fu += fx; Fv += fy; Mz += x * fy - y * fx;
     }
     // diferenciais: o aberto só tem o atrito das engrenagens; o blocante passa à roda presa uma fração do torque; o soldado gira tudo junto
@@ -383,20 +404,25 @@ export class CarPhysics {
     if (this.locked) { wg = 0; for (let i = 0; i < 4; i++) wg += share[i] * W[i].w; this.we = Math.max(0, wg * ratio); }
     // ---- chassi
     const sfR = (this.surf[0].roll * this.rollP[0] + this.surf[2].roll * this.rollP[1]) / 2;
-    const drag = 0.6 * this.cda * (1 - DRAG_CUT * (this.draft || 0)) * u * Math.abs(u) + (Math.abs(u) > 0.1 ? Math.sign(u) * sfR * Wt * loadK : 0);
+    const drag = 0.6 * this.cda * (1 + (m.airbrake || 0) * this.wing) * (1 - DRAG_CUT * (this.draft || 0)) * u * Math.abs(u) + (Math.abs(u) > 0.1 ? Math.sign(u) * sfR * Wt * loadK : 0);
     const gradF = this.airborne ? 0 : (gF - gR) / this.wb, gradL = this.airborne ? 0 : (gL - gRi) / this.t;
     const au = (Fu - drag) / mass - G * clamp(gradF, -0.7, 0.7), av = (Fv - 0.4 * v * Math.abs(v)) / mass - G * clamp(gradL, -0.7, 0.7);
     let Myaw = Mz;
     // estabilidade: leva a guinada de volta ao que o volante pede
     if (this.escOn && u > 6 && !inp.handbrake && !this.airborne) {
-      const ref = clamp((u * Math.tan(this.steer)) / this.wb, -(s.mu * m.mu * G) / u, (s.mu * m.mu * G) / u);
+      const ref = clamp((u * Math.tan(this.steer)) / this.wb, -(s.mu * m.mu * this.latK * G) / u, (s.mu * m.mu * this.latK * G) / u);
       const err = this.r - ref;
       if (Math.abs(err) > 0.12) { Myaw -= clamp(err - Math.sign(err) * 0.12, -1.2, 1.2) * this.Iz * 5.5 * this.escOn; this.escActive = 0.15; }
       // a traseira passou do ângulo de recuperação: puxa o carro de volta antes de rodar
-      const beta = Math.atan2(v, u), ab = Math.abs(beta), k = m.betaK ? smooth(0.13, 0.26, ab) * this.escOn : 0;
+      const beta = Math.atan2(v, u), ab = Math.abs(beta), k = m.betaK || m.agil ? smooth(0.13, 0.26, ab) * this.escOn : 0;
       if (k > 0) { Myaw += this.Iz * k * (Math.sign(beta) * Math.min(0.5, ab - 0.13) * 16 - (this.r - this.ay / Math.max(8, this.speed)) * 3); this.escActive = 0.15; }
     }
-    if (!this.airborne) Myaw -= this.r * this.Iz * m.damp * (inp.handbrake ? 0.4 : 1);
+    if (!this.airborne) Myaw -= this.r * this.Iz * m.damp * (inp.handbrake ? 0.4 : 1) * (m.agil ? 1 - 0.85 * Math.abs(this.sIn) : 1);
+    // o carro aponta para onde o volante manda; frear ou aliviar já virando joga peso na frente e ajuda mais
+    if ((m.agil || m.turnIn) && u > 3 && !this.airborne && Math.abs(this.sIn) > 0.04 && !(inp.handbrake && !m.agil)) {
+      const e2 = this.rWant - this.r, more = e2 * this.rWant > 0, ab = Math.abs(Math.atan2(v, u)), k = more ? 1 - smooth(0.05, 0.14, ab) * (m.driftAssist ? 0 : 1) : 0.6, off = more ? (m.turnIn || 0) * Math.max(brake, (1 - thr) * 0.35) * k : 0; // com a traseira já saindo, para de empurrar
+      Myaw += this.Iz * clamp(e2, -1.4, 1.4) * ((m.agil || 0) * k + off * 2.6) * smooth(3, 8, u) * (inp.handbrake ? 0.3 : 1);
+    }
     // assistência de drift: segura o ângulo que o jogador pede e impede de rodar
     const da = Math.max(m.driftAssist || 0, s.track ? 0 : 0.8);
     if (da && u > 3 && !this.airborne) {
@@ -469,7 +495,7 @@ export class CarPhysics {
  * equilíbrio no limite: positivo = sai de frente, negativo = sai de traseira (diferença de escorregamento em graus).
  */
 export function cornering(spec, engine, setup) {
-  const env = { ground: () => 0, surface: () => 'asfalto', wet: 0, rain: 0 }, V = Math.min(26.4, spec.maxSpeed * 0.7), p = new CarPhysics({ ...spec, gearbox: 'auto' }, engine, setup, 'racing');
+  const env = { ground: () => 0, surface: () => 'asfalto', wet: 0, rain: 0 }, V = Math.min(26.4, spec.maxSpeed * 0.7), p = new CarPhysics({ ...spec, gearbox: 'auto' }, engine, setup, 'ficha');
   p.assists = { ...p.assists, abs: false, tcs: false, esc: false }; p.place(0, 0, 0); p.vz = V; for (const w of p.wheels) w.w = V / p.R; p.gear = Math.min(4, spec.gears); p.we = Math.min((p.ratio() * V) / p.R, engine.redline * RPM);
   const inp = { throttle: 0.2, brake: 0, steer: 0, analog: true }; let ay = 0, best = 0, bal = 0, n = 0;
   for (let t = 0; t < 7; t += 1 / 60) {
@@ -482,6 +508,7 @@ export function cornering(spec, engine, setup) {
 
 /** Mede o carro na própria simulação: 0–100, 0–200, 400 m, máxima, frenagem 100–0 e aderência lateral. */
 export function measure(spec, engine, setup, mode = 'racing') {
+  if (mode === 'racing') mode = 'ficha';
   const env = { ground: () => 0, surface: () => 'asfalto', wet: 0, rain: 0 };
   const box = spec.gearbox; const p = new CarPhysics({ ...spec, gearbox: 'auto' }, engine, setup, mode); void box;
   p.place(0, 0, 0); const inp = { throttle: 1, brake: 0, steer: 0, handbrake: false, launch: true };

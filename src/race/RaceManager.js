@@ -108,7 +108,7 @@ export class RaceManager {
   /** Pontuação de drift: ângulo × velocidade, com multiplicador por tempo de sequência. */
   _drift(dt) { this.driftStep(dt, this.v, this); }
   driftStep(dt, v, S) {
-    const sp = v.speed, vx = v.vel.x / (sp || 1), vz = v.vel.y / (sp || 1), ang = Math.abs(Math.atan2(vx * Math.cos(v.heading) - vz * Math.sin(v.heading), vx * Math.sin(v.heading) + vz * Math.cos(v.heading))), ok = sp > 7 && ang > 0.2 && ang < 1.75 && !v.phys?.airborne;
+    const sp = v.speed, vx = v.vel.x / (sp || 1), vz = v.vel.y / (sp || 1), ang = Math.abs(Math.atan2(vx * Math.cos(v.heading) - vz * Math.sin(v.heading), vx * Math.sin(v.heading) + vz * Math.cos(v.heading))), lat = vx * Math.cos(v.heading) - vz * Math.sin(v.heading), tight = v.phys && ang < 0.45 && lat * v.phys.r > 0, ok = sp > 7 && ang > 0.2 && ang < 1.75 && !tight && !v.phys?.airborne; // curva fechada e lenta também põe o carro de lado, mas sem escorregar: não vale ponto
     if (ok) { S.comboT = 1.6; S.hold = (S.holdT = (S.holdT || 0) + dt); S.mult = 1 + Math.min(4, Math.floor(S.holdT / 2.5)); S.combo += dt * ang * sp * 9 * S.mult; S.angle = ang; } else if (S.comboT > 0) { S.comboT -= dt; if (v.lastImpact > 4) { S.combo = 0; S.comboT = 0; S.lost = true; } if (S.comboT <= 0) { S.banked = Math.round(S.combo); S.score = (S.score || 0) + S.combo; S.combo = 0; S.holdT = 0; S.mult = 1; return S.banked; } } if (S !== this) S.hold = undefined; else S.hold = false; return 0;
   }
   _finish() {

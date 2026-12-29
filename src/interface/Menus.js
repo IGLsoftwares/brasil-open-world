@@ -49,7 +49,7 @@ export class Menus {
     const g = this.g, it = (act, label, sub, off, first) => `<button data-act="${act}" ${off ? 'disabled' : ''} ${first ? 'data-first' : ''}>${label}<small>${sub}</small></button>`;
     return this.ui.open({
       cls: 'home', locked: true,
-      html: () => `${LOGO}<nav>${it('cont', 'Continuar', hasSave ? 'De onde você parou' : 'Nenhuma partida salva neste navegador', !hasSave, hasSave)}${it('novo', 'Novo jogo', 'Carreira com dinheiro contado ou modo Livre', false, !hasSave)}${it('corrida', 'Corrida rápida', 'Escolha o carro e a pista e largue agora')}${it('expo', 'Exposição de carros', 'Veja cada modelo em 360° e abra o capô')}${it('config', 'Configurações', 'Gráficos, direção, controles, idioma')}${it('creditos', 'Créditos', 'Quem fez as texturas, sons e modelos livres')}</nav><div class="foot">Versão 0.9.3. O progresso fica salvo neste navegador.</div>`,
+      html: () => `${LOGO}<nav>${it('cont', 'Continuar', hasSave ? 'De onde você parou' : 'Nenhuma partida salva neste navegador', !hasSave, hasSave)}${it('novo', 'Novo jogo', 'Carreira com dinheiro contado ou modo Livre', false, !hasSave)}${it('corrida', 'Corrida rápida', 'Escolha o carro e a pista e largue agora')}${it('expo', 'Exposição de carros', 'Veja cada modelo em 360° e abra o capô')}${it('config', 'Configurações', 'Gráficos, direção, controles, idioma')}${it('creditos', 'Créditos', 'Quem fez as texturas, sons e modelos livres')}</nav><div class="foot">Versão 0.9.4. O progresso fica salvo neste navegador.</div>`,
       on: {
         cont: () => g.continueGame(), expo: () => g.openExpo(), corrida: () => g.openQuickRace(),
         novo: () => this.newGame(hasSave), config: () => this.settings(), creditos: () => this.credits(),

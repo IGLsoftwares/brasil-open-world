@@ -3,8 +3,8 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.9.3 · **Última atualização:** 29/12/2026
-**Situação:** versão 0.9.3 (cidade simples e leve + Ferrari 599 GTO), em teste pelo autor. Depois, um carro por vez da lista do autor (Uno, Montana, L200 e os do repositório 3D-Models).
+**Versão:** 0.9.4 · **Última atualização:** 29/12/2026
+**Situação:** versão 0.9.4 (curvas e modos de direção), em teste pelo autor. Em seguida: Concept Car 037, novo formato da Huracán e os demais carros do repositório 3D-Models. Uno, Montana e L200 saíram da fila a pedido do autor.
 
 ## Regras do trabalho (pedidas pelo autor)
 
@@ -34,6 +34,34 @@
 
 O código fica em `IGLsoftwares/brasil-open-world` (GitHub) e o projeto `brasil-open-world` da Vercel está ligado a ele: cada envio à `main` atualiza o site.
 O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `public`.
+
+## O que mudou na 0.9.4 — curvas e modos de direção
+
+O autor testou e disse que o carro não fazia curva direito em nenhum modo, e que os modos pareciam iguais. A medição confirmou: a 100 km/h, pé embaixo, a Huracán não virava 90° nem em 4 segundos.
+
+**Metros percorridos até virar 90°, com o acelerador no fundo, entrando a 100 km/h** (medido dentro do jogo, no pátio do autódromo):
+
+| Carro | Arcade | Racing | Arrancada | Drift |
+|---|---|---|---|---|
+| Huracán, 0.9.3 | não virava em 4 s | não virava | não virava | não virava |
+| Huracán, 0.9.4 | 46 m | 78 m | 75 m | 111 m |
+| Gol, 0.9.3 | 85 m | não virava | 79 m | não virava |
+| Gol, 0.9.4 | 48 m | 74 m | 53 m | 69 m |
+
+**O que cada modo faz agora** (`MODES`, em `CarPhysics.js`, com cada campo explicado no comentário)
+- **Arcade:** gruda, aponta na hora e alivia o motor sozinho na curva fechada.
+- **Racing:** a asa aperta o carro contra o chão conforme a velocidade sobe, e abre como freio aerodinâmico nas freadas. Frear antes e aliviar na entrada ajuda a apontar.
+- **Drift:** a traseira solta em qualquer tração, inclusive dianteira e 4x4, com contraesterço ajudado. Em linha reta traciona normal.
+- **Arrancada:** a largada é a mesma; o volante é mais pesado, mas agora o carro vira.
+
+**Também**
+- Um toque curto na tecla corrige de leve; segurar vira de verdade.
+- Trocar de modo (`B`) mostra uma dica do que ele faz, em três idiomas.
+- Curva fechada e lenta não conta mais como drift.
+
+**O que não mudou:** ficha técnica dos 32 veículos (mesma tabela de 0 a 100, 402 m, máxima e frenagem) e aceleração em linha reta. A ficha usa um modo interno, `ficha`, com os números da 0.9.3. No Racing, a freada em velocidade alta ficou um pouco mais curta, por causa da asa.
+
+**Como foi testado:** o mesmo piloto automático correu nas duas versões. Subida da Serra e Descida do Mirante, com o Gol, não terminavam na 0.9.3 e agora terminam. No Circuito do Centro e no Rali ele parou de enroscar.
 
 ## O que mudou na 0.9.3 — Ferrari 599 GTO
 
@@ -333,7 +361,7 @@ O artefato jogável (privado) usa os mesmos arquivos; só o `index.html` muda, p
 
 ## Próximo passo
 
-1. Teste da 0.9.3 pelo autor, de preferência no celular (F3 ou Configurações → Gráficos → Painel de desempenho mostra o FPS).
-2. Carros novos, um por vez, cada um esperando o teste do autor: Uno, Montana, L200 e a lista de https://github.com/Vivekkk-1/3D-Models.
+1. Teste da 0.9.4 pelo autor, de preferência no celular (F3 ou Configurações → Gráficos → Painel de desempenho mostra o FPS).
+2. Carros da lista de https://github.com/Vivekkk-1/3D-Models, um por vez e sem mexer no que já está pronto: Concept Car 037, depois o novo formato da Huracán (pedido do autor), Supra A80, Challenger R/T, BMW M8, M5 e X6M, GT40, Lancia 037, Bolide e Tesla Roadster.
    - Desse repositório, só dois arquivos têm licença clara para uso com crédito: Ferrari 599 GTO (Black Snow, CC BY 4.0), já no jogo, e Concept Car 037 (Unity Fan). BMW M8, BMW M5 e Supra são CC BY-NC; os demais têm sinais de extração de outros jogos. Para esses, o caminho é modelar do zero, como foi feito com o GT-R.
    - Os arquivos têm de 200 a 800 mil triângulos: precisam ser muito simplificados antes de entrar.

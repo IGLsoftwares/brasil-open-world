@@ -3,7 +3,7 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.10.3 · **Última atualização:** 29/12/2026
+**Versão:** 0.10.4 · **Última atualização:** 29/12/2026
 **Situação:** série 0.10, com os carros do repositório 3D-Models entrando um a um, em teste pelo autor. Uno, Montana e L200 saíram da fila a pedido do autor.
 
 ## Regras do trabalho (pedidas pelo autor)
@@ -39,8 +39,10 @@ O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `publ
 
 O autor pediu todos os carros da lista de `Vivekkk-1/3D-Models`, sem mexer no que já estava pronto. Cada carro entra sozinho, testado e publicado antes do próximo.
 
-**De onde vem cada um.** Só o Concept 037 tem licença que deixa usar o arquivo (domínio público, segundo o autor). Os outros nove do repositório são proibidos para uso comercial ou trazem sinais de extração de outros jogos.
-Esses são desenhados do zero em código. O autor pediu que fiquem iguais aos do repositório, então tamanho, proporções e visual seguem o modelo de lá, que serve só para olhar e medir: nenhuma malha, textura ou arquivo dele entra no jogo.
+**De onde vem cada um.** Três arquivos do repositório podem entrar no jogo com crédito: a Ferrari 599 (Black Snow), o Concept 037 (Unity Fan) e o Tesla Roadster (metarex.4d). Até a 0.10.3 este arquivo dizia que eram só dois: a conferência do Tesla mostrou autor e licença claros.
+BMW M8, M5 e X6M, Bolide, Challenger e Supra trazem nas peças internas nomes próprios de um jogo comercial. GT40 e Lancia 037 não têm o autor original identificado. Por isso esses arquivos não foram copiados para o jogo.
+O Supra e o Challenger que já estão no jogo foram desenhados em código, seguindo tamanho, proporções e visual do modelo de lá.
+**Pedido do autor em 29/12/2026:** não redesenhar mais; ele quer o próprio carro do arquivo, como foi feito com a Ferrari. Os oito carros que não podem ser copiados aguardam a decisão dele.
 O README do repositório não traz números; as medidas foram tiradas dos próprios modelos. De marca real entra só o nome, nunca o logotipo.
 
 | Carro | Situação |
@@ -48,12 +50,22 @@ O README do repositório não traz números; as medidas foram tiradas dos própr
 | Concept 037 | pronto (0.10.0) |
 | Toyota Supra A80 | pronto (0.10.2) |
 | Dodge Challenger R/T | pronto (0.10.3) |
-| BMW M8, BMW M5, BMW X6M | na fila |
-| Ford GT40, Lancia 037 Stradale | na fila |
-| Bugatti Bolide, Tesla Roadster | na fila |
+| Tesla Roadster | pronto (0.10.4), do próprio arquivo |
+| BMW M8, BMW M5, BMW X6M, Bugatti Bolide | aguardam decisão do autor (arquivo com peças de jogo comercial) |
+| Ford GT40, Lancia 037 Stradale | aguardam decisão do autor (autor original do arquivo não identificado) |
 
 **Como chegam ao jogador.** Guardados em "Sua garagem" (`STORED_GIFTS`, em `Dealership.js`), inclusive em partidas antigas, uma única vez e com aviso. Não ocupam rua, então a cidade custa o mesmo que antes.
 A garagem passou de 16 para 26 vagas: as 16 do jogador continuam livres.
+
+**Tesla Roadster (0.10.4)**
+- É o próprio arquivo do repositório, convertido como a Ferrari: carroceria, vidros, bancos, painel, volante e rodas. De 608 mil triângulos ficaram 50 mil de perto, 12 mil no médio e 2,5 mil de longe; o arquivo tem 0,5 MB (0,24 MB na rede).
+- Saíram os logotipos. O capô e a porta foram recortados para abrir. O arquivo não tem mostradores, então a tela do painel é do jogo. Pneus, discos e pinças também são do jogo.
+- Rodas: `D.mesh` em `HeroWheel.js` usa o aro do arquivo; `wheel.rear` em `hero/roadster.js` deixa a roda de trás maior que a da frente (só no visual; a física usa um raio só).
+- Elétrico, 4x4, uma marcha. 0 a 100 km/h em 2,15 s, 402 m em 8,92 s (9,16 s na prova de arrancada), 401 km/h. Potência e peso são estimados.
+- A opção de teto não aparece na oficina, porque o teto é de vidro.
+- Os 35 carros anteriores não mudaram (comparação das malhas e fichas), e a cidade custa o mesmo.
+- Enquanto o arquivo do carro baixa, aparece por alguns segundos um formato simples no lugar, como já acontecia com a Ferrari e o Concept 037.
+- Pendência antiga vista nos testes: duas frases da aba Transmissão da oficina ainda não têm tradução em inglês e espanhol.
 
 **Dodge Challenger R/T (0.10.3)**
 - Mesmo tamanho e mesmo visual do modelo do repositório: 5,03 × 1,92 × 1,47 m, verde com capô, teto, tampa e faixa lateral pretos, quatro faróis redondos na faixa preta, tomada de ar no capô, lanternas de ponta a ponta com dois contornos vermelhos.
@@ -413,6 +425,6 @@ O artefato jogável (privado) usa os mesmos arquivos; só o `index.html` muda, p
 ## Próximo passo
 
 1. Teste da 0.10 pelo autor, de preferência no celular (F3 ou Configurações → Gráficos → Painel de desempenho mostra o FPS).
-2. Carros da lista de https://github.com/Vivekkk-1/3D-Models, um por vez e sem mexer no que já está pronto: Concept Car 037, depois o novo formato da Huracán (pedido do autor), Supra A80, Challenger R/T, BMW M8, M5 e X6M, GT40, Lancia 037, Bolide e Tesla Roadster.
-   - Desse repositório, só dois arquivos têm licença clara para uso com crédito: Ferrari 599 GTO (Black Snow, CC BY 4.0), já no jogo, e Concept Car 037 (Unity Fan). BMW M8, BMW M5 e Supra são CC BY-NC; os demais têm sinais de extração de outros jogos. Para esses, o caminho é modelar do zero, como foi feito com o GT-R.
+2. Carros da lista de https://github.com/Vivekkk-1/3D-Models, um por vez e sem mexer no que já está pronto: Concept Car 037, Supra A80, Challenger R/T e Tesla Roadster prontos. Faltam BMW M8, M5 e X6M, Bolide, GT40 e Lancia 037, que dependem da decisão do autor.
+   - Decisão pendente para esses seis (e para trocar ou não o Supra e o Challenger): versão redesenhada fiel, ou um arquivo com autor e licença claros do mesmo carro. Não copiar malha tirada de jogo comercial para o repositório público.
    - Os arquivos têm de 200 a 800 mil triângulos: precisam ser muito simplificados antes de entrar.

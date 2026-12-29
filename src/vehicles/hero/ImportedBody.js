@@ -33,6 +33,8 @@ function part(m, lod, name, edit, push) {
   }
   G.i = Array.from(new Uint16Array(m.bin, d.i, d.ni)); return G;
 }
+/** Peça solta de um arquivo já baixado (as rodas do próprio carro, por exemplo); null enquanto ele não chega. */
+export const importedPart = (id, lod, name) => (files.has(id) ? part(files.get(id), lod, name) : null);
 const LOOK = { [K.carbon]: [0.05, 0.05, 0.055, 0.3, 0.2], [K.gloss]: [0.008, 0.008, 0.01, 0.06, 0.1], [K.paint]: [1, 1, 1, 0.3, 0.5] };
 
 /** Leitura suave de uma tabela do contorno. */
@@ -67,10 +69,11 @@ export function buildImported(spec, D, kit = {}, q = 2) {
   if (hi) {
     // o cofre acompanha a frente curva do capô: a parede dianteira recua nos cantos junto com a abertura
     const z0 = m.hood.back + 0.03, z1 = m.hood.front - 0.03, edge = (x) => { const w = m.hood.w; let i = w.length - 1; while (i > 0 && w[i][1] < x) i--; return i === w.length - 1 ? z1 : Math.min(z1, w[i][0] - 0.02); };
-    const bent = { ...f, warp: (x, y, z) => { const t = clamp((z - aF) / (z1 - aF), 0, 1); return z - (z1 - edge(Math.abs(x))) * t * t; } }; buildBay(B, bent, { z0, z1, w: hw, half: hw(aF) - 0.05, top: (x, z) => topT(bent.warp(x, 0, z), Math.abs(x)) }); f.bay = { ...bent.bay, z1: z1 - 0.2, yT: Math.min(bent.bay.yT, topT(z1 - 0.2, 0.42) - 0.05) }; f.hoodAt = [0, topT(m.hood.back, 0), m.hood.back];
+    const bent = { ...f, warp: (x, y, z) => { const t = clamp((z - aF) / (z1 - aF), 0, 1); return z - (z1 - edge(Math.abs(x))) * t * t; } }; buildBay(B, bent, { z0, z1, w: hw, half: hw(aF) - 0.05, top: (x, z) => topT(bent.warp(x, 0, z), Math.abs(x)) - (D.bayDrop || 0) }); f.bay = { ...bent.bay, z1: z1 - 0.2, yT: Math.min(bent.bay.yT, topT(z1 - 0.2, 0.42) - 0.05) }; f.hoodAt = [0, topT(m.hood.back, 0), m.hood.back];
   }
+  if (D.cluster?.stand && mid) { const [x, y, z] = D.cluster.at, [w, h] = D.cluster.size, a = D.cluster.tilt; B.rbox(x, y - 0.007 * Math.sin(a), z + 0.009, w + 0.012, h + 0.012, 0.012, 0.005, K.gloss, { seg: 1, rot: [a, 0, 0] }); B.rbox(x, y - h / 2 - 0.012, z + 0.03, w * 0.5, 0.03, 0.03, 0.008, K.trim, { seg: 1 }); } // tela do painel sobre o painel liso do arquivo
   heroKit(c);
-  if (hi) underbody(B, f, { drive: spec.drive, floor: kit.floor, tips: exhaustPoints(c), side: kit.exhaustTip === 4, big: kit.exhaustTip === 5 || kit.exhaustTip === 6 ? 2 : 1 });
+  if (hi && !(D.floor && !kit.floor)) underbody(B, f, { drive: spec.drive, electric: spec.electric, floor: kit.floor, tips: exhaustPoints(c), side: kit.exhaustTip === 4, big: kit.exhaustTip === 5 || kit.exhaustTip === 6 ? 2 : 1 });
   if (kit.rollcage && mid) rollCage(B, { ...f, top: (z) => Math.min(topT(z, 0.5), D.beltY) }, S[2], kit.rollcage, kit.cage, hi);
-  return { groups: G, f, shape, hero: true, points: { seat: S, lean: 0.42, ...(own ? { headroom: H - 0.05 - S[1] } : {}), wheel: [cx, cy, cz], wheelTilt: own ? 0.42 : m.steer.tilt, wheelR: own ? 0.178 : D.wheelR, pedals: [cx, D.yb + 0.12, own ? seatZ + 0.87 : cz + 0.45], door: [xSide(D.door.z0, 0.6), 0.6, D.door.z0], doorOut: [W / 2 + 0.62, 0, lerp(D.door.z0, D.door.z1, 0.55)], belt: D.beltY - 0.03, exhaust: exhaustPoints(c), hoodZ: [D.cowlZ, zF], roof: [f.roofY, 0.1, -1] } };
+  return { groups: G, f, shape, hero: true, points: { seat: S, lean: 0.42, ...(own ? { headroom: H - 0.05 - S[1] } : D.headroom ? { headroom: D.headroom } : {}), wheel: [cx, cy, cz], wheelTilt: own ? 0.42 : m.steer.tilt, wheelR: own ? 0.178 : D.wheelR, pedals: [cx, D.yb + 0.12, own ? seatZ + 0.87 : cz + 0.45], door: [xSide(D.door.z0, 0.6), 0.6, D.door.z0], doorOut: [W / 2 + 0.62, 0, lerp(D.door.z0, D.door.z1, 0.55)], belt: D.beltY - 0.03, exhaust: exhaustPoints(c), hoodZ: [D.cowlZ, zF], roof: [f.roofY, 0.1, -1] } };
 }

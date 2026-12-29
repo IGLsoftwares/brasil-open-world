@@ -30,6 +30,7 @@ export function fits(spec, kind, key) {
   if ((HEAVY.includes(st) || spec.heavy) && NOT.heavy[k].includes(key)) return false;
   if (spec.electric && NOT.electric[k].includes(key)) return false;
   if (spec.model === 'concept' && NOT.concept[k].includes(key)) return false;
+  if (key === 'roof' && st === 'roadster') return false; // teto de vidro de fábrica
   return true;
 }
 /** Opções compatíveis de uma peça (remove a que o carro já traz de fábrica). */

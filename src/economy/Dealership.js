@@ -11,7 +11,7 @@ export const MAIN_CAR = 'carro-principal';
 /** Carros que o jogador ganha: [marca na partida, id do veículo]. Quem já tinha partida salva recebe cada um uma única vez. */
 export const GIFTS = [['gtr', MAIN_CAR], ['gol', 'gol-quadrado'], ['mustang', 'mustang-gt'], ['huracan', 'huracan-v10'], ['carrera', 'porsche-911'], ['f599', 'ferrari-599']];
 /** Presentes que já chegam guardados na garagem (não ocupam vaga na rua nem pesam na cidade): [marca na partida, id do veículo, modelo, cor]. */
-export const STORED_GIFTS = [['c037', 'concept-037', 'c037', 0x7d3f22], ['supra', 'supra-a80', 'supra', 0x54436c], ['challenger', 'challenger-rt', 'challenger', 0xa9bf6e]];
+export const STORED_GIFTS = [['c037', 'concept-037', 'c037', 0x7d3f22], ['supra', 'supra-a80', 'supra', 0x54436c], ['challenger', 'challenger-rt', 'challenger', 0xa9bf6e], ['roadster', 'tesla-roadster', 'roadster', 0xd98a8a]];
 const GIFT_IDS = new Set([...GIFTS, ...STORED_GIFTS].map(([, id]) => id));
 /** O carro guardado, no mesmo formato de um veículo salvo. */
 export const storedCar = ([, id, type, color]) => ({ id, type, color, x: 0, z: 0, heading: 0, plate: randomPlate(), owned: true, fuel: VEHICLE_SPECS[type].fuelCap, dirt: 0, odo: 0, mods: {}, setup: {} });

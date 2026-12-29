@@ -141,6 +141,21 @@ O modelo vem de arquivo e foi escalado para as medidas reais.
 
 O autor pediu as dimensões do repositório `Vivekkk-1/3D-Models`. O README de lá não traz números, então as medidas saíram dos próprios modelos, contadas sem barras, antenas e peças soltas. O carro real entra só como conferência.
 
+### Tesla Roadster
+
+Carroceria, interior, volante e rodas são do próprio arquivo, no tamanho dele. É o protótipo mostrado em 2017.
+
+| | Modelo do repositório | No jogo | Carro real |
+|---|---|---|---|
+| Comprimento | 4.626 | 4.626 | |
+| Largura | 1.890 | 1.890 | |
+| Altura | 1.177 | 1.177 | |
+| Entre-eixos | 2.922 | 2.922 | 2.825 na versão redesenhada, mostrada em 2026 |
+| Raio da roda | 325 na frente, 344 atrás | 325 na frente, 344 atrás | |
+
+Desempenho anunciado em 2017: 0 a 60 mph em 1,9 s, 402 m em 8,8 s e mais de 400 km/h. No jogo: 0 a 100 km/h em 2,15 s, 402 m em 8,92 s na medição e 9,16 s na prova de arrancada, e 401 km/h. A fabricante não informou potência nem peso; 1.360 cv e 1.950 kg são estimativas do jogo.
+Fontes: [Wikipedia](https://en.wikipedia.org/wiki/Tesla_Roadster_(second_generation)), [Electrek](https://electrek.co/guides/tesla-2nd-generation-roadster).
+
 ### Dodge Challenger R/T
 
 | | Modelo do repositório | No jogo | Carro real |

@@ -3,7 +3,7 @@
 Jogo 3D de carros para navegador, em **Nova Aurora**, uma cidade brasileira fictícia: corridas de rua, arrancadas, drift e personalização. A cidade é o cenário. HTML5, CSS3, JavaScript em módulos ES e
 Three.js (WebGL 2). Roda em computador e celular.
 
-**Versão 0.10.3.** O andamento das etapas de realismo está em [PROGRESSO.md](PROGRESSO.md). A seção "O que ainda não existe" diz o que falta do plano.
+**Versão 0.10.4.** O andamento das etapas de realismo está em [PROGRESSO.md](PROGRESSO.md). A seção "O que ainda não existe" diz o que falta do plano.
 
 ## Como executar
 
@@ -61,7 +61,7 @@ ponto do impacto e estragam motor, direção e rodas.
 **Tração e câmbio** (tecla `K`, pausa ou celular): em cada carro você escolhe 4x4, dianteira ou traseira, e câmbio automático, sequencial ou manual. Vale na física e fica
 guardado no carro.
 
-**35 veículos**: o carro principal é o **Nissan GT-R** branco, acompanhado do **VW Gol GTI quadrado** azul e prata, do **Ford Mustang GT** vermelho, do **Lamborghini Huracán** amarelo, do **Porsche 911 Carrera** prata e da **Ferrari 599 GTO** vermelha. Na garagem esperam o **Concept 037**, o **Toyota Supra A80** roxo e o **Dodge Challenger R/T** verde e preto; os outros 26 são de 13 marcas fictícias, do Pópi 1.0 (77 cv) ao Vórtice Zero (1.479 cv), mais elétrico, motos, caminhão e ônibus. Interior
+**36 veículos**: o carro principal é o **Nissan GT-R** branco, acompanhado do **VW Gol GTI quadrado** azul e prata, do **Ford Mustang GT** vermelho, do **Lamborghini Huracán** amarelo, do **Porsche 911 Carrera** prata e da **Ferrari 599 GTO** vermelha. Na garagem esperam o **Concept 037**, o **Toyota Supra A80** roxo, o **Dodge Challenger R/T** verde e preto e o **Tesla Roadster** rosado; os outros 26 são de 13 marcas fictícias, do Pópi 1.0 (77 cv) ao Vórtice Zero (1.479 cv), mais elétrico, motos, caminhão e ônibus. Interior
 com quadro de instrumentos que funciona. Pintura com sujeira e arranhões que aparecem com o uso.
 
 **Oficina do Jorge** (oito abas):

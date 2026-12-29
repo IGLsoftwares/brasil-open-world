@@ -141,7 +141,7 @@ export function visualPrice(key, option) { const v = VISUAL[key]; return option 
 export const COSMETIC_PRICE = { paint: 350, finish: 280, color2: 250, rimColor: 300, neon: 900, caliper: 220, interior: 800, wrap: 1200, sticker: 80, badge: 120, plate: 150 };
 
 /** Diferencial traseiro: faixa de bloqueio acelerando (min, max, std) e na reduzida (c…), conforme a peça. */
-const LSD = ['faisca', 'bisao', 'aguia', 'kazek', 'rotor', 'rally', 'kaze', 'gtr', 'mustang', 'huracan', 'carrera', 'f599', 'c037', 'supra', 'challenger', 'falke', 'saetta', 'vortice', 'zero', 'raio', 'turismo'];
+const LSD = ['faisca', 'bisao', 'aguia', 'kazek', 'rotor', 'rally', 'kaze', 'gtr', 'mustang', 'huracan', 'carrera', 'f599', 'c037', 'supra', 'challenger', 'roadster', 'falke', 'saetta', 'vortice', 'zero', 'raio', 'turismo'];
 export function diffOf(base, m) { const f = LSD.includes(base.id) ? 0.4 : 0.05; return [{ min: Math.min(f, 0.05), max: f, std: f, cmin: 0, cmax: f * 0.4, cstd: f * 0.4 }, { min: 0.2, max: 0.7, std: 0.5, cmin: 0, cmax: 0.15, cstd: 0.1 }, { min: 0.2, max: 0.95, std: 0.65, cmin: 0.1, cmax: 0.9, cstd: 0.45 }, { min: 1, max: 1, std: 1, cmin: 1, cmax: 1, cstd: 1 }][m.diff || 0]; }
 /** Suspensões: k = nível de firmeza, travel = curso, low = quanto abaixa (cm), h = faixa de altura, adj = libera cambagem e convergência. */
 export const SUSP = [{ k: 0, travel: 1, low: 0, h: [-3, 3] }, { k: 1, travel: 0.95, low: 1.2, h: [-3, 3] }, { k: 2, travel: 0.9, low: 2.4, h: [-8, 6], adj: 1 }, { k: 3, travel: 0.85, low: 3.6, h: [-8, 6], adj: 1 }, { k: 0.8, travel: 1.9, low: -4, h: [-3, 10], adj: 1, off: 1.08 }, { k: 1.6, travel: 1.1, low: 1, h: [-11, 11], adj: 1 }];

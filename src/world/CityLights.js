@@ -13,6 +13,7 @@ import { Buildings } from './Buildings.js';
 import { groundHeight } from './CityLayout.js';
 import { hash2 } from '../core/MathUtils.js';
 import { PLANAR } from '../render/worldLight.js';
+import { textureScale } from '../render/assets.js';
 
 const WARM = [1, 0.62, 0.26], COOL = [0.86, 0.92, 1];
 /** Letreiros: texto e cor do tubo. Nomes genéricos, sem marcas. */
@@ -20,7 +21,7 @@ const NEON = [['HOTEL', '#ff3d7f'], ['BAR', '#ffb02e'], ['24H', '#28e0ff'], ['PI
 const CROWN = [0x28c8ff, 0xff3da0, 0xffa030, 0x8a6bff, 0xdfeaff, 0x30ffb0];
 
 function neonAtlas(aniso) {
-  const n = NEON.length, W = 128, H = 640, c = document.createElement('canvas'); c.width = W * n; c.height = H; const g = c.getContext('2d'); g.textAlign = 'center'; g.textBaseline = 'middle';
+  const n = NEON.length, W = 128, H = 640, k = textureScale(), c = document.createElement('canvas'); c.width = W * n * k; c.height = H * k; const g = c.getContext('2d'); g.scale(k, k); g.textAlign = 'center'; g.textBaseline = 'middle';
   NEON.forEach(([t, col], i) => {
     const x = i * W; g.fillStyle = '#0b0c12'; g.fillRect(x, 0, W, H); g.shadowColor = col; g.strokeStyle = col; g.lineWidth = 6; g.shadowBlur = 18; g.strokeRect(x + 14, 14, W - 28, H - 28);
     const L = [...t], step = Math.min(118, (H - 90) / L.length), size = Math.min(104, step * 1.02); g.font = `700 ${size}px "Barlow Condensed", "Arial Narrow", sans-serif`; L.forEach((ch, k) => { const y = H / 2 + (k - (L.length - 1) / 2) * step; g.shadowBlur = 24; g.fillStyle = col; g.fillText(ch, x + W / 2, y); g.shadowBlur = 6; g.fillStyle = '#fff'; g.globalAlpha = 0.72; g.fillText(ch, x + W / 2, y); g.globalAlpha = 1; });
@@ -75,7 +76,7 @@ export class CityLights {
 
   /** on: 0 (dia) a 1 (noite). Com bloom ligado, o halo fica mais fraco para não somar demais. */
   update(on, far) {
-    const S = this.settings, bloom = S.effect('bloom') && S.preset.post; this.uK.value = on * (bloom ? 0.4 : 0.95); this.uFar.value = far; const wet = S.data.streets === 'realista' ? 0.3 : 1; this.uS.value = PLANAR.reflEnabled.value ? 0 : on * 0.42 * wet;
-    this.halo.visible = on > 0.02; this.streak.visible = this.uS.value > 0.01; this.day.value = 0.16 + on * (bloom ? 2.2 : 1.5); this.edge.color.setScalar(bloom ? 2.4 : 1.25); for (const e of this.edges) e.visible = on > 0.1;
+    const S = this.settings, bloom = S.effect('bloom') && S.preset.post; this.uK.value = S.light(on * (bloom ? 0.4 : 0.95), 0.2); this.uFar.value = far; const wet = S.data.streets === 'realista' ? 0.3 : 1; this.uS.value = PLANAR.reflEnabled.value ? 0 : S.light(on * 0.42 * wet, 0.4);
+    this.halo.visible = on > 0.02; this.streak.visible = this.uS.value > 0.01; this.day.value = 0.16 + S.light(on * (bloom ? 2.2 : 1.5), 0.4); this.edge.color.setScalar(S.light(bloom ? 2.4 : 1.25, 0.35)); for (const e of this.edges) e.visible = on > 0.1;
   }
 }

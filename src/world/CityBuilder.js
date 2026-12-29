@@ -19,10 +19,10 @@ import { roadById } from './Regions.js';
 import { WorldCull, splitInstances } from './WorldCull.js';
 import { CityLights } from './CityLights.js';
 import { nextFrame } from '../core/MathUtils.js';
-import { layerArray, pbrSet, texturesReady } from '../render/assets.js';
+import { layerArray, pbrSet, texturesReady, textureScale } from '../render/assets.js';
 import { groundMaterial, wornPaint } from '../render/groundShader.js';
 import { buildSkidMarks } from './SkidMarks.js';
-import { withLamps, buildLampMap, updateWorldLight, STREET, PLANAR } from '../render/worldLight.js';
+import { withLamps, patchMaterial, buildLampMap, updateWorldLight, STREET, PLANAR } from '../render/worldLight.js';
 
 const CHUNK = 192;
 const chunkKey = (x, z) => `${Math.floor((x + CITY.WORLD) / CHUNK)},${Math.floor((z + CITY.WORLD) / CHUNK)}`;
@@ -69,11 +69,12 @@ export class CityBuilder {
       detail: std({ roughness: 0.8 }), // peças instanciadas: a cor vem de cada instância
       telha: std({ ...pbrSet('telha', [0.5, 0.5], 1.2), vertexColors: true, metalness: 0 }),
       telhaMetal: std({ ...pbrSet('telha_metal', [0.5, 0.5]), vertexColors: true }),
-      signs: new THREE.MeshStandardMaterial({ map: t.signs.map, emissiveMap: t.signs.emissive, emissive: 0xffffff, emissiveIntensity: 0.05, roughness: 0.5, side: THREE.FrontSide }),
+      signs: new THREE.MeshStandardMaterial({ map: t.signs.map, emissiveMap: t.signs.emissive, emissive: 0xffffff, emissiveIntensity: 0.05, roughness: 0.5, side: THREE.FrontSide }), // `emissive` tem um canal só: ver abaixo
       lampHead: new THREE.MeshStandardMaterial({ color: 0xfff4d6, emissive: 0xffd9a0, emissiveIntensity: 0 }),
       pole: std({ color: 0x565c62, roughness: 0.5, metalness: 0.6 }),
       sea: new THREE.MeshStandardMaterial({ color: 0x1b6f8f, roughness: 0.06, metalness: 0.2, normalMap: t.waterNormal, transparent: true, opacity: 0.92 }),
     };
+    patchMaterial(m.signs, 'placa', (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= pow(texture2D(emissiveMap, vEmissiveMapUv).r, 2.2);'); });
     t.waterNormal.repeat.set(60, 60);
     this.seaReflect = { value: 0.85 };
     return m;
@@ -111,7 +112,7 @@ export class CityBuilder {
     this._buildBlocks(layout);
     this.skidFog = { value: new THREE.Vector2(100, 600) };
     // Fica para depois do menu (ver `later`): regiões fora da cidade e marcas de pneu
-    this.jobs = [() => { this.regions = buildRegions(this.root, layout.regions, this.materials); }, () => { this.root.add((this.skids = buildSkidMarks(this.skidFog))); }];
+    this.jobs = [() => { this.regions = buildRegions(this.root, layout.regions, this.materials); }, () => { this.root.add((this.skids = buildSkidMarks(this.skidFog, textureScale() < 1))); }];
     onProgress(0.4, 'Erguendo prédios de Nova Aurora…');
     await nextFrame();
     this.buildings = new Buildings(this.root, this.settings);
@@ -151,7 +152,7 @@ export class CityBuilder {
     for (const s of L.stations) for (let i = -1; i <= 1; i++) src.push({ x: s.x, z: s.z + i * s.d * 0.33, y: s.y, r: 17, k: 0.85, always: true });
     for (const s of L.shops) if (s.kind === 'oficina') for (const i of [-1, 1]) src.push({ x: s.x - s.w / 2 - 3.5, z: s.z + i * 7, y: 0, r: 11, k: 0.55, always: true });
     const T = roadById('serra'); for (const p of T.pts) if (p.tunnel && Math.round(p.s / 5) % 2 === 0) src.push({ x: p.x, z: p.z, y: p.y, r: 11, k: 0.42, always: true });
-    buildLampMap(src);
+    buildLampMap(src, textureScale());
   }
 
   _buildSea() {
@@ -378,6 +379,7 @@ export class CityBuilder {
     g.add(wheel);
     g.position.set(a.x, a.y, a.z);
     g.rotation.y = Math.PI / 2;
+    wheel.userData.moves = true; // gira: o WorldCull refaz a posição dela a cada quadro
     this.root.add(g);
     this.animated.push({
       update: (dt, night) => {
@@ -409,11 +411,12 @@ export class CityBuilder {
   update(dt, camera, env) {
     const detailDist = this.settings.detailDistance, cx = camera.position.x, cz = camera.position.z, look = this.settings.data.streets;
     for (const c of this.chunks.values()) { const dx = c.center.x - cx, dz = c.center.z - cz; c.detail.visible = dx * dx + dz * dz < (detailDist + CHUNK * 0.7) ** 2; }
-    const n = env.night, M = this.materials, on = updateWorldLight(env, dt);
+    const n = env.night, M = this.materials, on = updateWorldLight(env, dt, this.settings.light(1, 0.72));
     this.skidFog.value.set(Math.min(60, env.fog.far * 0.15), env.fog.far);
     STREET.value.set(Math.max(env.wetness, look === 'molhado' ? 0.7 : 0), look === 'espelhado' && PLANAR.reflEnabled.value ? 0.06 + 0.3 * n : 0); // o espelho é discreto: o asfalto continua sendo asfalto
-    M.signs.emissiveIntensity = 0.05 + n * 1.5;
-    M.lampHead.emissiveIntensity = on * 7;
+    const S = this.settings;
+    M.signs.emissiveIntensity = 0.05 + S.light(n * 1.5, 0.45);
+    M.lampHead.emissiveIntensity = S.light(on * 7, 0.28);
     if (this.lampCones) {
       const vol = on * (0.02 + env.w.fog * 0.1 + env.w.rain * 0.035) * (this.settings.effect('volumetric') && !this.settings.preset.volSteps ? 1 : 0); // com o ar volumétrico, o cone é calculado de verdade
       this.coneUniforms.uIntensity.value = vol;
@@ -421,7 +424,7 @@ export class CityBuilder {
     }
     this.buildings.update(camera.position, n, env.time);
     this.trees.update(camera.position);
-    this.stations.update(on); this.lights.update(on, env.fog.far);
+    this.stations.update(S.light(on, 0.4)); this.lights.update(on, env.fog.far);
     this.tex.waterNormal.offset.x += dt * 0.004;
     this.tex.waterNormal.offset.y += dt * 0.0025;
     for (const a of this.animated) a.update(dt, n);

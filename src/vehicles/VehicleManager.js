@@ -2,6 +2,7 @@
  * VehicleManager — cria, atualiza e gerencia todos os veículos do mundo. Cuida também de:
  *  - níveis de detalhe por distância, construindo no máximo um modelo por quadro (sem engasgos);
  *  - colisões veículo-veículo com impulso e amassados;
+ *  - carros do trânsito reaproveitados: quem sai de cena espera guardado e volta com outra cor em outro lugar;
  *  - farol real (SpotLight) do veículo dirigido e motoristas do trânsito.
  */
 import * as THREE from 'three';
@@ -9,6 +10,7 @@ import { Vehicle } from './Vehicle.js';
 import { MODEL_QUALITY } from './VehicleModel.js';
 import { VEHICLE_SPECS, randomPlate } from './VehicleSpecs.js';
 import { mulberry32 } from '../core/MathUtils.js';
+import { Settings } from '../core/Settings.js';
 import { dummyDriver } from '../player/DummyDriver.js';
 import { LIGHT } from '../render/worldLight.js';
 import { BEAM, beamReady } from '../render/headlightBeam.js';
@@ -17,6 +19,7 @@ import { lampColor } from './lamps.js';
 export class VehicleManager {
   constructor(scene, world) {
     this.scene = scene; this.world = world; this.vehicles = []; this.current = null; this.rng = mulberry32(777);
+    this.pool = []; this.poolMax = 12; this.made = this.reused = 0; // carros guardados para voltar ao trânsito
     // SpotLights reaproveitados (não recompila shaders ao ligar/desligar)
     this.headlight = new THREE.SpotLight(0xfff1d6, 0, 80, 0.6, 0.55, 0.2); this.headlight.castShadow = false;
     scene.add(this.headlight, this.headlight.target);
@@ -29,6 +32,16 @@ export class VehicleManager {
     this.scene.add(v.object); this.vehicles.push(v);
     return v;
   }
+  /** Carro do trânsito: usa um guardado do mesmo modelo, se houver; senão cria. */
+  spawnTraffic(type, opts) {
+    const i = this.pool.findIndex((v) => v.baseSpec.id === type); if (i < 0) { this.made++; return this.spawn(type, { ...opts, far: true }); }
+    const v = this.pool.splice(i, 1)[0]; this.reused++; v.recycle(opts); this.scene.add(v.object); this.vehicles.push(v); return v;
+  }
+  /** Tira do mundo sem destruir. Com o depósito cheio, o mais antigo é destruído de verdade. */
+  park(v) {
+    if (v.model.stale || !this.poolMax) return this.remove(v); const i = this.vehicles.indexOf(v); if (i >= 0) this.vehicles.splice(i, 1); this.scene.remove(v.object); v.model.setLevel(3); this.pool.push(v); while (this.pool.length > this.poolMax) this.pool.shift().model.dispose();
+  }
+  drain() { for (const v of this.pool) v.model.dispose(); this.pool.length = 0; }
   spawnFromLayout(parking) { for (const p of parking) this.spawn(p.type, { x: p.x, z: p.z, heading: p.heading, color: p.color ?? 0xbdbdbd, owned: p.owned, id: p.id, locked: p.locked, mods: p.mods }); }
   restore(list) { for (const d of list) if (VEHICLE_SPECS[d.type]) this.spawn(d.type, d); }
 
@@ -44,14 +57,14 @@ export class VehicleManager {
 
   /** Níveis de detalhe: até 1 construção por quadro; quem ainda não tem o nível espera a vez. */
   updateLod(cam) {
-    const Q = MODEL_QUALITY, list = this._lod || (this._lod = []); list.length = 0;
+    const Q = MODEL_QUALITY; let near = 1e9, pick = null, to = 0;
     for (const v of this.vehicles) {
       const d = Math.hypot(v.pos.x - cam.x, v.pos.z - cam.z, v.groundY - cam.y) - (v === this.current ? 12 : 0), k = v.model.level, h = 1.12; // histerese
       const want = d < Q.hiDist * (k === 0 ? h : 1) ? 0 : d < Q.midDist * (k === 1 ? h : 1) ? 1 : d < Q.lowDist * (k === 2 ? h : 1) ? 2 : 3;
-      if (want !== k) list.push([d, v, want]);
+      if (want === 2 && v.model.levels[2]) v.model.setTiny(d > Q.tinyDist * (v.model.levels[2].full ? 0.92 : 1)); if (want === k) continue; if (want > 2 || v.model.levels[want]) v.model.setLevel(want); // já montado: troca na hora
+      else if (d < near) { near = d; pick = v; to = want; }
     }
-    list.sort((a, b) => a[0] - b[0]);
-    for (const [, v, want] of list) { if (v.model.setLevel(want)) break; }
+    if (pick) pick.model.setLevel(to);
     if (this._sp !== this.current) { this._sp?.model.setSusp(false); this._sp = this.current; } this.current?.model.setSusp(true); // molas e braços visíveis no carro dirigido
   }
 
@@ -66,7 +79,7 @@ export class VehicleManager {
   }
 
   update(dt, focus, env) {
-    const world = this._w || (this._w = {}); Object.assign(world, { collision: this.world.collision, night: env.night, fog: env.w.fog, wetness: env.wetness, rain: env.w.rain });
+    const world = this._w || (this._w = {}); world.collision = this.world.collision; world.night = env.night; world.fog = env.w.fog; world.wetness = env.wetness; world.rain = env.w.rain;
     for (const v of this.vehicles) {
       if (!v.driver && (Math.abs(v.pos.x - focus.x) > 400 || Math.abs(v.pos.z - focus.z) > 400)) continue;
       v.update(dt, world);
@@ -79,7 +92,7 @@ export class VehicleManager {
   }
 
   _vehicleCollisions() {
-    const all = this.vehicles, ca = [], cb = [];
+    const all = this.vehicles, ca = this._ca || (this._ca = []), cb = this._cb || (this._cb = []);
     for (let i = 0; i < all.length; i++) {
       const a = all[i]; if (a.sleeping && !a.driver) continue;
       for (let j = 0; j < all.length; j++) {
@@ -111,8 +124,8 @@ export class VehicleManager {
     // o facho sai da lente, segue a ladeira e acompanha a carroceria: na freada ele abaixa, na arrancada sobe
     const M = v.model, P = M.lamps.head, moto = v.spec.style === 'moto', fx = Math.sin(v.heading), fz = Math.cos(v.heading), p = v.terrainPitch + (v.pitch || 0) * 0.7, high = U.high || 0, c = lampColor(v.spec, v.mods.headTint).beam, y = v.groundY + P[1] + M.pose.y + M.lowerOffset + Math.sin(p) * P[2];
     L.position.set(v.pos.x + fx * P[2], y, v.pos.z + fz * P[2]); L.target.position.set(L.position.x + fx * 28, y + Math.tan(p) * 28 - (beamReady ? 0 : 1.9), L.position.z + fz * 28); L.color.setRGB(c[0], c[1], c[2]);
-    if (beamReady) { L.decay = -(1 + (moto ? 0 : P[0])); L.distance = BEAM.low + (BEAM.high - BEAM.low) * high; L.intensity = (moto ? 17 : 30) * on; } else L.intensity = 12 * on;
-    LIGHT.uHeadP.value.copy(L.position); LIGHT.uHeadD.value.set(fx, Math.tan(p) - 0.03 * (1 - high), fz).normalize(); LIGHT.uHeadK.value.copy(L.color).multiplyScalar(on * (1 + 0.6 * high));
+    if (beamReady) { L.decay = -(1 + (moto ? 0 : P[0])); L.distance = BEAM.low + (BEAM.high - BEAM.low) * high; L.intensity = Settings.light(moto ? 17 : 30, 0.42) * on; } else L.intensity = Settings.light(12, 0.42) * on;
+    LIGHT.uHeadP.value.copy(L.position); LIGHT.uHeadD.value.set(fx, Math.tan(p) - 0.03 * (1 - high), fz).normalize(); LIGHT.uHeadK.value.copy(L.color).multiplyScalar(Settings.light(on, 0.5) * (1 + 0.6 * high));
   }
 
   serialize() { return this.vehicles.filter((v) => !v.traffic && !v.testDrive && !v.racer).map((v) => v.serialize()); }

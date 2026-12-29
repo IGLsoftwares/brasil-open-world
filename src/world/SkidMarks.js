@@ -12,19 +12,20 @@ import { NOISE_GLSL } from '../render/groundShader.js';
 
 const CHUNK = 320, HARD = new Set(['asfalto', 'pista', 'arrancada', 'concreto']);
 
-export function buildSkidMarks(fogR) {
+/** light: aparelho simples, faixas com metade dos trechos, nos mesmos lugares (o desenho da borracha é do shader e não muda). */
+export function buildSkidMarks(fogR, light = false) {
   const rnd = mulberry32(9107), chunks = new Map(), group = new THREE.Group(); group.name = 'Marcas de pneu';
   /** Faixa contínua. P: [{x, z, y, dx, dz, a}] com a direção já normalizada; kind 0 = banda de rodagem, 1 = trilho largo e macio. */
   const ribbon = (P, off, w, kind = 0) => {
-    const seed = rnd() * 90; let v = 0; for (let i = 1; i < P.length; i++) {
+    if (light && P.fine) P = P.filter((_, i) => !(i & 1) || i === P.length - 1); const seed = rnd() * 90; let v = 0; for (let i = 1; i < P.length; i++) {
       const p = P[i - 1], q = P[i], L = Math.hypot(q.x - p.x, q.z - p.z); v += L; if (p.a < 0.01 && q.a < 0.01) continue; const key = `${Math.floor(p.x / CHUNK)},${Math.floor(p.z / CHUNK)}`; let c = chunks.get(key); if (!c) chunks.set(key, (c = { p: [], m: [], k: [], i: [] }));
       const n = c.p.length / 3, e = (o, s) => [o.x + o.dz * (off + s * w / 2), o.y, o.z - o.dx * (off + s * w / 2)]; c.p.push(...e(p, 1), ...e(p, -1), ...e(q, 1), ...e(q, -1)); c.m.push(0, v - L, p.a, 1, v - L, p.a, 0, v, q.a, 1, v, q.a); for (let j = 0; j < 4; j++) c.k.push(kind, seed); c.i.push(n, n + 2, n + 1, n + 2, n + 3, n + 1);
     }
   };
-  const pair = (P, w = 0.2, track = 0.76) => { ribbon(P, track, w * (0.85 + rnd() * 0.3)); ribbon(P.map((p) => ({ ...p, a: p.a * (0.55 + rnd() * 0.1) })), -track, w); };
+  const pair = (P, w = 0.2, track = 0.76) => { ribbon(P, track, w * (0.85 + rnd() * 0.3)); const Q = P.map((p) => ({ ...p, a: p.a * (0.55 + rnd() * 0.1) })); Q.fine = P.fine; ribbon(Q, -track, w); };
   /** Reta de (x,z) na direção (dx,dz), escurecendo até o fim (onde a roda travou). */
-  const brake = (x, z, dx, dz, len, a, y) => { const n = Math.max(3, Math.round(len / 1.6)), wob = (rnd() - 0.5) * 0.5, P = []; for (let i = 0; i <= n; i++) { const t = i / n, s = Math.sin(t * 2.4) * wob * t; P.push({ x: x + dx * len * t - dz * s, z: z + dz * len * t + dx * s, y, dx, dz, a: a * Math.min(1, t * 1.8) * (i === n ? 0.5 : 1) }); } pair(P); };
-  const arc = (cx, cz, r, a0, a1, a, y, grow = 0) => { const n = Math.max(6, Math.round((Math.abs(a1 - a0) * r) / 0.9)), s = Math.sign(a1 - a0), P = []; for (let i = 0; i <= n; i++) { const t = i / n, g = a0 + (a1 - a0) * t, R = r + grow * t; P.push({ x: cx + Math.cos(g) * R, z: cz + Math.sin(g) * R, y, dx: -Math.sin(g) * s, dz: Math.cos(g) * s, a: a * Math.sin(Math.min(1, t * 1.15 + 0.06) * Math.PI) ** 0.4 }); } return P; };
+  const brake = (x, z, dx, dz, len, a, y) => { const n = Math.max(3, Math.round(len / 1.6)), wob = (rnd() - 0.5) * 0.5, P = []; for (let i = 0; i <= n; i++) { const t = i / n, s = Math.sin(t * 2.4) * wob * t; P.push({ x: x + dx * len * t - dz * s, z: z + dz * len * t + dx * s, y, dx, dz, a: a * Math.min(1, t * 1.8) * (i === n ? 0.5 : 1) }); } P.fine = true; pair(P); };
+  const arc = (cx, cz, r, a0, a1, a, y, grow = 0) => { const n = Math.max(6, Math.round((Math.abs(a1 - a0) * r) / 0.9)), s = Math.sign(a1 - a0), P = []; for (let i = 0; i <= n; i++) { const t = i / n, g = a0 + (a1 - a0) * t, R = r + grow * t; P.push({ x: cx + Math.cos(g) * R, z: cz + Math.sin(g) * R, y, dx: -Math.sin(g) * s, dz: Math.cos(g) * s, a: a * Math.sin(Math.min(1, t * 1.15 + 0.06) * Math.PI) ** 0.4 }); } P.fine = true; return P; };
   const ok = (x, z) => HARD.has(surfaceAt(x, z));
   // ---- cidade: freadas até a faixa de retenção, nas duas pistas da mão certa
   const Y = 0.012; for (let i = 0; i <= CITY.N; i++) for (let j = 0; j <= CITY.N; j++) {

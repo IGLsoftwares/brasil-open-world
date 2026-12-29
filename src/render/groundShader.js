@@ -31,6 +31,7 @@ export function wornPaint(m) {
  */
 export function groundMaterial(name, { scale = 0.4, macro = 0.3, road = false, grid = false, tint = false, wet = 1, rough = 0.92, normal = 1, gain = 1, offset = 0, color = 0xffffff } = {}) {
   const layer = name.startsWith('l_'), c = tex(`${name}_c.webp`, { srgb: true }), n = tex(`${name}_n.webp`), r = layer ? null : tex(`${name}_r.webp`), m = new THREE.MeshStandardMaterial({ color, vertexColors: tint, roughness: 1, metalness: 0 });
+  m.userData.tex = [c, n, r].filter(Boolean); // para o carregamento por distância
   if (offset) { m.polygonOffset = true; m.polygonOffsetFactor = m.polygonOffsetUnits = offset; } const f = (v) => v.toFixed(4);
   patchMaterial(m, `ground8-${layer}-${road}-${grid}-${tint}-${scale}-${macro}-${wet}-${rough}-${normal}-${gain}`, (s) => {
     Object.assign(s.uniforms, { tGc: { value: c }, tGn: { value: n }, tGr: { value: r }, uStreet: STREET }, PLANAR, PROBE_UNIFORMS);

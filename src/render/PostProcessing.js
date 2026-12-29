@@ -131,7 +131,7 @@ void main(){
   if (aoK > 0.0) { float o = mix(1.0, texture2D(tAO, vUv).r, aoK * (1.0 - smoothstep(0.9, 2.6, max(c.r, max(c.g, c.b))))); c *= vec3(o * (0.93 + 0.07 * o), o * (0.965 + 0.035 * o), o); } // sombra de contato levemente azulada
   c += texture2D(tBloom, vUv).rgb * bloomStrength;
   c += texture2D(tRays, vUv).rgb * raysColor * raysStrength + texture2D(tAir, vUv).rgb;
-  c *= exposure * (adapt > 0.0 ? clamp(exp2((-2.5 - texture2D(tMeter, vec2(0.5)).r) * 0.34 * adapt), 0.74, 1.42) : 1.0);
+  c *= exposure * (adapt > 0.0 ? clamp(exp2((-2.5 - texture2D(tMeter, vec2(0.5)).r) * 0.34 * adapt), 0.74, 1.18) : 1.0);
   if (useGrade > 0.5) c *= whiteBalance;
   c = ppSRGB(ppTone(c));
   if (useGrade > 0.5) {
@@ -151,7 +151,7 @@ export class PostProcessing {
   constructor(renderer) {
     this.renderer = renderer;
     this.enabled = true;
-    this.bloom = true;
+    this.bloom = true; this.glow = 1; // força do clarão (Configurações)
     this.rays = true;
     this.grade = true;
     this.samples = 0;
@@ -378,7 +378,7 @@ export class PostProcessing {
     c.tMeter.value = this.meter[0].texture; c.adapt.value = this._metered ? 1 : 0;
     c.cool.value = env.fixed ? 0.55 : 0.6 - env.night * 0.25; c.res.value.set(this.w, this.h);
     c.exposure.value = r.toneMappingExposure;
-    c.bloomStrength.value = this.bloom ? (env.fixed ? 0.1 : 0.16 + env.night * 0.3 + env.w.fog * 0.12) : 0;
+    c.bloomStrength.value = this.bloom ? (env.fixed ? 0.1 : (0.16 + env.night * 0.3 + env.w.fog * 0.12) * this.glow) : 0;
     c.raysStrength.value = raysStrength * 0.4;
     c.raysColor.value.copy(env.sun.color);
     c.useGrade.value = this.grade ? 1 : 0;

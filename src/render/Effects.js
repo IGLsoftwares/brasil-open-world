@@ -1,12 +1,15 @@
 /**
  * Effects — marcas de pneu, fumaça, poeira, spray de água, faíscas, chama do escape e do nitro.
  * Tudo em dois desenhos: uma malha contínua para as marcas e um lote de partículas instanciadas.
+ * Partículas e pontos de contato são reaproveitados: o que apaga volta para a fila em vez de virar lixo de memória.
  */
 import * as THREE from 'three';
 import { groundHeight, surfaceAt } from '../world/CityLayout.js';
 import { clamp } from '../core/MathUtils.js';
 
 const LOOSE = { terra: [0.46, 0.33, 0.22], areia: [0.78, 0.67, 0.47], grama: [0.36, 0.33, 0.2] };
+
+const BASE = { vx: 0, vy: 0, vz: 0, s0: 0.2, s1: 1, life: 1, a: 0.4, drag: 1.5, g: 0, add: 0, gy: -1e3, t: 0 };
 
 export class Effects {
   constructor(scene, { particles = 380, marks = 2600 } = {}) {
@@ -32,17 +35,25 @@ export class Effects {
     // --- marcas de pneu
     const m = new THREE.BufferGeometry(), V = marks * 4; this.mP = new THREE.BufferAttribute(new Float32Array(V * 3), 3); this.mA = new THREE.BufferAttribute(new Float32Array(V * 4), 4); for (const a of [this.mP, this.mA]) a.setUsage(THREE.DynamicDrawUsage); m.setAttribute('position', this.mP); m.setAttribute('aM', this.mA); const ix = new Uint32Array(marks * 6); for (let i = 0; i < marks; i++) ix.set([0, 1, 2, 2, 1, 3].map((k) => k + i * 4), i * 6); m.setIndex(new THREE.BufferAttribute(ix, 1));
     this.mU = { uT: { value: 0 }, uFogR: this.uni.uFogR }; const mm = new THREE.ShaderMaterial({ uniforms: this.mU, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, vertexShader: `attribute vec4 aM; uniform float uT; varying vec3 vM; varying float vD; void main(){ vM = vec3(aM.xy, aM.w); vM.y *= 1. - smoothstep(45., 90., uT - aM.z); vec4 p = viewMatrix * vec4(position, 1.); vD = -p.z; gl_Position = projectionMatrix * p; }`, fragmentShader: `varying vec3 vM; varying float vD; uniform vec2 uFogR; void main(){ float e = smoothstep(0., .18, vM.x) * ( 1.0 - smoothstep( .82, 1., vM.x ) ), g = .72 + .28 * smoothstep(.32, .5, abs(fract(vM.x * 4.) - .5) * 2.); float a = vM.y * e * g * (1. - smoothstep(uFogR.x * .6, uFogR.y * .6, vD)); if (a < .01) discard; gl_FragColor = vec4(mix(vec3(.012), vec3(.13, .1, .07), vM.z), a); }` });
-    this.marks = new THREE.Mesh(m, mm); this.marks.frustumCulled = false; this.marks.renderOrder = 1; scene.add(this.marks); this.head = 0; this.last = new WeakMap();
+    this.marks = new THREE.Mesh(m, mm); this.marks.frustumCulled = false; this.marks.renderOrder = 1; scene.add(this.marks); this.head = this.used = 0; this.lastMark = -99; m.setDrawRange(0, 0); this.last = new WeakMap();
   }
-  clear() { this.P.length = 0; this.mA.array.fill(0); this.mA.needsUpdate = true; this.last = new WeakMap(); }
+  clear() { for (const p of this.P) this.free.push(p); this.P.length = 0; this.head = this.used = 0; this.mA.array.fill(0); this.mA.needsUpdate = true; this.last = new WeakMap(); }
 
   /** Nova partícula. o: {x,y,z,vx,vy,vz,s0,s1,life,c:[r,g,b],a,add,drag,g} */
-  emit(o) { if (this.P.length >= this.N) return; this.P.push({ vx: 0, vy: 0, vz: 0, s0: 0.2, s1: 1, life: 1, a: 0.4, drag: 1.5, g: 0, add: 0, gy: -1e3, t: 0, r: Math.random() * 6.28, w: (Math.random() - 0.5) * 1.2, ...o }); }
+  emit(o) { if (this.P.length >= this.N) return; const p = Object.assign(this.free.pop() || {}, BASE, o); p.r = Math.random() * 6.28; p.w = (Math.random() - 0.5) * 1.2; this.P.push(p); }
   sparks(x, y, z, n, nx, nz, k = 1) { for (let i = 0; i < n; i++) this.emit({ x, y, z, vx: nx * 2 * k + (Math.random() - 0.5) * 7 * k, vy: 1 + Math.random() * 4 * k, vz: nz * 2 * k + (Math.random() - 0.5) * 7 * k, s0: 0.035, s1: 0.012, life: 0.25 + Math.random() * 0.5, c: [9, 4.6, 1.3], a: 1, add: 1, g: 9.8, drag: 0.6 }); }
 
   _mark(v, i, x, z, w, a, loose) {
-    let L = this.last.get(v); if (!L) this.last.set(v, (L = [])); const p = L[i], y = groundHeight(x, z) + 0.014, lx = Math.cos(v.heading) * w * 0.5, lz = -Math.sin(v.heading) * w * 0.5; if (a < 0.04) { L[i] = null; return; } if (!p) { L[i] = { x, z, y, lx, lz, a: 0 }; return; } const d = (x - p.x) ** 2 + (z - p.z) ** 2; if (d < 0.05) return; if (d > 9) { L[i] = { x, z, y, lx, lz, a: 0 }; return; }
-    const k = this.head; this.head = (k + 1) % this.M; const P = this.mP.array, A = this.mA.array, q = k * 12, r = k * 16; P.set([p.x + p.lx, p.y, p.z + p.lz, p.x - p.lx, p.y, p.z - p.lz, x + lx, y, z + lz, x - lx, y, z - lz], q); A.set([0, p.a, this.time, loose, 1, p.a, this.time, loose, 0, a, this.time, loose, 1, a, this.time, loose], r); this.mP.addUpdateRange(q, 12); this.mA.addUpdateRange(r, 16); this.mP.needsUpdate = this.mA.needsUpdate = true; L[i] = { x, z, y, lx, lz, a };
+    let L = this.last.get(v); if (!L) this.last.set(v, (L = [0, 1, 2, 3].map(() => ({ on: false, x: 0, z: 0, y: 0, lx: 0, lz: 0, a: 0 })))); const p = L[i]; if (a < 0.04) { p.on = false; return; } const d = (x - p.x) ** 2 + (z - p.z) ** 2; if (p.on && d < 0.05) return;
+    const y = groundHeight(x, z) + 0.014, lx = Math.cos(v.heading) * w * 0.5, lz = -Math.sin(v.heading) * w * 0.5, join = p.on && d <= 9;
+    if (join) this._quad(p, x, y, z, lx, lz, a, loose); p.on = true; p.x = x; p.z = z; p.y = y; p.lx = lx; p.lz = lz; p.a = join ? a : 0;
+  }
+  /** Um trecho de marca, do último ponto `p` até aqui. */
+  _quad(p, x, y, z, lx, lz, a, loose) {
+    const k = this.head; this.head = (k + 1) % this.M; this.used = Math.max(this.used, k + 1); this.lastMark = this.time; const P = this.mP.array, A = this.mA.array, q = k * 12, r = k * 16;
+    P[q] = p.x + p.lx; P[q + 1] = p.y; P[q + 2] = p.z + p.lz; P[q + 3] = p.x - p.lx; P[q + 4] = p.y; P[q + 5] = p.z - p.lz; P[q + 6] = x + lx; P[q + 7] = y; P[q + 8] = z + lz; P[q + 9] = x - lx; P[q + 10] = y; P[q + 11] = z - lz;
+    for (let j = 0; j < 4; j++) { const e = r + j * 4; A[e] = j & 1; A[e + 1] = j < 2 ? p.a : a; A[e + 2] = this.time; A[e + 3] = loose; }
+    this.mP.addUpdateRange(q, 12); this.mA.addUpdateRange(r, 16); this.mP.needsUpdate = this.mA.needsUpdate = true;
   }
   /** Efeitos de um veículo dirigido (jogador, adversário ou trânsito próximo). */
   vehicle(v, dt, env, near) {
@@ -64,7 +75,8 @@ export class Effects {
   }
   update(dt, env, fog) {
     this.time += dt; this.mU.uT.value = this.time; if (fog) { this.uni.uFog.value.copy(fog.color); this.uni.uFogR.value.set(Math.min(60, (fog.far ?? 700) * 0.15), fog.far ?? 700); } const li = 0.14 + 0.74 * (1 - (env.night || 0)); this.uni.uLight.value.setRGB(li, li, li * 1.02);
-    const P = this.P, a = this.aP.array, c = this.aC.array, r = this.aR.array; for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.t += dt; if (p.t >= p.life) { P[i] = P[P.length - 1]; P.pop(); } }
+    const P = this.P, a = this.aP.array, c = this.aC.array, r = this.aR.array; for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; p.t += dt; if (p.t >= p.life) { this.free.push(p); P[i] = P[P.length - 1]; P.pop(); } }
+    if (this.used && this.time - this.lastMark > 92) this.head = this.used = 0; this.marks.visible = this.used > 0; this.marks.geometry.setDrawRange(0, this.used * 6); // só as marcas que existem; somem em 90 s
     const n = P.length; for (let i = 0; i < n; i++) { const p = P[i], k = p.t / p.life, d = Math.exp(-p.drag * dt); p.vx *= d; p.vz *= d; p.vy = p.vy * d - p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.add && p.g) { const g = groundHeight(p.x, p.z) + 0.02; if (p.y < g) { p.y = g; p.vy *= -0.4; } } p.r += p.w * dt; a[i * 4] = p.x; a[i * 4 + 1] = p.y; a[i * 4 + 2] = p.z; a[i * 4 + 3] = p.s0 + (p.s1 - p.s0) * Math.sqrt(k); c[i * 4] = p.c[0]; c[i * 4 + 1] = p.c[1]; c[i * 4 + 2] = p.c[2]; c[i * 4 + 3] = p.add ? p.a * (1 - k) : p.a * Math.min(1, k * 8) * (1 - k); r[i * 3] = p.r; r[i * 3 + 1] = p.add; r[i * 3 + 2] = p.gy; }
     this.points.geometry.instanceCount = n; this.points.visible = n > 0; if (n) this.aP.needsUpdate = this.aC.needsUpdate = this.aR.needsUpdate = true;
   }

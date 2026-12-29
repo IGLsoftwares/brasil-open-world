@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { mulberry32 } from '../core/MathUtils.js';
 import { SIGNS } from './CityLayout.js';
+import { textureScale } from '../render/assets.js';
 
 const FONT = '"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 
@@ -103,9 +104,10 @@ function waterNormal() {
  * Retorna as texturas e uma função que dá o retângulo UV de uma chave.
  */
 function signAtlas(aniso) {
-  const W = 1024, H = 2048, CW = 512, RH = 64;
-  const c = canvas(W, H), e = canvas(W, H);
-  const g = c.getContext('2d'), ge = e.getContext('2d');
+  const W = 1024, H = 2048, CW = 512, RH = 64, k = textureScale(); // aparelho simples: metade do lado, um quarto da memória
+  const c = canvas(W * k, H * k), e = canvas(W * k, H * k);
+  const g = c.getContext('2d'), ge = e.getContext('2d', { willReadFrequently: true });
+  g.scale(k, k); ge.scale(k, k);
   ge.fillStyle = '#000';
   ge.fillRect(0, 0, W, H);
   const palette = ['#c0392b', '#1e6091', '#2a9d8f', '#e76f51', '#6a4c93', '#264653', '#d62828', '#f77f00', '#118ab2', '#073b4c'];
@@ -142,8 +144,11 @@ function signAtlas(aniso) {
     }
   });
   const map = toTexture(c, { repeat: false, anisotropy: aniso });
-  const emissive = toTexture(e, { repeat: false, anisotropy: aniso });
-  map.flipY = emissive.flipY = true;
+  map.flipY = true;
+  // o que acende é só claro ou escuro: um canal basta (um quarto da memória). Linha 0 da textura = base da imagem
+  const w = e.width, h = e.height, px = ge.getImageData(0, 0, w, h).data, one = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) one[(h - 1 - y) * w + x] = px[(y * w + x) * 4];
+  const emissive = new THREE.DataTexture(one, w, h, THREE.RedFormat); emissive.minFilter = THREE.LinearMipmapLinearFilter; emissive.magFilter = THREE.LinearFilter; emissive.generateMipmaps = true; emissive.anisotropy = aniso; emissive.unpackAlignment = 1; emissive.needsUpdate = true;
   const uvOf = (key) => {
     const i = SIGNS.index[key] ?? 0;
     const col = i % 2, row = Math.floor(i / 2);

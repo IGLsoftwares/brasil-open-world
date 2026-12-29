@@ -13,7 +13,7 @@ Repositório indicado pelo autor: https://github.com/gamedev-skills/awesome-game
 | `level-design` | duas provas novas nas avenidas; quatro carros lado a lado na arrancada de rua; varredura de obstáculos (0.8.3) |
 | `physics-tuning` | vácuo atrás de outro carro; troca manual avaliada pelo giro ideal do próprio motor |
 | `game-visuals`, `shader-programming`, `threejs-materials-lighting` | facho de farol com linha de corte, luz no asfalto molhado, brilho das lanternas, luz de painel na cabine; `smoothstep` com bordas invertidas corrigido em todos os shaders |
-| `performance-optimization` | o facho sai antes da conta cara para quem está fora dele; motor sintetizado sem `exp`/`sin` no laço |
+| `performance-optimization` | o facho sai antes da conta cara para quem está fora dele; motor sintetizado sem `exp`/`sin` no laço. Na 0.9.1: medir antes, silhueta para carro distante, descarte pela caixa, texturas por distância, reaproveitamento de carros e partículas |
 | `game-ui-ux` | contraste 4,5:1 medido em todas as telas, alvos de toque de 44 px, foco visível, texto que cresce em telas grandes |
 | `input-systems` | todas as ações no teclado, controle, volante e toque, com teclas trocáveis |
 | `save-systems` | cópia de segurança por sessão; partida que não abre é guardada à parte em vez de ser sobrescrita |

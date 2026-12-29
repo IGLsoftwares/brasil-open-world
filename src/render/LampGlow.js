@@ -27,9 +27,9 @@ export class LampGlow {
     this.mesh = new THREE.Mesh(g, m); this.mesh.frustumCulled = false; this.mesh.renderOrder = 6; this.mesh.name = 'brilho-das-luzes'; scene.add(this.mesh);
   }
 
-  /** cars: veículos; cam: posição da câmera; dark: 0 dia, 1 noite; soft: chuva e neblina (0 a 1); bloom: o pós-processamento já espalha a luz. */
-  update(cars, cam, { dark = 1, soft = 0, bloom = false, far = 600, inside = null } = {}) {
-    let n = 0; const A = this.a.array, B = this.b.array, G = (0.16 + 0.84 * dark) * (bloom ? 0.62 : 1); this.uni.uFar.value = far; this.uni.uSoft.value = soft;
+  /** cars: veículos; cam: posição da câmera; dark: 0 dia, 1 noite; soft: chuva e neblina (0 a 1); bloom: o pós-processamento já espalha a luz; k: força escolhida nas Configurações. */
+  update(cars, cam, { dark = 1, soft = 0, bloom = false, far = 600, inside = null, k = 1 } = {}) {
+    let n = 0; const A = this.a.array, B = this.b.array, G = (0.16 + 0.84 * dark) * (bloom ? 0.62 : 1) * k; this.uni.uFar.value = far; this.uni.uSoft.value = soft;
     const put = (m, p, sx, oy, size, c, k, streak) => { if (n >= this.max) return; const x = p[0] * sx, y = p[1] + oy, z = p[2], i = n++ * 4; A[i] = m[0] * x + m[4] * y + m[8] * z + m[12]; A[i + 1] = m[1] * x + m[5] * y + m[9] * z + m[13]; A[i + 2] = m[2] * x + m[6] * y + m[10] * z + m[14]; A[i + 3] = size; B[i] = c[0] * k; B[i + 1] = c[1] * k; B[i + 2] = c[2] * k; B[i + 3] = streak; };
     for (const v of cars) {
       const M = v.model, U = M.lights; if (!v.object.visible || M.level > 2 || v === inside || !(U.head || U.brake || U.left || U.right || U.reverse)) continue; const dx = cam.x - v.pos.x, dz = cam.z - v.pos.z, D = Math.hypot(dx, dz) || 1; if (D > far) continue;

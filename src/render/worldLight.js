@@ -7,7 +7,7 @@
  */
 import * as THREE from 'three';
 
-const SPAN = 2600, N = 1300;
+const SPAN = 2600, FULL = 1300;
 export const LIGHT = {
   tLamp: { value: null }, uLampK: { value: 0 }, uLampC: { value: new THREE.Color(1, 0.74, 0.42) },
   tProbe: { value: null }, uProbePos: { value: new THREE.Vector3() }, uProbeOn: { value: 0 }, uTime: { value: 0 }, uHour: { value: 12 }, uDay: { value: 1 }, uNight: { value: 0 },
@@ -23,8 +23,8 @@ export const PLANAR = { tReflect: { value: null }, reflMatrix: { value: new THRE
 export const STREET = { value: new THREE.Vector2() };
 
 /** Desenha a contribuição de cada poste: R = postes (só à noite), G = altura do piso, B = luz permanente (túnel, postos). */
-export function buildLampMap(lamps) {
-  const d = new Uint8Array(N * N * 4), px = SPAN / N; for (const l of lamps) {
+export function buildLampMap(lamps, size = 1) {
+  const N = Math.round(FULL * size), d = new Uint8Array(N * N * 4), px = SPAN / N; for (const l of lamps) {
     const cx = (l.x + SPAN / 2) / px, cz = (l.z + SPAN / 2) / px, R = (l.r || 16) / px, k = (l.k || 1) * 255, ch = l.always ? 2 : 0; for (let j = Math.max(0, Math.floor(cz - R)); j <= Math.min(N - 1, cz + R); j++) for (let i = Math.max(0, Math.floor(cx - R)); i <= Math.min(N - 1, cx + R); i++) { const q = Math.hypot(i + 0.5 - cx, j + 0.5 - cz) / R; if (q >= 1) continue; const e = (1 - q * q) ** 2, o = (j * N + i) * 4; d[o + ch] = Math.min(255, d[o + ch] + k * e * 0.8); d[o + 1] = Math.max(d[o + 1], Math.round((l.y || 0) * 2)); }
   }
   const t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat, THREE.UnsignedByteType); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; LIGHT.tLamp.value = t; return t;
@@ -132,10 +132,10 @@ export function withCity(mat) {
 export function indoorLight() { LIGHT.uLampK.value = 0; LIGHT.uProbeOn.value = 0; LIGHT.uTunA.value.w = 0; }
 
 /** Atualiza hora, luz do dia e quantas janelas estão acesas. */
-export function updateWorldLight(env, dt) {
+export function updateWorldLight(env, dt, k = 1) {
   const h = env.minutes / 60, n = env.night, bump = (a, b, s = 1) => THREE.MathUtils.smoothstep(h, a, a + s) * (1 - THREE.MathUtils.smoothstep(h, b - s, b));
   LIGHT.uTime.value += dt; LIGHT.uHour.value = h; LIGHT.uNight.value = n; LIGHT.uDay.value = THREE.MathUtils.smoothstep(env.elevation, -0.05, 0.25) * (1 - env.w.cloud * 0.4); LIGHT.uWet.value = env.wetness;
   const work = bump(7, 20.5), eve = Math.max(bump(17.5, 24, 1.2), bump(5, 7.5) * 0.6);
   LIGHT.uLit.value.set(0.32 + work * 0.34, 0.1 + eve * 0.55, 0.7 + bump(7.5, 22.5) * 0.3, 0.25 + n * 0.35);
-  const on = THREE.MathUtils.smoothstep(n, 0.25, 0.7); LIGHT.uLampK.value = on * 6.4; LIGHT.uSkyT.value.copy(env.skyUniforms.uTop.value); LIGHT.uSkyH.value.copy(env.skyUniforms.uHorizon.value); return on;
+  const on = THREE.MathUtils.smoothstep(n, 0.25, 0.7); LIGHT.uLampK.value = on * 6.4 * k; LIGHT.uSkyT.value.copy(env.skyUniforms.uTop.value); LIGHT.uSkyH.value.copy(env.skyUniforms.uHorizon.value); return on;
 }

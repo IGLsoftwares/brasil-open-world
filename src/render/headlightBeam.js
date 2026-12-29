@@ -5,6 +5,7 @@
  *  - farol alto, que abre por cima do corte e alcança o dobro.
  * A SpotLight comum continua igual. Só a que chega com `decay` negativo usa o desenho do carro:
  *   decay = -(1 + meia distância entre os faróis) · distance = 80 (baixo) a 160 (alto).
+ * Parede ou traseira de carro de frente para o farol recebe só parte da luz: sem isso vira uma mancha branca.
  * Quem está fora do facho não paga a conta da luz: antes, a tela inteira pagava.
  */
 import * as THREE from 'three';
@@ -36,5 +37,5 @@ const ok = edit('lights_pars_begin', 'void getSpotLightInfo(', `${CAR}\tvoid get
 		}
 		float spotAttenuation = getSpotAttenuation( spotLight.coneCos, spotLight.penumbraCos, angleCos );`);
 // só calcula o material para quem a luz alcança
-if (ok) { const a = C.lights_fragment_begin, i = a.indexOf('getSpotLightInfo('), j = a.indexOf('RE_Direct( directLight', i); if (i > 0 && j > 0) C.lights_fragment_begin = `${a.slice(0, j)}if ( directLight.visible ) ${a.slice(j)}`; }
+if (ok) { const a = C.lights_fragment_begin, i = a.indexOf('getSpotLightInfo('), j = a.indexOf('RE_Direct( directLight', i); if (i > 0 && j > 0) C.lights_fragment_begin = `${a.slice(0, j)}if ( spotLight.decay < 0.0 ) directLight.color *= 1.0 - 0.86 * smoothstep( 0.3, 0.95, dot( geometryNormal, directLight.direction ) );\n\t\tif ( directLight.visible ) ${a.slice(j)}`; }
 export const beamReady = ok;

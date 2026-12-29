@@ -5,6 +5,7 @@
  * entre veículos iguais; quem bate ganha uma cópia própria para deformar.
  */
 import * as THREE from 'three';
+import { Settings } from '../core/Settings.js';
 import { CarGeo, K } from './CarGeo.js';
 import { buildCarBody, SHAPES } from './CarBody.js';
 import { buildMoto, buildHeavy } from './HeavyBody.js';
@@ -40,8 +41,36 @@ export const modelStats = () => ({ geos: cache.size, builds: dirtyBuilds });
 
 function tire(spec) { return spec.tw ? spec.tw : spec.style === 'moto' ? (spec.id === 'cobra1000' ? 0.17 : 0.13) : spec.style === 'truck' || spec.style === 'bus' ? 0.32 : clamp(0.19 + (spec.kw || 80) * 0.00022, 0.19, spec.model === 'concept' ? 0.35 : 0.31); }
 
-function bodyFor(spec, kit, q) {
-  const key = `${spec.id}|${KIT.map((k) => kit[k]).join(',')}|${q}${spec.model === 'concept' && !conceptReady() ? '|simples' : ''}`; let e = cache.get(key);
+/** Junta malhas prontas (mesmos atributos) em uma só. parts: [{ geo, m: Matrix4 }]. */
+function joinGeo(parts) {
+  let nv = 0, ni = 0; for (const p of parts) { nv += p.geo.attributes.position.count; ni += p.geo.index.count; }
+  const P = new Float32Array(nv * 3), N = new Int8Array(nv * 4), C = new Uint8Array(nv * 4), R = new Uint8Array(nv * 4), I = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni), v = new THREE.Vector3(), nm = new THREE.Matrix3(); let b = 0, k = 0;
+  for (const { geo, m } of parts) {
+    const a = geo.attributes, p = a.position.array, n = a.normal.array, c = a.position.count, ix = geo.index.array; nm.getNormalMatrix(m); C.set(a.aC.array, b * 4); R.set(a.aP.array, b * 4);
+    for (let i = 0; i < c; i++) { v.set(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]).applyMatrix4(m).toArray(P, (b + i) * 3); v.set(n[i * 4], n[i * 4 + 1], n[i * 4 + 2]).applyMatrix3(nm).normalize(); N[(b + i) * 4] = v.x * 127; N[(b + i) * 4 + 1] = v.y * 127; N[(b + i) * 4 + 2] = v.z * 127; }
+    for (let i = 0; i < ix.length; i++) I[k++] = ix[i] + b; b += c;
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(N, 4, true)); g.setAttribute('aC', new THREE.BufferAttribute(C, 4)); g.setAttribute('aP', new THREE.BufferAttribute(R, 4, true)); g.setIndex(new THREE.BufferAttribute(I, 1)); g.computeBoundingSphere(); g.computeBoundingBox(); return g;
+}
+
+/**
+ * Versão mínima de uma malha, para o carro que já é só uma silhueta na avenida: vértices no mesmo cubinho de `cell`
+ * metros (e do mesmo material) viram um só, e os triângulos que somem saem. Vale para qualquer carroceria, sem desenho à parte.
+ */
+function clusterGeo(geo, cell) {
+  const a = geo.attributes, p = a.position.array, n = a.normal.array, c = a.aC.array, r = a.aP.array, ix = geo.index.array, at = new Map(), of = new Uint32Array(a.position.count), S = [];
+  for (let i = 0; i < of.length; i++) {
+    const key = ((Math.round(p[i * 3] / cell) + 64) * 128 + Math.round(p[i * 3 + 1] / cell) + 8) * 8192 + (Math.round(p[i * 3 + 2] / cell) + 128) * 32 + (c[i * 4 + 3] & 31); let k = at.get(key); if (k === undefined) { at.set(key, (k = S.length)); S.push([0, 0, 0, 0, 0, 0, 0, i]); }
+    of[i] = k; const s = S[k]; for (let j = 0; j < 3; j++) { s[j] += p[i * 3 + j]; s[3 + j] += n[i * 4 + j]; } s[6]++;
+  }
+  const N = S.length, P = new Float32Array(N * 3), M = new Int8Array(N * 4), C = new Uint8Array(N * 4), R = new Uint8Array(N * 4), I = []; S.forEach((s, k) => { const L = Math.hypot(s[3], s[4], s[5]) || 1, i = s[7] * 4; for (let j = 0; j < 3; j++) { P[k * 3 + j] = s[j] / s[6]; M[k * 4 + j] = (s[3 + j] / L) * 127; } for (let j = 0; j < 4; j++) { C[k * 4 + j] = c[i + j]; R[k * 4 + j] = r[i + j]; } });
+  const seen = new Set(); for (let i = 0; i < ix.length; i += 3) { const x = of[ix[i]], y = of[ix[i + 1]], z = of[ix[i + 2]]; if (x === y || y === z || x === z) continue; const lo = Math.min(x, y, z), hi = Math.max(x, y, z), key = (lo * N + x + y + z - lo - hi) * N + hi; if (seen.has(key)) continue; seen.add(key); I.push(x, y, z); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3)); g.setAttribute('normal', new THREE.BufferAttribute(M, 4, true)); g.setAttribute('aC', new THREE.BufferAttribute(C, 4)); g.setAttribute('aP', new THREE.BufferAttribute(R, 4, true)); g.setIndex(I); g.computeBoundingSphere(); g.userData.shared = true; return g;
+}
+
+/** `wheels` (só no nível de longe): { key, stock, parts } — as rodas entram na mesma malha da carroceria. */
+function bodyFor(spec, kit, q, wheels = null) {
+  const key = `${spec.id}|${KIT.map((k) => kit[k]).join(',')}|${q}${wheels ? `|${wheels.key}` : ''}${spec.model === 'concept' && !conceptReady() ? '|simples' : ''}`; let e = cache.get(key);
   if (!e) {
     dirtyBuilds++;
     const concept = spec.model === 'concept' && conceptReady(), src = spec.style === 'moto' ? buildMoto(spec, kit, q) : spec.style === 'truck' || spec.style === 'bus' ? buildHeavy(spec, kit, q) : spec.hero ? buildHero(spec, HEROES[spec.hero], kit, q) : concept ? buildConcept(spec, kit, q) : buildCarBody(spec, kit, q), G = src.groups;
@@ -50,7 +79,8 @@ function bodyFor(spec, kit, q) {
       if (G.steer) all.add(G.steer, new THREE.Matrix4().makeTranslation(...src.points.wheel)); const gl = G.glass; for (let i = 0; i < gl.c.length; i += 4) { gl.c[i] = 0.012; gl.c[i + 1] = 0.014; gl.c[i + 2] = 0.017; gl.c[i + 3] = K.gloss; } all.add(gl); src.groups = { body: all, glass: new CarGeo() };
     }
     const geo = {}; for (const n in src.groups) if (src.groups[n].i.length) { geo[n] = src.groups[n].geometry(); geo[n].userData.shared = true; }
-    e = { key, src: { ...src, groups: null }, geo, refs: 0, stock: KIT.every((k) => !kit[k]) }; cache.set(key, e);
+    if (wheels) { const all = joinGeo([{ geo: geo.body, m: new THREE.Matrix4() }, ...wheels.parts()]); geo.body.dispose(); all.userData.shared = true; geo.body = all; }
+    e = { key, src: { ...src, groups: null }, geo, refs: 0, stock: KIT.every((k) => !kit[k]) && (!wheels || wheels.stock) }; cache.set(key, e);
   }
   e.refs++; return e;
 }
@@ -70,14 +100,14 @@ function steeringGeo(r, sporty) {
 
 // ------------------------------------------------------------------ placa + emblemas (uma textura por carro)
 function idTexture(model) {
-  const { spec, plate, mods } = model, B = BRANDS[spec.brand] || { name: spec.name, mark: 'N', color: '#19c37d' }, c = model._idCanvas || (model._idCanvas = document.createElement('canvas')); c.width = 512; c.height = 256; const g = c.getContext('2d'); g.clearRect(0, 0, 512, 256);
+  const { spec, plate, mods } = model, B = BRANDS[spec.brand] || { name: spec.name, mark: 'N', color: '#19c37d' }, c = model._idCanvas || (model._idCanvas = document.createElement('canvas')), big = model._idBig; c.width = big ? 512 : 256; c.height = big ? 256 : 128; const g = c.getContext('2d'); g.scale(c.width / 512, c.height / 256);
   g.fillStyle = '#f4f5f2'; g.fillRect(0, 0, 512, 168); g.fillStyle = '#0a3fa0'; g.fillRect(0, 0, 512, 36); g.fillStyle = '#fff'; g.font = 'bold 26px Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('NOVA AURORA', 256, 19); g.strokeStyle = '#15171c'; g.lineWidth = 6; g.strokeRect(4, 4, 504, 160);
   g.fillStyle = '#15171c'; g.font = '900 104px "Arial Narrow", Arial, sans-serif'; g.fillText(String(plate || '').slice(0, 8), 256, 104, 470);
   // emblema redondo
   const cx = 44, cy = 212, r = 40; const q = g.createRadialGradient(cx - 10, cy - 12, 4, cx, cy, r); q.addColorStop(0, '#fff'); q.addColorStop(0.6, '#b8bcc2'); q.addColorStop(1, '#6b7078'); g.fillStyle = q; g.beginPath(); g.arc(cx, cy, r, 0, 7); g.fill(); g.fillStyle = B.color; g.beginPath(); g.arc(cx, cy, r * 0.8, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `italic 900 46px Arial, sans-serif`; g.fillText(B.mark, cx, cy + 3);
   // nome (personalizável)
   const t = String(mods.badge || spec.badge || spec.name).toUpperCase().slice(0, 18); g.font = 'italic 900 58px "Arial Black", Arial, sans-serif'; g.lineWidth = 7; g.strokeStyle = 'rgba(20,22,26,.9)'; g.strokeText(t, 300, 214, 400); const l = g.createLinearGradient(0, 190, 0, 240); l.addColorStop(0, '#fff'); l.addColorStop(1, '#9aa0a8'); g.fillStyle = l; g.fillText(t, 300, 214, 400);
-  if (!model._idTex) { model._idTex = new THREE.CanvasTexture(c); model._idTex.colorSpace = THREE.SRGBColorSpace; model._idTex.anisotropy = 4; } model._idTex.needsUpdate = true; return model._idTex;
+  if (!model._idTex) { model._idTex = new THREE.CanvasTexture(c); model._idTex.colorSpace = THREE.SRGBColorSpace; model._idTex.anisotropy = 4; } else model._idTex.dispose(); model._idTex.needsUpdate = true; return model._idTex;
 }
 function idGeometry(f, shape) {
   const P = [], U = [], I = [], add = (p, w, h, back, uv, lean = 0) => { const s = back ? -1 : 1, b = P.length / 3; for (const [x, y] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { P.push(p[0] + (x * w * s) / 2, p[1] + (y * h) / 2, p[2] - y * lean * s); U.push(lerp(uv[0], uv[2], (x + 1) / 2), lerp(uv[1], uv[3], (y + 1) / 2)); } I.push(b, b + 1, b + 2, b, b + 2, b + 3); };
@@ -94,13 +124,14 @@ const stockLivery = new Map();
 const hiddenMat = new THREE.MeshBasicMaterial({ color: 0x050608 }); hiddenMat.userData.shared = true;
 
 export class VehicleModel {
-  constructor(spec, color, plate, mods, eff = spec) {
+  constructor(spec, color, plate, mods, eff = spec, far = false) {
     this.spec = spec; this.plate = plate; this.mods = { ...defaultMods(), ...(mods || {}) }; this.color = color;
     this.root = new THREE.Group(); this.root.name = spec.name; this.level = -1; this.levels = []; this.dents = []; this.wheels = [];
     this.mat = makeCarMaterial({ physical: MODEL_QUALITY.physical }); this.u = this.mat.userData.u; this.glassMat = makeGlassMaterial(); this.idMat = new THREE.MeshStandardMaterial({ map: null, roughness: 0.4, metalness: 0.1, alphaTest: 0.4 });
     this.lights = { head: 0, brake: 0, reverse: 0, dash: 0, left: 0, right: 0 }; this.heavy = spec.style === 'truck' || spec.style === 'bus'; this.moto = spec.style === 'moto';
     this.lowerOffset = 0; this.pose = { pitch: 0, roll: 0, y: 0, door: 0, hood: 0, steer: 0 }; this.body = new THREE.Group(); this.root.add(this.body); this._points();
-    this.setColor(color); this.applyMods(this.mods, eff); this.setLevel(1);
+    this.setColor(color); this.applyMods(this.mods, eff); this.setLevel(far ? 2 : 1);
+    this.root.updateMatrixWorld = onlyShown;
   }
 
   /** Pontos de encaixe, calculados no nível leve (não depende de construir o detalhado). */
@@ -131,7 +162,18 @@ export class VehicleModel {
     if (this.levels[0]?.engine) this._engine(this.levels[0]); this._wheels(); this._livery(); this.refreshId(); this._neon(); this.refreshPose();
   }
 
-  refreshId() { this.idMat.map = idTexture(this); this.idMat.needsUpdate = true; }
+  refreshId() { this._idOld = true; if (this._near) this._id(); }
+  _id() { const big = this._show || this.level === 0; if (!this._idOld && (this._idBig || !big)) return; this._idOld = false; this._idBig = big; const had = this.idMat.map; this.idMat.map = idTexture(this); if (!had) this.idMat.needsUpdate = true; }
+  /** Texturas próprias do carro só ficam na memória de vídeo enquanto ele está perto. O Three.js as envia de novo se ele voltar. */
+  _textures(near) {
+    if (near) this._id(); if (near === !!this._near) return; this._near = near; if (!near) this._idTex?.dispose(); this._lines(near);
+  }
+  /** Vincos e frisos de fábrica: uma textura por modelo, dividida entre todos os carros iguais que estão perto. */
+  _lines(on) {
+    const S = this._stock; if (S?.used && (!on || S.key !== S.held.key)) { S.used = false; if (--S.held.refs === 0) { S.held.tex.dispose(); if (stockLivery.size > 8) stockLivery.delete(S.held.key); } S.held = null; }
+    if (!S || !S.key) return; if (!on) { this.u.uLivery.value = this._blank; return; } if (S.used) return;
+    let e = stockLivery.get(S.key); if (!e) { const c = newLiveryCanvas(MODEL_QUALITY.livery >= 2 ? 1 : 0.5); drawLivery(c.getContext('2d'), S.dims, null); stockLivery.set(S.key, (e = { key: S.key, tex: liveryTexture(c), refs: 0 })); } e.refs++; S.held = e; S.used = true; this.u.uLivery.value = e.tex;
+  }
   setPlate(p) { this.plate = p; this.refreshId(); }
 
   _livery() {
@@ -139,7 +181,8 @@ export class VehicleModel {
     const s = this.spec, f = this.f, zF = f.zF ?? s.L / 2, zR = f.zR ?? -s.L / 2, dims = { zMid: (zF + zR) / 2, zHalf: (zF - zR) / 2 + 0.02, W2: s.W / 2 + 0.06, H: s.H, f: noLines ? null : f, shape: SHAPES[s.style] || HEROES[s.hero]?.shape };
     this.u.uDims.value.set(dims.zMid, dims.zHalf, dims.W2, dims.H);
     if (this._ownLivery) { this._ownLivery.dispose(); this._ownLivery = null; }
-    if (!custom) { if (noLines) { this.u.uLivery.value = this._blank || (this._blank = this.u.uLivery.value); return; } const key = `${s.id}:${m.fenders}`; if (!stockLivery.has(key)) { const c = newLiveryCanvas(); drawLivery(c.getContext('2d'), dims, null); stockLivery.set(key, liveryTexture(half(c))); } this.u.uLivery.value = stockLivery.get(key); return; }
+    if (!this._blank) this._blank = this.u.uLivery.value; const S = this._stock || (this._stock = { used: false, held: null }); S.key = custom || noLines ? null : `${s.id}:${m.fenders}`; S.dims = dims;
+    if (!custom) { this.u.uLivery.value = S.used && S.held.key === S.key ? S.held.tex : this._blank; this._lines(!!this._near); return; } this._lines(false);
     const c = this._canvas || (this._canvas = newLiveryCanvas()); drawLivery(c.getContext('2d'), dims, m); this._ownLivery = liveryTexture(c); this.u.uLivery.value = this._ownLivery;
   }
 
@@ -153,20 +196,31 @@ export class VehicleModel {
   _wheels() {
     const s = this.spec, m = this.mods, eff = this.eff, tw = tire(s) * (1 + 0.1 * m.fenders + 0.05 * m.stance + 0.05 * m.tireW), style = m.rims || DEFAULT_RIM[s.style] || (s.id === 'cobra1000' ? 3 : 1), mk = m.tireMark || 0, stock = this.heavy || this.moto, axles = this._axles || (this._axles = this._probeSrc().axles || [{ z: s.wheelBase / 2, front: true }, { z: -s.wheelBase / 2, front: false }]);
     if (rimData === undefined && conceptReady()) rimData = conceptRim();
-    const key = `${style}:${m.rimSize}:${tw.toFixed(3)}:${eff.track}:${this.hiQ}:${mk}:${m.suspension}`; if (this._wheelKey === key) return; this._wheelKey = key;
+    const key = `${style}:${m.rimSize}:${tw.toFixed(3)}:${eff.track}:${this.hiQ}:${mk}:${m.suspension}`; if (this._wheelKey === key) return; this._wheelKey = key; if (this.levels[2]) { this._drop(this.levels[2]); this.levels[2] = null; if (this.level === 2) { this.level = -1; this._redo = true; } }
     for (const w of this.wheels) this.root.remove(w.pivot); this.wheels = [];
     const hw = s.hero && !m.rims ? HEROES[s.hero].wheel : null; // roda original das carrocerias realistas
-    const g2 = hw ? buildHeroWheel(s.wheelR, tw, hw, m.rimSize, this.hiQ, mk) : buildWheel(s.wheelR, tw, style, stock ? 0 : m.rimSize, this.hiQ, rimData || null, mk), g1 = hw ? buildHeroWheel(s.wheelR, tw, hw, m.rimSize, 1, mk) : buildWheel(s.wheelR, tw, style === 8 ? 1 : style, stock ? 0 : m.rimSize, 1, null, mk), sides = this.moto ? [0] : [1, -1];
+    const hiQ = this.hiQ, inc = stock ? 0 : m.rimSize, wheel = (q) => (hw ? buildHeroWheel(s.wheelR, tw, hw, m.rimSize, q === 2 ? hiQ : q, q ? mk : 0) : buildWheel(s.wheelR, tw, style === 8 && q < 2 ? 1 : style, inc, q === 2 ? hiQ : q, q === 2 ? rimData || null : null, q ? mk : 0)), sides = this.moto ? [0] : [1, -1];
+    this._wheelSet = { key, hi: () => wheel(2), mid: () => wheel(1), far: () => wheel(0).wheel };
     const half = s.W / 2, tr = this.moto ? 0 : s.model === 'concept' ? half * 0.965 - tw * 0.5 + 0.02 * m.stance + 0.03 * m.fenders : this.heavy ? half - tw * 0.5 + 0.018   : half - tw * 0.5 - (s.hero ? HEROES[s.hero].wheel.inset ?? 0.012 : 0.035) + (0.018 * m.stance + 0.03 * m.fenders);
     for (const ax of axles) for (const side of sides) {
       const pivot = new THREE.Group(), tilt = new THREE.Group(), spin = new THREE.Group(); pivot.position.set(side * tr, s.wheelR, ax.z); pivot.add(tilt); tilt.add(spin); pivot.rotation.order = 'YXZ';
-      const hi = new THREE.Mesh(g2.wheel, this.mat), mid = new THREE.Mesh(g1.wheel, this.mat); if (side < 0) { hi.rotation.y = mid.rotation.y = Math.PI; } hi.castShadow = mid.castShadow = true; spin.add(hi, mid);
-      if (ax.dual) for (const o of [hi, mid]) o.position.x = -side * 0.0; let cal = null; if (!this.heavy) { cal = new THREE.Mesh(g2.caliper, this.mat); if (this.moto) cal.position.x = 0.07; tilt.add(cal); cal.rotation.x = ax.front ? Math.PI * 0.95 : 0.1; }
-      if (ax.dual) { const d = new THREE.Mesh(g1.wheel, this.mat); d.position.x = -side * 0.36; if (side < 0) d.rotation.y = Math.PI; spin.add(d); }
-      this.root.add(pivot); this.wheels.push({ pivot, tilt, spin, hi, mid, caliper: cal, front: ax.front, side, z: ax.z, baseY: s.wheelR, xi: tr - tw / 2 });
+      this.root.add(pivot); this.wheels.push({ pivot, tilt, spin, hi: null, mid: null, caliper: null, dual: !!ax.dual, front: ax.front, side, z: ax.z, baseY: s.wheelR, xi: tr - tw / 2 });
     }
     this._springsOff(); this._springs();
-    this._lvlVis();
+    this._lvlVis(); if (this._redo) { this._redo = false; this.setLevel(2); }
+  }
+  /** As malhas das rodas nascem quando o nível de detalhe que as usa aparece pela primeira vez. */
+  _wheelParts(n) {
+    if (n > 1 || n < 0 || !this.wheels.length || this.wheels[0][n ? 'mid' : 'hi']) return; const S = this._wheelSet, g = n ? S.mid() : S.hi(), add = (w, geo, to) => { const o = new THREE.Mesh(geo, this.mat); to.add(o); return o; };
+    for (const w of this.wheels) {
+      const o = (w[n ? 'mid' : 'hi'] = add(w, g.wheel, w.spin)); o.castShadow = true; if (w.side < 0) o.rotation.y = Math.PI;
+      if (w.dual && !w.twin) { w.twin = add(w, S.mid().wheel, w.spin); w.twin.position.x = -w.side * 0.36; if (w.side < 0) w.twin.rotation.y = Math.PI; }
+      if (!n && !this.heavy) { const c = (w.caliper = add(w, g.caliper, w.tilt)); if (this.moto) c.position.x = 0.07; c.rotation.x = w.front ? Math.PI * 0.95 : 0.1; }
+    }
+  }
+  /** Rodas simples, paradas, para entrar na malha do carro visto de longe. */
+  _farWheels() {
+    const s = this.spec, m = this.mods, F = this._wheelSet, y0 = this.lowerOffset; return { key: `${F.key}:${y0.toFixed(3)}`, stock: !m.rims && !m.rimSize && !m.tireMark && !m.tireW && !m.stance && !m.fenders && !y0, parts: () => { const g = F.far(), out = []; for (const w of this.wheels) { const M = new THREE.Matrix4().makeRotationY(w.side < 0 ? Math.PI : 0).setPosition(w.pivot.position.x, s.wheelR - y0, w.z); out.push({ geo: g, m: M }); if (w.dual) out.push({ geo: g, m: M.clone().setPosition(w.pivot.position.x - w.side * 0.36, s.wheelR - y0, w.z) }); } return out; } };
   }
   /** Molas, amortecedores e braços visíveis: só no carro que o jogador dirige e no da vitrine, e só de perto. */
   setSusp(on) { on = !!on && MODEL_QUALITY.hiQ > 1; if (this._susp === on) return; this._susp = on; if (!on && !this._show) this._springsOff(); else this._springs(); }
@@ -186,7 +240,7 @@ export class VehicleModel {
   _drop(l) { if (!l) return; for (const g of l.own) g.dispose(); this.body.remove(l.group); this.root.remove(l.group); release(l.entry); l.idGeo?.dispose(); }
 
   _build(n) {
-    const q = [this.hiQ, 1, 0][n], e = bodyFor(this.spec, kitOf(this.mods), q), g = new THREE.Group(), l = { group: g, entry: e, own: [], meshes: {} }, P = e.src.points, mesh = (name, parent, mat = this.mat, cast = true) => { if (!e.geo[name]) return null; const m = new THREE.Mesh(e.geo[name], mat); m.castShadow = cast; m.receiveShadow = true; parent.add(m); l.meshes[name] = m; return m; };
+    const q = [this.hiQ, 1, 0][n], e = bodyFor(this.spec, kitOf(this.mods), q, n === 2 ? this._farWheels() : null), g = new THREE.Group(), l = { group: g, entry: e, own: [], meshes: {} }, P = e.src.points, mesh = (name, parent, mat = this.mat, cast = true) => { if (!e.geo[name]) return null; const m = new THREE.Mesh(e.geo[name], mat); m.castShadow = cast; m.receiveShadow = true; parent.add(m); l.meshes[name] = m; return m; };
     mesh('body', g); const gl = mesh('glass', g, this.glassMat, false); if (gl) gl.renderOrder = 3;
     if (n < 2) { l.idGeo = idGeometry(e.src.f, e.src.shape); const id = new THREE.Mesh(l.idGeo, this.idMat); g.add(id); }
     if (e.geo.door) { const piv = e.src.doorAt || P.door, dg = new THREE.Group(); dg.position.set(...piv); g.add(dg); const o = e.src.doorAt ? [0, 0, 0] : [-piv[0], -piv[1], -piv[2]]; for (const [nm, mt] of [['door', this.mat], ['doorGlass', this.glassMat]]) { const m = mesh(nm, dg, mt, nm === 'door'); if (m) { m.position.set(...o); if (nm !== 'door') m.renderOrder = 3; m.userData.off = piv; } } l.door = dg; }
@@ -200,7 +254,7 @@ export class VehicleModel {
   /** Na vitrine há um carro só: ele usa sempre o detalhe máximo (portas e capô que abrem), em qualquer aparelho. */
   get hiQ() { return this._show ? 2 : MODEL_QUALITY.hiQ; }
   showcase(on) {
-    const was = this.hiQ; this._show = !!on; if (on) this._springs(); else if (!this._susp) this._springsOff(); if (this.hiQ === was || !this.levels[0]) { this.refreshPose(); return; } const lv = this.level; this._drop(this.levels[0]); this.levels[0] = null; this.level = -1; this.setLevel(Math.max(0, lv)); this._wheels(); this._lvlVis(); this.refreshPose();
+    const was = this.hiQ; this._show = !!on; if (this._near) this._id(); if (on) this._springs(); else if (!this._susp) this._springsOff(); if (this.hiQ === was || !this.levels[0]) { this.refreshPose(); return; } const lv = this.level; this._drop(this.levels[0]); this.levels[0] = null; this.level = -1; this.setLevel(Math.max(0, lv)); this._wheels(); this._lvlVis(); this.refreshPose();
   }
 
   /** 0 perto, 1 médio, 2 longe, 3 invisível. Constrói sob demanda. Devolve true se construiu. */
@@ -208,7 +262,13 @@ export class VehicleModel {
     if (n === this.level) return false; let built = false; if (n < 3 && !this.levels[n]) { this.levels[n] = this._build(n); built = true; }
     this.level = n; this._lvlVis(); if (this._probe && this.levels[1]) { release(this._probe); this._probe = null; } this.refreshPose(); return built;
   }
-  _lvlVis() { const n = this.level; this.root.visible = n < 3; for (let i = 0; i < 3; i++) if (this.levels[i]) this.levels[i].group.visible = i === n; for (const w of this.wheels) { w.hi.visible = n === 0; w.mid.visible = n !== 0; if (w.caliper) w.caliper.visible = n === 0; if (w.spring) w.spring.visible = w.arm.visible = n === 0; } const l = this.levels[n]; this.steering = l?.steer || null; this.clusterMesh = l?.cluster || null; this.screenMesh = l?.screen || null; }
+  /** Monta um nível antes da hora, com o jogo parado, para a troca depois ser instantânea. Devolve true se havia o que montar. */
+  prepare(n) { if (this.levels[n]) return false; this.levels[n] = this._build(n); return true; }
+  _lvlVis() { const n = this.level; this._wheelParts(n); this._textures(n < 2 && n >= 0); this.root.visible = n < 3; for (let i = 0; i < 3; i++) if (this.levels[i]) this.levels[i].group.visible = i === n; for (const w of this.wheels) { w.pivot.visible = n < 2; if (w.hi) w.hi.visible = n === 0; if (w.mid) w.mid.visible = n === 1; if (w.caliper) w.caliper.visible = n === 0; if (w.spring) w.spring.visible = w.arm.visible = n === 0; } const l = this.levels[n]; this.steering = l?.steer || null; this.clusterMesh = l?.cluster || null; this.screenMesh = l?.screen || null; }
+  /** Bem longe, troca a malha do nível 2 pela silhueta (uns 700 triângulos em vez de 5 mil). */
+  setTiny(on) {
+    const l = this.levels[2], m = l?.meshes.body; if (!m || !!l.full === on) return; if (on) { l.full = m.geometry; m.geometry = l.entry.geo.tiny ||= clusterGeo(l.entry.geo.body, this.heavy ? 0.34 : this.moto ? 0.1 : 0.2); } else { m.geometry = l.full; l.full = null; }
+  }
   setInstruments(cl, sc) { const l = this.levels[0]; if (l?.cluster) l.cluster.material = cl || hiddenMat; if (l?.screen) l.screen.material = sc || hiddenMat; }
 
   refreshPose() {
@@ -226,13 +286,13 @@ export class VehicleModel {
     if (l.engine) l.engine.geometry = g; else { l.engine = new THREE.Mesh(g, this.mat); l.engine.castShadow = l.engine.receiveShadow = true; l.group.add(l.engine); }
   }
 
-  setLights(o) { const L = Object.assign(this.lights, o), u = this.u; u.uL.value.set(L.head, L.brake, L.reverse, L.dash); u.uSig.value.set(L.left, L.right); }
+  setLights(o) { const L = Object.assign(this.lights, o), u = this.u, k = Settings.light(1, 0.45); u.uL.value.set(L.head * k, L.brake * k, L.reverse * k, L.dash); u.uSig.value.set(L.left * (0.4 + 0.6 * k), L.right * (0.4 + 0.6 * k)); }
 
   // -------------------------------------------------------------- amassados
   /** Amassa a carroceria: ponto e direção no espaço do veículo; depth em metros. */
   deform(x, y, z, nx, nz, depth, r = 0.55) {
     depth = Math.min(depth, 0.2); if (depth < 0.012) return; const near = this.dents.filter((d) => Math.hypot(d.x - x, d.z - z) < 0.45).reduce((a, d) => a + d.depth, 0); depth = Math.min(depth, 0.3 - near); if (depth < 0.01) return;
-    const d = { x: +x.toFixed(2), y: +y.toFixed(2), z: +z.toFixed(2), nx: +nx.toFixed(2), nz: +nz.toFixed(2), depth: +depth.toFixed(3), r }; if (this.dents.length > 28) this.dents.shift(); this.dents.push(d); for (const l of this.levels) if (l) this._dent(l, d);
+    const d = { x: +x.toFixed(2), y: +y.toFixed(2), z: +z.toFixed(2), nx: +nx.toFixed(2), nz: +nz.toFixed(2), depth: +depth.toFixed(3), r }; if (this.dents.length > 28) this.dents.shift(); this.dents.push(d); this.setTiny(false); for (const l of this.levels) if (l) this._dent(l, d);
   }
   _dent(l, d) {
     for (const nm of ['body', 'glass', 'door', 'doorGlass', 'hood']) { const m = l.meshes[nm]; if (!m) continue; const off = m.userData.off && l.entry.src.doorAt ? m.userData.off : [0, 0, 0]; let g = m.geometry; if (g.userData.shared) { g = g.clone(); g.userData = {}; m.geometry = g; l.own.push(g); }
@@ -241,13 +301,23 @@ export class VehicleModel {
       if (hit) { P.needsUpdate = true; N.needsUpdate = true; } }
   }
   setDamage(k) { this.u.uDamage.value = k; this.glassMat.userData.crack.value = clamp((k - 0.35) * 1.8, 0, 1); }
-  repair() { this.dents = []; this.setDamage(0); for (const l of this.levels) if (l) { for (const nm in l.meshes) if (l.entry.geo[nm]) l.meshes[nm].geometry = l.entry.geo[nm]; for (const g of l.own) g.dispose(); l.own = []; } }
+  repair() { this.setTiny(false); this.dents = []; this.setDamage(0); for (const l of this.levels) if (l) { for (const nm in l.meshes) if (l.entry.geo[nm]) l.meshes[nm].geometry = l.entry.geo[nm]; for (const g of l.own) g.dispose(); l.own = []; } }
 
-  dispose() { for (const l of this.levels) this._drop(l); if (this._probe) release(this._probe); this.mat.dispose(); this.glassMat.dispose(); this.idMat.dispose(); this._idTex?.dispose(); this._ownLivery?.dispose(); this.neon?.geometry.dispose(); this.neon?.material.dispose(); }
+  dispose() { this._lines(false); for (const l of this.levels) this._drop(l); if (this._probe) release(this._probe); this.mat.dispose(); this.glassMat.dispose(); this.idMat.dispose(); this._idTex?.dispose(); this._ownLivery?.dispose(); this.neon?.geometry.dispose(); this.neon?.material.dispose(); }
 }
 /** Cor da luz dos faróis: branca, amarela, azulada. */
 /** Cor de bancos e detalhes quando o dono não escolheu outra. */
 const INTERIOR = { hatch: 0x34373c, hothatch: 0x1c1d20, van: 0xa08a63, sedan: 0x4a4e55, limo: 0x9a7448, suv: 0x5a4632, jeep: 0x3a3d33, pickup: 0x47423a, sport: 0x7a1518, muscle: 0x1b1b1d, classic: 0x8a5a2b, midus: 0x8c1a1a, driftcoupe: 0x23252a, rotor: 0x1b1b1d, rally: 0x1b3a7a, gt: 0x2a2b2f, gtr: 0x1c1d21, gol: 0x24272d, mustang: 0x1d1e22, huracan: 0x1c1c20, carrera: 0x231f1e, rearcoupe: 0x6b3a22, fastback: 0x8a7a66, berlinetta: 0x8c1a1a, supercar: 0x26272b, hyper: 0x1d1d20, ev: 0xb9b4aa, truck: 0x30343b, bus: 0x1f4e8c, moto: 0x1a1a1a };
 const COLAX = new THREE.Vector3(0, 0.3694, -0.9293).normalize();
-function half(c) { if (MODEL_QUALITY.livery >= 2) return c; const o = document.createElement('canvas'); o.width = c.width / 2; o.height = c.height / 2; const g = o.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, o.width, o.height); return o; }
-export function buildVehicleModel(spec, color, plate, mods, eff) { return new VehicleModel(spec, color, plate, mods, eff); }
+export function buildVehicleModel(spec, color, plate, mods, eff, far) { return new VehicleModel(spec, color, plate, mods, eff, far); }
+
+/** Posições no mundo só do que está à mostra: cada carro tem dezenas de peças dos outros níveis de detalhe esperando escondidas. */
+function onlyShown() {
+  if (this.matrixAutoUpdate) this.updateMatrix(); this.parent ? this.matrixWorld.multiplyMatrices(this.parent.matrixWorld, this.matrix) : this.matrixWorld.copy(this.matrix); this.matrixWorldNeedsUpdate = false; if (this.visible) shown(this);
+}
+function shown(o) { for (const c of o.children) { if (!c.visible) continue; if (c.matrixAutoUpdate) c.updateMatrix(); c.matrixWorld.multiplyMatrices(o.matrixWorld, c.matrix); c.matrixWorldNeedsUpdate = false; if (c.children.length) shown(c); } }
+
+/** Deixa prontas as malhas de um modelo (médio e longe), para ele entrar no trânsito sem engasgo. Devolve false se já estavam prontas. */
+export function warmModel(spec) { if (warm.has(spec.id)) return false; warm.add(spec.id); const m = new VehicleModel(spec, 0xffffff, '', {}, spec, true); m.setTiny(true); m.dispose(); return true; }
+const warm = new Set();
+export const isWarm = (id) => warm.has(id);

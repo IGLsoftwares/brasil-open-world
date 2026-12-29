@@ -7,7 +7,7 @@ import { indoorLight } from './worldLight.js';
 import { MeshBatch } from '../world/MeshBatch.js';
 import { CarGround } from './CarGround.js';
 import { PlanarReflection } from './PlanarReflection.js';
-import { pbrSet, tex } from './assets.js';
+import { pbrSet, tex, holdTextures } from './assets.js';
 import { damp } from '../core/MathUtils.js';
 
 /**
@@ -104,7 +104,7 @@ export class Showroom {
 
   /** Abre o ambiente com um carro do mundo (volta para a cidade ao fechar) ou só de exposição. */
   open(kind, v = null, temp = false) {
-    this._init(); if (this.kind) this.close(); this.kind = kind; this.liftY = 0; this.liftOn = false; if (kind === 'oficina') this.scene.add(this._lift()); else if (this.lift) this.scene.remove(this.lift); for (const k in this.rooms) this.scene.remove(this.rooms[k]); const R = this._room(kind); this.scene.add(R); this.refl.hidden = [R.userData.floor, this.ground.shadow, this.ground.light]; this.refl.enabled = !!this.g.settings.effect('reflections'); this.refl.scale = 0.5; const s = this.g.renderer.getDrawingBufferSize(new THREE.Vector2()); this.refl.setSize(s.x, s.y);
+    this._init(); if (this.kind) this.close(); this.kind = kind; this.liftY = 0; this.liftOn = false; if (kind === 'oficina') this.scene.add(this._lift()); else if (this.lift) this.scene.remove(this.lift); for (const k in this.rooms) this.scene.remove(this.rooms[k]); const R = this._room(kind); this.scene.add(R); holdTextures((this.held = R), true); this.refl.hidden = [R.userData.floor, this.ground.shadow, this.ground.light]; this.refl.enabled = !!this.g.settings.effect('reflections'); this.refl.scale = 0.5; const s = this.g.renderer.getDrawingBufferSize(new THREE.Vector2()); this.refl.setSize(s.x, s.y);
     this.setVehicle(v, temp); this.g.cam.startOrbit({ target: [0, 0.7, 0], yaw: 0.72, pitch: 0.2, dist: 6.6, min: 0.9, max: 9, auto: true, floor: 0.16, room: { w: 8.1, d: 9.2, h: 5.85, floor: 0.16 } }); this.view('geral');
   }
   setVehicle(v, temp = false) {
@@ -124,7 +124,7 @@ export class Showroom {
     const o = this.g.cam.orbit; if (o && f.pitch < 0 && !this.canLift) o.p = 0.03;
   }
   resize(w, h) { this.refl?.setSize(w, h); }
-  close() { if (!this.kind) return; this._drop(); this.bench?.close(); this.bench = null; this.kind = null; this.g.cam.endOrbit(); }
+  close() { if (!this.kind) return; this._drop(); this.bench?.close(); this.bench = null; this.kind = null; holdTextures(this.held, false); this.g.cam.endOrbit(); }
   /** Troca o carro pela bancada de motor (e volta). */
   setBench(b) { if (this.bench === b) return; if (this.bench) this.scene.remove(this.bench.root); this.bench = b; if (b) this.scene.add(b.root); if (this.v) this.v.object.visible = !b; this._liftPose(); if (!b) this.view('geral'); }
 

@@ -25,29 +25,43 @@ export class Vehicle {
     this.mods = { ...defaultMods(), ...(opts.mods || {}) };
     this.setup = { ...(opts.setup || {}) };
     this._resolve();
-    this.locked = !!opts.locked; // carro de exposição da concessionária
-    this.traffic = false; // controlado pela IA do trânsito
-    this.id = opts.id || `v${nextId++}-${spec.id}`;
     this.color = opts.color ?? 0xcccccc;
     this.plate = opts.plate;
-    this.owned = !!opts.owned;
-    this.hand = opts.hand ?? null; // o jogador troca as marchas? null = padrão das Configurações
-    this.model = buildVehicleModel(spec, this.color, this.plate, this.mods, this.spec);
+    this.model = buildVehicleModel(spec, this.color, this.plate, this.mods, this.spec, opts.far);
     this.object = this.model.root;
     this.object.name = `Veículo ${spec.name}`;
     this.object.rotation.order = 'YXZ';
+    this.radius = spec.W / 2;
+    this.lampRate = lampKind(spec).rate;
+    this._start(opts);
+  }
 
-    this.pos = new THREE.Vector3(opts.x || 0, 0, opts.z || 0);
+  /**
+   * Reaproveita este carro do trânsito como se fosse outro do mesmo modelo: cor, lugar e estado novos, sem criar
+   * nem destruir malhas, texturas e materiais. A placa continua a mesma (redesenhá-la custaria um envio à placa de vídeo).
+   */
+  recycle(opts) {
+    if (this.model.dents.length) this.model.repair();
+    this.color = opts.color ?? this.color; this.model.setColor(this.color); this._L = null; this.racer = this.testDrive = this.ai = null; this._start(opts); return this;
+  }
+
+  /** Estado inicial, de um carro novo ou reaproveitado. */
+  _start(opts) {
+    this.locked = !!opts.locked; // carro de exposição da concessionária
+    this.traffic = false; // controlado pela IA do trânsito
+    this.id = opts.id || `v${nextId++}-${this.baseSpec.id}`;
+    this.owned = !!opts.owned;
+    this.hand = opts.hand ?? null; // o jogador troca as marchas? null = padrão das Configurações
+    (this.pos ||= new THREE.Vector3()).set(opts.x || 0, 0, opts.z || 0);
     this.heading = opts.heading || 0;
-    this.vel = new THREE.Vector2(0, 0); // (x, z) no mundo
+    (this.vel ||= new THREE.Vector2()).set(0, 0); // (x, z) no mundo
     this.steer = 0;
-    this.fuel = opts.fuel ?? spec.fuelCap * 0.7;
+    this.fuel = opts.fuel ?? this.baseSpec.fuelCap * 0.7;
     this.controls = { throttle: 0, brake: 0, steer: 0, handbrake: false, nitro: false, launch: false, clutch: 0, analog: false };
     this.driver = null;
     this.phys = null;
     this.engineOn = false;
     this.lightsMode = opts.lightsMode || 'auto'; // auto | on | high | off
-    this.lampRate = lampKind(spec).rate;
     this.signal = 0; // -1 direita, 1 esquerda, 2 alerta
     this.headlightsOn = this.braking = this.reversing = false;
     this.rpm = 0; this.gear = 'N'; this.slip = 0; this.boost = 0; this.temp = opts.temp ?? 60;
@@ -70,7 +84,6 @@ export class Vehicle {
     this._dirtShown = -1;
     this._updateVisuals(0, 0, { night: 0 });
     this._sync();
-    this.radius = spec.W / 2;
   }
 
   _resolve() {
@@ -133,9 +146,9 @@ export class Vehicle {
 
   /** Círculos de colisão ao longo da carroceria (coordenadas do mundo). */
   circles(out = []) {
-    out.length = 0;
     const s = this.spec, r = s.W / 2, n = Math.max(1, Math.round((s.L / s.W) * 1.25)), fx = Math.sin(this.heading), fz = Math.cos(this.heading), span = s.L / 2 - r * 0.92;
-    for (let i = 0; i < n; i++) { const t = n === 1 ? 0 : -span + (2 * span * i) / (n - 1); out.push({ x: this.pos.x + fx * t, z: this.pos.z + fz * t, r, t }); }
+    for (let i = 0; i < n; i++) { const t = n === 1 ? 0 : -span + (2 * span * i) / (n - 1), o = out[i] || (out[i] = { x: 0, z: 0, r: 0, t: 0 }); o.x = this.pos.x + fx * t; o.z = this.pos.z + fz * t; o.r = r; o.t = t; }
+    out.length = n;
     return out;
   }
 

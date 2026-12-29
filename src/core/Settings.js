@@ -17,7 +17,7 @@ export const QUALITY_PRESETS = {
     rainDrops: 350,
     envMap: false,
     antialias: false,
-    vehicleLod: { hiDist: 0, midDist: 26, lowDist: 210, hiQ: 1, physical: false, livery: 0.5 },
+    vehicleLod: { hiDist: 0, midDist: 26, tinyDist: 62, lowDist: 210, hiQ: 1, physical: false, livery: 0.5 },
     trees: 0.5,
   },
   media: {
@@ -32,7 +32,7 @@ export const QUALITY_PRESETS = {
     rainDrops: 900,
     envMap: true,
     antialias: false,
-    vehicleLod: { hiDist: 16, midDist: 60, lowDist: 300, hiQ: 1, physical: false, livery: 1 },
+    vehicleLod: { hiDist: 16, midDist: 60, tinyDist: 120, lowDist: 300, hiQ: 1, physical: false, livery: 1 },
     trees: 0.8,
   },
   alta: {
@@ -47,7 +47,7 @@ export const QUALITY_PRESETS = {
     rainDrops: 1600,
     envMap: true,
     antialias: true,
-    vehicleLod: { hiDist: 26, midDist: 95, lowDist: 420, hiQ: 2, physical: true, livery: 1 },
+    vehicleLod: { hiDist: 26, midDist: 95, tinyDist: 200, lowDist: 420, hiQ: 2, physical: true, livery: 1 },
     trees: 1,
   },
   ultra: {
@@ -62,7 +62,7 @@ export const QUALITY_PRESETS = {
     rainDrops: 2600,
     envMap: true,
     antialias: true,
-    vehicleLod: { hiDist: 42, midDist: 150, lowDist: 700, hiQ: 2, physical: true, livery: 2 },
+    vehicleLod: { hiDist: 42, midDist: 150, tinyDist: 320, lowDist: 700, hiQ: 2, physical: true, livery: 2 },
     trees: 1,
   },
 };
@@ -114,6 +114,7 @@ export function defaultSettings() {
     vibration: true,
     streets: 'realista', // realista | molhado | espelhado
     look: LOOK,
+    glow: 'suave', // clarão das luzes à noite: suave | media | forte
     hud: { minimap: true, dash: true, tips: true, telemetry: false },
     keys: {}, // teclas remapeadas: { ação: [códigos] }
     wheel: null, // volante calibrado: { id, steer, throttle, brake, clutch, buttons }
@@ -161,6 +162,11 @@ class SettingsStore {
 
   /** Tamanho do mapa de sombras: 0 = sem sombras. */
   get shadowSize() { const v = this.data.shadows, p = this.preset; return v === 'off' ? 0 : v === 'simples' ? 1024 : v === 'nitidas' ? Math.max(2048, p.shadowMapSize) : p.shadows ? p.shadowMapSize : 0; }
+
+  /** Força do clarão de faróis, postes, lanternas e letreiros: 0 = quase sem halo, 1 = o brilho forte da versão 0.9. */
+  get glow() { return { suave: 0.12, media: 0.5, forte: 1 }[this.data.glow] ?? 0.12; }
+  /** Valor de uma luz conforme essa escolha: `low` é a fração que sobra com o brilho no mínimo. */
+  light(v, low) { return v * (low + (1 - low) * this.glow); }
 
   /** Efeito ativo considerando o preset e a escolha do jogador. */
   effect(name) {

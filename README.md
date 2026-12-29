@@ -3,7 +3,7 @@
 Jogo 3D de carros para navegador, em **Nova Aurora**, uma cidade brasileira fictícia: corridas de rua, arrancadas, drift e personalização. A cidade é o cenário. HTML5, CSS3, JavaScript em módulos ES e
 Three.js (WebGL 2). Roda em computador e celular.
 
-**Versão 0.9.** O andamento das etapas de realismo está em [PROGRESSO.md](PROGRESSO.md). A seção "O que ainda não existe" diz o que falta do plano.
+**Versão 0.9.1.** O andamento das etapas de realismo está em [PROGRESSO.md](PROGRESSO.md). A seção "O que ainda não existe" diz o que falta do plano.
 
 ## Como executar
 
@@ -89,11 +89,12 @@ freio, ABS, turbo, troca de marcha e o vento de postes e carros que passam.
 **Interface:** menu, GPS com rota, mapa grande, telemetria, painel do carro, celular, cinco rádios, português, inglês e espanhol, tamanho do
 texto, legendas de sons, ajudas de direção, vibração.
 
-**Gráficos:** texturas PBR, instanciamento, reflexo planar nas ruas e no mar, sonda cúbica para prédios e carros, janelas e letreiros
-emissivos com bloom, ar volumétrico, sombras de contato, mapeamento tonal com exposição que se adapta, marcas de pneu e grão de filme. Níveis Baixa, Média, Alta e Ultra.
+**Gráficos:** texturas PBR, instanciamento, reflexo do mar, sonda cúbica para prédios e carros, janelas e letreiros
+emissivos com brilho baixo, sombras de contato, mapeamento tonal com exposição que se adapta, marcas de pneu e grão de filme. Níveis Baixa, Média, Alta e Ultra. Espelho da rua e luz volumétrica existem, bem fracos e desligados de fábrica; *Força das luzes* regula o clarão da noite.
 
 **Desempenho:** na primeira vez o jogo escolhe a qualidade pelo aparelho e, se o FPS cair, reduz por um tempo resolução, sombras, reflexos e trânsito. A cidade é dividida em setores:
-o que está longe, fora da câmera ou tapado por prédios não é desenhado. Regiões, texturas e modelos pesados chegam depois do menu. `F3` mostra FPS, tempos, memória e o que limita.
+o que está longe, fora da câmera ou tapado por prédios não é desenhado. Regiões, texturas e modelos pesados chegam depois do menu.
+Carro distante vira uma malha só e, bem longe, uma silhueta de mil triângulos. A textura só fica em tamanho cheio perto da câmera e encolhe quando se vai embora. Carros do trânsito, partículas e marcas de pneu são reaproveitados. `F3` mostra FPS, tempos, memória e o que limita.
 
 **Salvamento** no navegador (IndexedDB), automático a cada 90 s, com conversão de partidas das versões anteriores.
 

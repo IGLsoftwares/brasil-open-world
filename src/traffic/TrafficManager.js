@@ -10,11 +10,14 @@
  *  - reduz nas curvas e mantém distância do veículo da frente (modelo IDM simplificado);
  *  - para para o jogador e para outros carros; buzina se ficar bloqueado;
  *  - conduz por "perseguição pura" (pure pursuit) com as mesmas entradas de um jogador.
+ * Quem sai de cena não é destruído: fica guardado e volta depois com outra cor (ver VehicleManager.park).
  * Os carros nascem e somem num raio ao redor do jogador (carregamento por região);
  * a quantidade segue a configuração "Trânsito" (desligado a muito).
  */
 import { CITY, roadCenter } from '../world/CityLayout.js';
 import { clamp, mulberry32 } from '../core/MathUtils.js';
+import { VEHICLE_SPECS } from '../vehicles/VehicleSpecs.js';
+import { warmModel, isWarm } from '../vehicles/VehicleModel.js';
 
 export const TRAFFIC_LEVELS = { desligado: 0, baixo: 4, medio: 8, alto: 14, muito: 22 };
 const LANE = 2.4;
@@ -27,7 +30,6 @@ const FLEET = [
   ['popi', 26], ['aurora', 18], ['praiana', 14], ['serra', 9], ['trilha', 5], ['tropeiro', 8], ['cobra', 8], ['popit', 3], ['presidente', 3],
   ['bisao69', 1.5], ['kazek', 1.5], ['rally', 1.5], ['rotor', 1], ['turismo', 1.5], ['faisca', 1.5], ['bisao', 1.5], ['aguia', 1], ['kaze', 1], ['falke', 1], ['raio', 0.4], ['saetta', 0.4],
 ];
-const FLEET_SUM = FLEET.reduce((s, f) => s + f[1], 0);
 const COLORS = [0xf5f5f5, 0x1d1d1f, 0x9aa0a6, 0x6c757d, 0xc62828, 0x1565c0, 0xd4d4d4, 0x2e3b4e, 0x8d6e63, 0x2e7d32, 0xf9a825];
 
 const right = (d) => ({ x: -d.z, z: d.x }); // lado direito de uma direção (x leste, z sul)
@@ -39,6 +41,7 @@ export class TrafficManager {
     this.signals = signals;
     this.settings = settings;
     this.cars = [];
+    this.ready = []; // modelos da frota com a malha pronta
     this.rng = mulberry32(99);
     this.spawnTimer = 0;
     this.aiTimer = 0;
@@ -52,9 +55,17 @@ export class TrafficManager {
   }
 
   _pickType() {
-    let r = this.rng() * FLEET_SUM;
-    for (const [t, w] of FLEET) if ((r -= w) <= 0) return t;
-    return 'popi';
+    // com o depósito cheio, quase sempre volta um carro que já existe
+    const P = this.vehicles.pool; if (P.length && P.length >= this.vehicles.poolMax && this.rng() < 0.9) return P[Math.floor(this.rng() * P.length)].baseSpec.id;
+    // só entram modelos com a malha já pronta: montar uma no meio do trânsito daria um engasgo
+    const L = this.ready.length ? this.ready : FLEET; let r = this.rng() * L.reduce((s, f) => s + f[1], 0);
+    for (const [t, w] of L) if ((r -= w) <= 0) return t;
+    return L[0][0];
+  }
+
+  /** Prepara a malha do próximo modelo da frota. Chamado no carregamento e com o jogo parado. Devolve false quando acabou. */
+  prepare() {
+    const f = FLEET.find((q) => !isWarm(q[0])); if (!f) return false; warmModel(VEHICLE_SPECS[f[0]]); this.ready.push(f); return true;
   }
 
   /** Ponto da faixa (em mundo) para quem segue a direção d na via que passa pelo nó. */
@@ -119,7 +130,7 @@ export class TrafficManager {
       if (dist < SPAWN_MIN || dist > SPAWN_MAX) continue;
       if (this.vehicles.vehicles.some((v) => Math.abs(v.pos.x - p.x) < 14 && Math.abs(v.pos.z - p.z) < 14)) continue;
       const type = this._pickType();
-      const v = this.vehicles.spawn(type, { x: p.x, z: p.z, heading: Math.atan2(d.x, d.z), color: COLORS[Math.floor(this.rng() * COLORS.length)], fuel: 40, dirt: this.rng() * 0.6 });
+      const v = this.vehicles.spawnTraffic(type, { x: p.x, z: p.z, heading: Math.atan2(d.x, d.z), color: COLORS[Math.floor(this.rng() * COLORS.length)], fuel: 40, dirt: this.rng() * 0.6 });
       v.traffic = true;
       v.sleeping = false;
       const cruise = (type === 'circular' || type === 'carreta' ? 10 : 12.5) * (0.85 + this.rng() * 0.3);
@@ -136,7 +147,7 @@ export class TrafficManager {
 
   _remove(v) {
     this.cars.splice(this.cars.indexOf(v), 1);
-    this.vehicles.remove(v);
+    this.vehicles.park(v);
   }
 
   /** O jogador assumiu este carro: ele sai do controle da IA e vira um veículo comum. */

@@ -3,8 +3,8 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.9 · **Última atualização:** 29/12/2026
-**Situação:** versão 0.9 (faróis, som, câmera, corridas de rua e arrancadas), em teste pelo autor. Próximos: Uno, Montana e L200, um por vez.
+**Versão:** 0.9.1 · **Última atualização:** 29/12/2026
+**Situação:** versão 0.9.1 (otimização para celular e PC, luzes fracas), em teste pelo autor. Próximo: um carro por vez, da lista pedida pelo autor (Uno, Montana, L200 e os do repositório 3D-Models).
 
 ## Regras do trabalho (pedidas pelo autor)
 
@@ -16,6 +16,7 @@
 6. Não dizer que algo está pronto sem testar. Nada de botão sem função.
 7. O jogo é de carros: corridas de rua, arrancadas, velocidade, personalização e direção. A cidade é cenário, bonito à noite e leve. Sem personagem e sem pedestres.
 8. Todo ajuste de tela vale para celular, tablet, notebook e PC.
+9. Luzes, reflexos e névoa sempre fracos. O autor não quer brilho intenso, reflexo planar nem luz volumétrica aparecendo.
 
 ## Etapas
 
@@ -33,6 +34,42 @@
 
 O código fica em `IGLsoftwares/brasil-open-world` (GitHub) e o projeto `brasil-open-world` da Vercel está ligado a ele: cada envio à `main` atualiza o site.
 O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `public`.
+
+## O que mudou na 0.9.1 — otimização e luzes fracas
+
+**Visual** (pedido do autor)
+- Reflexo planar e luz volumétrica desligados de fábrica em todas as qualidades. Quem ligar recebe uma versão bem mais fraca ("Espelho suave").
+- Brilho da noite reduzido: faróis, lanternas, postes, neon, letreiros, postos e exposição automática. O farol não estoura mais em parede próxima. Opção nova em Configurações → Gráficos: **Força das luzes** (Suave, Média, Forte).
+- Quem já jogava recebe o visual novo uma vez (`LOOK` em `Settings.js`); depois a escolha do jogador vale.
+
+**1. Níveis de detalhe (LOD)** (`VehicleModel.js`, `Trees.js`, `SkidMarks.js`)
+- Carro distante: uma malha só, com as rodas juntas (1 desenho; eram 4 ou 5). Bem longe, silhueta com cerca de 1.000 triângulos (eram 4 a 6 mil), feita por `clusterGeo` a partir da própria carroceria; serve para qualquer carro novo.
+- Peças do nível perto só nascem quando aparecem. Coqueiro simples ao longe. Marcas de pneu com metade da malha no celular, nos mesmos lugares.
+
+**2. Descarte pelo campo da câmera** (`WorldCull.js`)
+- Testa a caixa de cada bloco contra os seis planos da câmera, mais justo que a esfera do Three.js, e também os carros. O semáforo do dragódromo deixou de ser desenhado o tempo todo.
+- Prova: imagem com e sem o descarte comparada ponto a ponto em quatro lugares, 0,000 % de diferença.
+
+**3. Texturas conforme a necessidade** (`render/assets.js`)
+- Todas começam pequenas; a versão cheia é baixada quando a câmera chega a 90 m e sai da memória 12 s depois de ficar longe (mais de 280 m). Uma troca por vez, sem parar o jogo.
+- No PC em Média: 36 MB no centro, 3,5 MB fora da cidade, 34 MB ao voltar.
+
+**4. Reaproveitamento** (`VehicleManager.js`, `TrafficManager.js`, `Effects.js`)
+- Carro do trânsito que sai de cena volta com outra cor, sem amassado, sem dano e com as luzes no estado inicial. Partículas, marcas e listas internas também são reaproveitadas.
+- Modelos do trânsito e versões de longe dos carros parados ficam prontos em segundo plano: rápido no menu, só nas folgas durante a direção.
+
+**Números** (cidade à noite, mesmo trajeto, versão 0.9 → 0.9.1; navegador sem placa de vídeo)
+
+| | Celular (Baixa) | PC (Média) |
+|---|---|---|
+| Memória de texturas | 70 → 25 MB | 176 → 97 MB |
+| Desenhos por quadro | 200 → 172 | 476 → 239 |
+| Triângulos por quadro | 232 → 178 mil | 567 → 232 mil |
+| Quadros com mais de 8 ms de conta | 79 → 35 logo ao entrar; 76 → 16 com tudo pronto | 8 → 5 |
+
+**Defeito antigo corrigido:** em telas com até 800 px de largura (muitos celulares deitados), o carro ficava escondido atrás do painel na concessionária, na garagem e na oficina. Conferido em 11 tamanhos de tela.
+
+**Não medido:** FPS em aparelho de verdade, Safari e Firefox.
 
 ## O que mudou na 0.9 — experiência automotiva
 
@@ -249,5 +286,7 @@ O artefato jogável (privado) usa os mesmos arquivos; só o `index.html` muda, p
 
 ## Próximo passo
 
-1. Teste da 0.9 pelo autor.
-2. Uno, Montana e L200, um por vez, cada um esperando o teste do autor.
+1. Teste da 0.9.1 pelo autor, de preferência no celular (F3 ou Configurações → Gráficos → Painel de desempenho mostra o FPS).
+2. Carros novos, um por vez, cada um esperando o teste do autor: Uno, Montana, L200 e a lista de https://github.com/Vivekkk-1/3D-Models.
+   - Desse repositório, só dois arquivos têm licença clara para uso com crédito: Ferrari 599 GTO (Black Snow, CC BY 4.0) e Concept Car 037 (Unity Fan). BMW M8, BMW M5 e Supra são CC BY-NC; os demais têm sinais de extração de outros jogos. Para esses, o caminho é modelar do zero, como foi feito com o GT-R.
+   - Os arquivos têm de 200 a 800 mil triângulos: precisam ser muito simplificados antes de entrar.

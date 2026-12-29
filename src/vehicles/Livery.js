@@ -112,4 +112,5 @@ function sticker(g, s, both, region, d) {
 }
 
 export function liveryTexture(canvas) { const t = new THREE.CanvasTexture(canvas); t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t; }
-export const newLiveryCanvas = () => { const c = document.createElement('canvas'); c.width = LW; c.height = LH; return c; };
+/** k: escala do desenho (0,5 = metade do lado, desenhada direto nesse tamanho). */
+export const newLiveryCanvas = (k = 1) => { const c = document.createElement('canvas'); c.width = LW * k; c.height = LH * k; if (k !== 1) c.getContext('2d').scale(k, k); return c; };

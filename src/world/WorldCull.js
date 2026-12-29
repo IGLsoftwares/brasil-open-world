@@ -6,12 +6,15 @@
  *   2. peça pequena demais na tela (uns 3 pixels) não é desenhada;
  *   3. grupos com duas versões (pneus, pedras) usam a simples quando estão longe;
  *   4. o que está inteiro atrás de um prédio não é desenhado (oclusão, ver `Occluders`);
- *   5. bloco que fica muito tempo fora do alcance sai da memória de vídeo e volta sozinho quando o jogador chega.
+ *   5. o que está fora do campo da câmera não é desenhado, e quadras inteiras são puladas de uma vez;
+ *   6. bloco que fica muito tempo fora do alcance sai da memória de vídeo e volta sozinho quando o jogador chega;
+ *   7. cada textura fica no tamanho que a distância pede (ver render/assets.js).
  *
  * O que está oculto sai da camada 0 (`layers`), sem mexer em `visible`, que pertence aos outros sistemas.
  * `splitInstances` divide um grupo grande de cópias em setores, para que só os próximos sejam desenhados.
  */
 import * as THREE from 'three';
+import { streamed, streamTextures } from '../render/assets.js';
 
 const _s = new THREE.Vector3(), _m = new THREE.Matrix4(), _b = new THREE.Box3(), _pm = new THREE.Matrix4();
 const IDLE = 25; // segundos fora do alcance até sair da memória de vídeo
@@ -97,57 +100,90 @@ export class Occluders {
     return false;
   }
 }
-const bySc = (a, b) => b.sc - a.sc;
+const bySc = (a, b) => b.sc - a.sc, still = THREE.Object3D.prototype.updateMatrixWorld;
+const W = 8; // campos por peça em `box`: centro (3), meias medidas (3), tamanho, troca de versão
 
 export class WorldCull {
-  constructor() { this.items = null; this.groups = []; this.cut = []; this.occ = new Occluders(); this.hiddenCars = []; this.frustum = new THREE.Frustum(); this.stats = { total: 0, longe: 0, tapados: 0, descarregados: 0 }; this.time = 0; this._t = 0; }
+  constructor() {
+    this.items = null; this.groups = []; this.cut = []; this.occ = new Occluders(); this.hidden = []; this.frustum = new THREE.Frustum(); this.planes = new Float64Array(24);
+    this.stats = { total: 0, longe: 0, fora: 0, tapados: 0, descarregados: 0 }; this.time = 0; this._t = 0; this._tt = 0; this.tex = []; this.pin = [];
+  }
 
   /** O cenário mudou (qualidade, árvores refeitas): remonta a lista no próximo quadro. */
   reset() { if (this.items) for (const f of this.items) f.o.layers.mask = 1; this.items = null; this.cut.length = 0; }
 
   _build() {
-    this.items = []; const uses = new Map();
+    const L = (this.items = []), uses = new Map(), T = (this.tex = []), pin = (this.pin = []), box = [];
     const add = (o) => {
-      if (!o.isMesh) return; const inst = o.isInstancedMesh, g = o.geometry; uses.set(g, (uses.get(g) || 0) + 1);
-      if (!o.frustumCulled || o.material.fog === false) return;
+      if (!o.isMesh) return; const inst = o.isInstancedMesh, g = o.geometry, tx = Array.isArray(o.material) ? [] : streamed(o.material); uses.set(g, (uses.get(g) || 0) + 1);
+      for (const t of tx) if (!T.includes(t)) T.push(t);
+      if (!o.frustumCulled || o.material.fog === false) { pin.push(...tx); return; }
       if (inst ? !o.boundingSphere : !g.boundingSphere) (inst ? o : g).computeBoundingSphere();
-      const s = inst ? o.boundingSphere : g.boundingSphere; if (!s || !(s.radius > 0)) return; if (inst ? !o.boundingBox : !g.boundingBox) (inst ? o : g).computeBoundingBox();
+      const s = inst ? o.boundingSphere : g.boundingSphere; if (!s || !(s.radius > 0)) { pin.push(...tx); return; } if (inst ? !o.boundingBox : !g.boundingBox) (inst ? o : g).computeBoundingBox();
       _b.copy(inst ? o.boundingBox : g.boundingBox).applyMatrix4(o.matrixWorld); const k = o.userData.cull; let size = s.radius;
       if (inst) { if (!g.boundingSphere) g.computeBoundingSphere(); let m = 0; for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, _m); m = Math.max(m, _m.getMaxScaleOnAxis()); } size = g.boundingSphere.radius * m; }
-      const h = _b.getSize(_s).multiplyScalar(0.5), hx = h.x, hy = h.y, hz = h.z, c = _b.getCenter(_s);
-      this.items.push({ o, g, x: c.x, y: c.y, z: c.z, hx, hy, hz, r: Math.hypot(hx, hy, hz), size: size * (k?.far || 1), lod: k?.lod, near: k?.near || 0, own: false, seen: this.time, up: true });
+      const h = _b.getSize(_s).multiplyScalar(0.5), hx = h.x, hy = h.y, hz = h.z, c = _b.getCenter(_s); box.push(c.x, c.y, c.z, hx, hy, hz, size * (k?.far || 1), k?.near || 0);
+      L.push({ o, g, own: false, up: true, lod: k?.lod === 'perto' ? 1 : k?.lod === 'longe' ? 2 : 0, tx: tx.length ? tx : null, box: -1 });
     };
-    for (const g of this.groups) { g.updateMatrixWorld(true); g.traverse(add); }
-    for (const f of this.items) f.own = uses.get(f.g) === 1;
-    this.stats.total = this.items.length;
+    // cenário parado: a posição das peças é calculada aqui, uma vez, e não a cada quadro. Só o que se declara móvel (`userData.moves`) é refeito
+    for (const g of this.groups) { still.call(g, true); g.traverse(add); const M = []; g.traverse((o) => { if (o.userData.moves) M.push(o); }); g.updateMatrixWorld = function (force) { if (force) still.call(this, true); else for (const m of M) still.call(m, true); }; }
+    const n = L.length; this.box = new Float32Array(box); this.dist = new Float32Array(n); this.seen = new Float32Array(n).fill(this.time); this.stats.total = n;
+    for (const f of L) f.own = uses.get(f.g) === 1;
+    // caixas que só guardam peças desta lista: quando nenhuma aparece, a caixa inteira é pulada
+    const idx = new Map(L.map((f, i) => [f.o, i])), Q = (this.boxes = []), of = new Map(); this.inBox = new Int16Array(n).fill(-1);
+    L.forEach((f, i) => { const p = f.o.parent; if (!of.has(p)) of.set(p, p.children.length > 1 && !this.groups.includes(p) && p.children.every((c) => idx.has(c) && !c.children.length) ? Q.push(p) - 1 : -1); this.inBox[i] = of.get(p); });
+    this.active = new Int16Array(Q.length);
   }
 
   /** Distância e tamanho. p: câmera; far: fim da neblina; min: menor tamanho aparente (raio ÷ distância). */
   update(dt, p, far, min) {
-    this.time += dt; if (!this.items) this._build(); const S = this.stats; S.longe = 0;
-    for (const f of this.items) {
-      const dx = Math.max(0, Math.abs(f.x - p.x) - f.hx), dy = Math.max(0, Math.abs(f.y - p.y) - f.hy), dz = Math.max(0, Math.abs(f.z - p.z) - f.hz), d = (f.d = Math.sqrt(dx * dx + dy * dy + dz * dz));
-      const out = d > far || f.size < d * min, hide = out || (f.lod === 'perto' ? d > f.near : f.lod === 'longe' && d <= f.near); f.o.layers.mask = hide ? 0 : 1; if (hide) S.longe++; else if (f.d < far) { f.seen = this.time; f.up = true; }
+    this.time += dt; if (!this.items) this._build(); const L = this.items, B = this.box, D = this.dist, n = L.length, px = p.x, py = p.y, pz = p.z; let out = 0;
+    for (let i = 0, q = 0; i < n; i++, q += W) {
+      const dx = Math.max(0, Math.abs(B[q] - px) - B[q + 3]), dy = Math.max(0, Math.abs(B[q + 1] - py) - B[q + 4]), dz = Math.max(0, Math.abs(B[q + 2] - pz) - B[q + 5]), d = (D[i] = Math.sqrt(dx * dx + dy * dy + dz * dz)), f = L[i], lod = f.lod;
+      const hide = d > far || B[q + 6] < d * min || (lod === 1 ? d > B[q + 7] : lod === 2 && d <= B[q + 7]); f.o.layers.mask = hide ? 0 : 1; if (hide) out++; else { this.seen[i] = this.time; f.up = true; }
     }
-    if ((this._t += dt) > 2) { this._t = 0; this._unload(far); }
+    this.stats.longe = out; if ((this._t += dt) > 2) { this._t = 0; this._unload(far); }
+    if ((this._tt += dt) > 0.3) { this._textures(this._tt, far); this._tt = 0; }
+  }
+
+  /** Diz ao carregador de texturas a que distância cada uma está sendo usada. */
+  _textures(dt, far) {
+    const L = this.items, D = this.dist; for (const t of this.tex) t.userData.stream.near = Infinity; for (const t of this.pin) t.userData.stream.near = 0;
+    for (let i = 0; i < L.length; i++) { const T = L[i].tx; if (!T || D[i] > far) continue; for (const t of T) { const s = t.userData.stream; if (D[i] < s.near) s.near = D[i]; } }
+    streamTextures(dt);
   }
 
   /** Solta a memória de vídeo de blocos parados fora do alcance. O Three.js reenvia a geometria se ela voltar a ser vista. */
-  _unload(far) { let n = 0; for (const f of this.items) { if (f.own && f.up && this.time - f.seen > IDLE && f.d > far * 1.15) { f.g.dispose(); f.up = false; } if (!f.up) n++; } this.stats.descarregados = n; }
+  _unload(far) { let n = 0; for (let i = 0; i < this.items.length; i++) { const f = this.items[i]; if (f.own && f.up && this.time - this.seen[i] > IDLE && this.dist[i] > far * 1.15) { f.g.dispose(); f.up = false; } if (!f.up) n++; } this.stats.descarregados = n; }
 
   /** Reflexos usam uma cidade menor: esconde o que passa de `dist` ou é miúdo. Desfeito por `restore`. */
-  shrink(dist, min) { for (const f of this.items) if (f.o.layers.mask && (f.d > dist || f.size < f.d * min)) { f.o.layers.mask = 0; this.cut.push(f.o); } }
+  shrink(dist, min) { const L = this.items, D = this.dist, B = this.box; for (let i = 0; i < L.length; i++) { const o = L[i].o; if (o.layers.mask && (D[i] > dist || B[i * W + 6] < D[i] * min)) { o.layers.mask = 0; this.cut.push(o); } } }
   restore() { for (const o of this.cut) o.layers.mask = 1; this.cut.length = 0; }
 
+  /** A caixa está inteira fora do que a câmera enxerga? */
+  _outside(x, y, z, hx, hy, hz) {
+    const P = this.planes; for (let k = 0; k < 24; k += 4) { const a = P[k], b = P[k + 1], c = P[k + 2]; if (a * x + b * y + c * z + P[k + 3] + Math.abs(a) * hx + Math.abs(b) * hy + Math.abs(c) * hz < 0) return true; } return false;
+  }
+
   /**
-   * Oclusão, só para a imagem principal. `keep`: até essa distância, quem faz sombra continua (a sombra pode aparecer
-   * mesmo com o objeto escondido). Desfeita por `reveal`.
+   * Só para a imagem principal: tira o que está fora do campo da câmera (caixa por caixa, mais justo que a esfera do
+   * Three.js: uma quadra comprida ao lado da câmera não passa) e o que está atrás dos prédios. `keep`: até essa
+   * distância, quem faz sombra continua (a sombra pode aparecer mesmo com o objeto escondido). Desfeito por `reveal`.
    */
   occlude(camera, cars, current, keep) {
-    const p = camera.position, S = this.stats, O = this.occ; S.tapados = 0; camera.updateMatrixWorld(); this.frustum.setFromProjectionMatrix(_pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-    const e = camera.matrixWorld.elements, dir = _s.set(-e[8], -e[9], -e[10]); O.update(p, dir); if (!O.n) return;
-    for (const f of this.items) { const o = f.o; if (!o.layers.mask || (keep && f.d < keep && o.castShadow)) continue; if (O.hides(f.x - p.x, f.y - p.y, f.z - p.z, f.hx, f.hy, f.hz)) { o.layers.mask = 0; this.cut.push(o); S.tapados++; } }
-    for (const v of cars) { const r = v.model.root; if (v === current || !r.visible) continue; const x = v.pos.x - p.x, z = v.pos.z - p.z; if (keep && x * x + z * z < keep * keep) continue; const h = v.spec.L / 2 + 0.4; if (O.hides(x, v.groundY + v.spec.H / 2 - p.y, z, h, v.spec.H / 2 + 0.3, h)) { r.visible = false; this.hiddenCars.push(r); S.tapados++; } }
+    const p = camera.position, S = this.stats, O = this.occ, L = this.items, B = this.box, D = this.dist, A = this.active; S.tapados = S.fora = 0; camera.updateMatrixWorld(); this.frustum.setFromProjectionMatrix(_pm.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
+    this.frustum.planes.forEach((q, k) => { this.planes[k * 4] = q.normal.x; this.planes[k * 4 + 1] = q.normal.y; this.planes[k * 4 + 2] = q.normal.z; this.planes[k * 4 + 3] = q.constant; });
+    const e = camera.matrixWorld.elements, dir = _s.set(-e[8], -e[9], -e[10]); O.update(p, dir); A.fill(0);
+    for (let i = 0, q = 0; i < L.length; i++, q += W) {
+      const o = L[i].o; if (!o.layers.mask) continue; const x = B[q], y = B[q + 1], z = B[q + 2], hx = B[q + 3], hy = B[q + 4], hz = B[q + 5];
+      if (!(keep && D[i] < keep && o.castShadow)) { if (this._outside(x, y, z, hx, hy, hz)) { o.layers.mask = 0; this.cut.push(o); S.fora++; continue; } if (O.n && O.hides(x - p.x, y - p.y, z - p.z, hx, hy, hz)) { o.layers.mask = 0; this.cut.push(o); S.tapados++; continue; } }
+      if (this.inBox[i] >= 0) A[this.inBox[i]]++;
+    }
+    for (let k = 0; k < A.length; k++) { const g = this.boxes[k]; if (!A[k] && g.visible) { g.visible = false; this.hidden.push(g); } }
+    for (const v of cars) {
+      const r = v.model.root; if (v === current || !r.visible) continue; const x = v.pos.x - p.x, z = v.pos.z - p.z; if (keep && x * x + z * z < keep * keep) continue; const h = v.spec.L / 2 + 0.4, y = v.groundY + v.spec.H / 2, hy = v.spec.H / 2 + 0.3;
+      if (this._outside(v.pos.x, y, v.pos.z, h, hy, h)) S.fora++; else if (O.n && O.hides(x, y - p.y, z, h, hy, h)) S.tapados++; else continue; r.visible = false; this.hidden.push(r);
+    }
   }
-  reveal() { this.restore(); for (const r of this.hiddenCars) r.visible = true; this.hiddenCars.length = 0; }
+  reveal() { this.restore(); for (const r of this.hidden) r.visible = true; this.hidden.length = 0; }
 }

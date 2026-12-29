@@ -85,7 +85,7 @@ export const GameFlow = {
   // ------------------------------------------------------------------ vitrine 360°
   /** Centraliza o carro na área que o painel deixa livre. */
   fitStage(p) { this._stagePanel = p; this._freeze(); requestAnimationFrame(() => this._fit()); this.syncStage(); },
-  _fit() { const p = this._stagePanel; if (!p || !this.ui.stack.includes(p) || !this.cam.orbit) return; const r = p.box.getBoundingClientRect(), side = r.height > innerHeight * 0.7 && r.width < innerWidth * 0.75; const bar = this.stage?.el.querySelector('.sv'), bh = bar?.offsetHeight ? bar.offsetHeight + 16 : 0; if (side) this.cam.setInset(r.left > innerWidth / 2 ? r.width / innerWidth : -r.width / innerWidth, bh / innerHeight); else this.cam.setInset(0, (r.height + bh) / innerHeight); },
+  _fit() { const p = this._stagePanel; if (!p || !this.ui.stack.includes(p) || !this.cam.orbit) return; const r = p.box.getBoundingClientRect(), side = r.height > innerHeight * 0.7 && r.width < innerWidth * 0.75; const bar = this.stage?.el.querySelector('.sv'), bh = bar?.offsetHeight ? bar.offsetHeight + 16 : 0; if (side) this.cam.setInset(r.left + r.right > innerWidth ? r.width / innerWidth : -r.width / innerWidth, bh / innerHeight); else this.cam.setInset(0, (r.height + bh) / innerHeight); },
   syncStage() { this.stage.show(this.showroom.active); },
 
   // ------------------------------------------------------------------ concessionária, garagem, oficina

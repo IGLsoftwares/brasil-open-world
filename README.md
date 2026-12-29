@@ -3,7 +3,7 @@
 Jogo 3D de carros para navegador, em **Nova Aurora**, uma cidade brasileira fictícia: corridas de rua, arrancadas, drift e personalização. A cidade é o cenário. HTML5, CSS3, JavaScript em módulos ES e
 Three.js (WebGL 2). Roda em computador e celular.
 
-**Versão 0.8.** O andamento das etapas de realismo está em [PROGRESSO.md](PROGRESSO.md). A seção "O que ainda não existe" diz o que falta do plano.
+**Versão 0.8.1.** O andamento das etapas de realismo está em [PROGRESSO.md](PROGRESSO.md). A seção "O que ainda não existe" diz o que falta do plano.
 
 ## Como executar
 
@@ -60,7 +60,7 @@ ponto do impacto e estragam motor, direção e rodas.
 **Tração e câmbio** (tecla `K`, pausa ou celular): em cada carro você escolhe 4x4, dianteira ou traseira, e câmbio automático, sequencial ou manual. Vale na física e fica
 guardado no carro.
 
-**28 veículos**: o carro principal é o **Nissan GT-R** branco, acompanhado do **VW Gol GTI quadrado** azul e prata; os outros 26 são de 13 marcas fictícias, do Pópi 1.0 (77 cv) ao Vórtice Zero (1.479 cv), mais elétrico, motos, caminhão e ônibus. Interior
+**30 veículos**: o carro principal é o **Nissan GT-R** branco, acompanhado do **VW Gol GTI quadrado** azul e prata, do **Ford Mustang GT** vermelho e do **Lamborghini Huracán** amarelo; os outros 26 são de 13 marcas fictícias, do Pópi 1.0 (77 cv) ao Vórtice Zero (1.479 cv), mais elétrico, motos, caminhão e ônibus. Interior
 com quadro de instrumentos que funciona. Pintura com sujeira e arranhões que aparecem com o uso.
 
 **Oficina do Jorge** (oito abas):
@@ -133,8 +133,8 @@ Traduções: uma linha por frase em `src/core/lang/textos.js`, no formato `portu
 
 ## Licenças
 
-Veja [CREDITS.md](CREDITS.md). Os modelos 3D do GT-R e do Gol foram feitos em código para este projeto. O jogo não usa logotipos, sons nem modelos de
-fabricantes ou de outros jogos. A exceção são os **nomes** "Nissan GT-R" e "VW Gol GTI", pedidos pelo autor do projeto: são marcas da Nissan e da Volkswagen, e usá-los num jogo distribuído ou
-vendido depende de licença. Para trocar, edite `name`, `badge` e as marcas `nissan` e `volks` em `src/vehicles/VehicleSpecs.js`.
+Veja [CREDITS.md](CREDITS.md). Os modelos 3D do GT-R, do Gol, do Mustang e do Huracán foram feitos em código para este projeto. O jogo não usa logotipos, sons nem modelos de
+fabricantes ou de outros jogos. A exceção são os **nomes** "Nissan GT-R", "VW Gol GTI", "Ford Mustang GT" e "Lamborghini Huracán", pedidos pelo autor do projeto: são marcas das respectivas fabricantes, e usá-los num jogo distribuído ou
+vendido depende de licença. Para trocar, edite `name`, `badge` e as marcas `nissan`, `volks`, `ford` e `lambo` em `src/vehicles/VehicleSpecs.js`.
 
 No console do navegador, `window.game` dá acesso ao estado do jogo para depuração.

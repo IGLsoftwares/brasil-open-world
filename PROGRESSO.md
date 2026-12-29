@@ -3,8 +3,8 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.8 · **Última atualização:** 29/12/2026
-**Situação:** versão 0.8 publicada (otimização e foco nos carros). Próximos: Lamborghini Huracán e Ford Mustang, juntos; depois Uno, Montana e L200, um por vez.
+**Versão:** 0.8.1 · **Última atualização:** 29/12/2026
+**Situação:** versão 0.8.1 com Ford Mustang GT e Lamborghini Huracán, em teste pelo autor. Próximos: Uno, Montana e L200, um por vez; e a etapa 0.9 (faróis, som, câmeras, sensação de velocidade).
 
 ## Regras do trabalho (pedidas pelo autor)
 
@@ -27,12 +27,23 @@
 | 4 | Cenário: rodovia elevada, guard-rail, placas, postes, névoa | parte feita na 0.6 (asfalto, faixas gastas, prédios); falta a rodovia elevada |
 | 5 | Câmera e velocidade: atraso, tremida, desfoque nas bordas, motor | a fazer |
 | 6 | Pós-processamento: contraste, vinheta, cor | parte feita na 0.6 (mapeamento tonal, exposição, sombras frias, grão) |
-| 7 | Garagem com 7 carros (GT-R, Gol quadrado, Lamborghini, Mustang, Uno, Montana, L200 Triton) | GT-R e Gol prontos; dimensões dos sete em `docs/DIMENSOES.md` |
+| 7 | Garagem com 7 carros (GT-R, Gol quadrado, Lamborghini, Mustang, Uno, Montana, L200 Triton) | GT-R, Gol, Mustang e Huracán prontos; dimensões dos sete em `docs/DIMENSOES.md` |
 
 ## Publicação
 
 O código fica em `IGLsoftwares/brasil-open-world` (GitHub) e o projeto `brasil-open-world` da Vercel está ligado a ele: cada envio à `main` atualiza o site.
 O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `public`.
+
+## O que mudou na 0.8.1
+
+- **Ford Mustang GT 5.0** (`src/vehicles/hero/mustang.js`): V8, tração traseira, manual de 6 marchas. 0 a 100 em 5,0 s.
+- **Lamborghini Huracán** (`src/vehicles/hero/huracan.js`): V10 central, tração integral, 7 marchas. 0 a 100 em 2,8 s. Quem abre é a tampa de trás (`midEngine: true` na ficha).
+- Os dois ficam nas vagas ao lado do Gol (x = -70 e -80), entram sozinhos em partidas antigas (`GIFTS` em `Dealership.js`) e não podem ser vendidos.
+  Também estão na concessionária, nos grupos Muscle e Superesportivos, e na corrida rápida.
+- Emblemas próprios do jogo no lugar dos logotipos das fabricantes. Os sons são os perfis `v8` e `sport`, feitos em código; falta um perfil só do V10.
+- Concessionária: cada carro abre na cor de fábrica até o jogador escolher outra (antes todos abriam brancos).
+- Corrigida a faixa escura na porta dos carros na vitrine: à noite a cidade congela o mapa de sombra e a vitrine usava a sombra velha (`Showroom.render`).
+- Roteiro de teste seguiu os guias do repositório indicado pelo autor (criação de modelos, desempenho, física e teste no navegador).
 
 ## O que mudou na 0.8
 

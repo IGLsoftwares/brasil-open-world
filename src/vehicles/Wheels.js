@@ -1,7 +1,7 @@
 /** Wheels — rodas (13 estilos), pneus, discos e pinças, no mesmo material dos carros. Eixo X; face externa em +X. */
 import { CarGeo, K } from './CarGeo.js';
 const PI = Math.PI, lerp = (a, b, t) => a + (b - a) * t;
-export const DEFAULT_RIM = { hatch: 7, hothatch: 1, van: 7, sedan: 2, limo: 3, suv: 3, jeep: 9, pickup: 9, sport: 3, muscle: 1, classic: 5, midus: 3, driftcoupe: 5, rotor: 1, rally: 2, gt: 3, gtr: 2, gol: 7, rearcoupe: 3, fastback: 2, berlinetta: 8, supercar: 8, hyper: 8, ev: 6, truck: 7, bus: 7 };
+export const DEFAULT_RIM = { hatch: 7, hothatch: 1, van: 7, sedan: 2, limo: 3, suv: 3, jeep: 9, pickup: 9, sport: 3, muscle: 1, classic: 5, midus: 3, driftcoupe: 5, rotor: 1, rally: 2, gt: 3, gtr: 2, gol: 7, mustang: 1, huracan: 3, rearcoupe: 3, fastback: 2, berlinetta: 8, supercar: 8, hyper: 8, ev: 6, truck: 7, bus: 7 };
 const cache = new Map();
 
 /** Raio da roda: do cubo (r0) ao aro (r1). */

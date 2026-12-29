@@ -141,7 +141,7 @@ export class Game {
 
   // ================================================================== partida
   resetWorld() {
-    this.race.cleanup(); this.traffic.clear(); this.fx.clear(); this.instruments.attach(null); this._leaveVehicle(); this.garage = []; this.flags = { gtr: true, gol: true }; this.vehicles.clear(); this.vehicles.spawnFromLayout(this.layout.parking); this.workshop.restore(null); this.wallet = new Wallet(); this.hud.setMoney(this.wallet); this.hud.setTimer(null); this.setWaypoint(null); this.radio.set(-1);
+    this.race.cleanup(); this.traffic.clear(); this.fx.clear(); this.instruments.attach(null); this._leaveVehicle(); this.garage = []; this.flags = Object.fromEntries(GIFTS.map(([k]) => [k, true])); this.vehicles.clear(); this.vehicles.spawnFromLayout(this.layout.parking); this.workshop.restore(null); this.wallet = new Wallet(); this.hud.setMoney(this.wallet); this.hud.setTimer(null); this.setWaypoint(null); this.radio.set(-1);
     const s = this.layout.spawn; this.player.place(s.x, s.z, s.heading); this._before = null; this.env.fixed = false; this.env.minutes = Settings.data.cityTime === 'noite' ? 1200 : 600; this.env.day = 1; this.env.setWeather('limpo', true); Object.assign(this.cam, { yaw: s.heading - 1.05, pitch: -0.12, zoom: 1, carCam: 'longe' }); this.drift = { score: 0, combo: 0, comboT: 0, mult: 1, show: 0 }; this.raceEnd = null; this.fuelWarn = false;
   }
   loadState(d) {
@@ -153,7 +153,7 @@ export class Game {
   _mainCar() {
     for (const [flag, id] of GIFTS) {
       if (this.flags[flag]) continue; this.flags[flag] = true; const p = this.layout.parking.find((x) => x.id === id); if (!p || this.vehicles.byId(id) || this.garage.some((c) => c.id === id)) continue;
-      const v = this.vehicles.spawn(p.type, { ...this.dealer.freeSpot(p), color: p.color, owned: true, id }); this._newCar = { x: v.pos.x, z: v.pos.z, type: p.type };
+      const v = this.vehicles.spawn(p.type, { ...this.dealer.freeSpot(p), color: p.color, owned: true, id }); this._newCar = { x: v.pos.x, z: v.pos.z, type: p.type, n: (this._newCar?.n || 0) + 1 };
     }
   }
   /** O jogador está sempre ao volante. Sem carro (partida antiga salva a pé, carro guardado), assume o mais próximo dos seus. */

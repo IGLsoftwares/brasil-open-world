@@ -9,7 +9,7 @@ export const GARAGE_SLOTS = 16;
 /** O carro principal vem com o jogo; por isso não pode virar dinheiro na revenda. */
 export const MAIN_CAR = 'carro-principal';
 /** Carros que o jogador ganha: [marca na partida, id do veículo]. Quem já tinha partida salva recebe cada um uma única vez. */
-export const GIFTS = [['gtr', MAIN_CAR], ['gol', 'gol-quadrado']];
+export const GIFTS = [['gtr', MAIN_CAR], ['gol', 'gol-quadrado'], ['mustang', 'mustang-gt'], ['huracan', 'huracan-v10']];
 export const TEST_DRIVE_SECONDS = 150;
 export const RESALE = 0.62; // fração do preço de tabela na revenda
 export const MODS_RESALE = 0.5;
@@ -53,7 +53,7 @@ export class Dealership {
   }
 
   sell(entry) {
-    if (entry.data.id === MAIN_CAR) return { ok: false, reason: 'Este é o seu carro principal: não pode ser vendido' }; if (entry.data.id === GIFTS[1][1]) return { ok: false, reason: 'Este Gol foi um presente: não pode ser vendido' };
+    if (entry.data.id === MAIN_CAR) return { ok: false, reason: 'Este é o seu carro principal: não pode ser vendido' }; if (GIFTS.some(([, id]) => id === entry.data.id)) return { ok: false, reason: 'Este carro foi um presente: não pode ser vendido' };
     const value = resaleValue(entry.spec, entry.data);
     if (entry.where === 'rua') { if (this.game.player.vehicle === entry.v) return { ok: false, reason: 'Você está dirigindo este carro. Troque de carro para vendê-lo' }; this.game.vehicles.remove(entry.v); }
     else { const i = this.game.garage.findIndex((d) => d.id === entry.data.id); if (i < 0) return { ok: false, reason: 'Veículo não encontrado' }; this.game.garage.splice(i, 1); }

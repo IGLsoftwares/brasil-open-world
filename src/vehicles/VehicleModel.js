@@ -16,6 +16,8 @@ import { buildHero } from './hero/HeroBody.js';
 import { buildHeroWheel } from './hero/HeroWheel.js';
 import { gtr } from './hero/gtr.js';
 import { gol } from './hero/gol.js';
+import { mustang } from './hero/mustang.js';
+import { huracan } from './hero/huracan.js';
 import { makeCarMaterial, makeGlassMaterial, applyFinish } from './CarMaterial.js';
 import { drawLivery, liveryTexture, newLiveryCanvas } from './Livery.js';
 import { BRANDS } from './VehicleSpecs.js';
@@ -24,7 +26,7 @@ import { defaultMods } from './Tuning.js';
 export const MODEL_QUALITY = { physical: true, hiDist: 26, midDist: 95, lowDist: 420, hiQ: 2, livery: 1 };
 export { loadConcept };
 /** Carrocerias realistas (spec.hero). Cada carro novo do catálogo entra aqui com a própria ficha de desenho. */
-const HEROES = { gtr, gol };
+const HEROES = { gtr, gol, mustang, huracan };
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // ------------------------------------------------------------------ geometrias em cache
@@ -196,7 +198,7 @@ export class VehicleModel {
   /** Na vitrine há um carro só: ele usa sempre o detalhe máximo (portas e capô que abrem), em qualquer aparelho. */
   get hiQ() { return this._show ? 2 : MODEL_QUALITY.hiQ; }
   showcase(on) {
-    const was = this.hiQ; this._show = !!on; if (on) this._springs(); else if (!this._susp) this._springsOff(); if (this.hiQ === was || !this.levels[0]) return; const lv = this.level; this._drop(this.levels[0]); this.levels[0] = null; this.level = -1; this.setLevel(Math.max(0, lv)); this._wheels(); this._lvlVis(); this.refreshPose();
+    const was = this.hiQ; this._show = !!on; if (on) this._springs(); else if (!this._susp) this._springsOff(); if (this.hiQ === was || !this.levels[0]) { this.refreshPose(); return; } const lv = this.level; this._drop(this.levels[0]); this.levels[0] = null; this.level = -1; this.setLevel(Math.max(0, lv)); this._wheels(); this._lvlVis(); this.refreshPose();
   }
 
   /** 0 perto, 1 médio, 2 longe, 3 invisível. Constrói sob demanda. Devolve true se construiu. */
@@ -210,7 +212,7 @@ export class VehicleModel {
   refreshPose() {
     const p = this.pose, l = this.levels[this.level]; this.body.rotation.x = -p.pitch; this.body.rotation.z = p.roll; this.body.position.y = p.y + this.lowerOffset; if (!l) return; this.poseSprings();
     if (l.door) { const sc = this.spec.model === 'concept'; l.door.rotation.set(sc ? -p.door * 0.95 : 0, sc ? -p.door * 0.18 : -p.door * 1.1, 0); }
-    if (l.hood) { l.hood.rotation.x = -l.hoodDir * p.hood * 0.98; const on = p.hood > 0.01; if (on && !l.engine) this._engine(l); if (l.engine) l.engine.visible = on; }
+    if (l.hood) { l.hood.rotation.x = -l.hoodDir * p.hood * 0.98; const on = p.hood > 0.01 || !!(this._show && l.entry.src.f.glassBay); /* motor central aparece pelo vidro na vitrine */ if (on && !l.engine) this._engine(l); if (l.engine) l.engine.visible = on; }
     if (l.steer) { if (this.moto) l.steer.rotation.y = p.steer; else if (l.entry.src.concept) l.steer.setRotationFromAxisAngle(COLAX, p.steer * 7); else l.steer.rotation.z = -p.steer * 7.5; }
   }
 
@@ -244,7 +246,7 @@ export class VehicleModel {
 /** Cor da luz dos faróis: branca, amarela, azulada. */
 export const HEADC = [[0.92, 0.96, 1], [1, 0.72, 0.16], [0.55, 0.75, 1]];
 /** Cor de bancos e detalhes quando o dono não escolheu outra. */
-const INTERIOR = { hatch: 0x34373c, hothatch: 0x1c1d20, van: 0xa08a63, sedan: 0x4a4e55, limo: 0x9a7448, suv: 0x5a4632, jeep: 0x3a3d33, pickup: 0x47423a, sport: 0x7a1518, muscle: 0x1b1b1d, classic: 0x8a5a2b, midus: 0x8c1a1a, driftcoupe: 0x23252a, rotor: 0x1b1b1d, rally: 0x1b3a7a, gt: 0x2a2b2f, gtr: 0x1c1d21, gol: 0x24272d, rearcoupe: 0x6b3a22, fastback: 0x8a7a66, berlinetta: 0x8c1a1a, supercar: 0x26272b, hyper: 0x1d1d20, ev: 0xb9b4aa, truck: 0x30343b, bus: 0x1f4e8c, moto: 0x1a1a1a };
+const INTERIOR = { hatch: 0x34373c, hothatch: 0x1c1d20, van: 0xa08a63, sedan: 0x4a4e55, limo: 0x9a7448, suv: 0x5a4632, jeep: 0x3a3d33, pickup: 0x47423a, sport: 0x7a1518, muscle: 0x1b1b1d, classic: 0x8a5a2b, midus: 0x8c1a1a, driftcoupe: 0x23252a, rotor: 0x1b1b1d, rally: 0x1b3a7a, gt: 0x2a2b2f, gtr: 0x1c1d21, gol: 0x24272d, mustang: 0x1d1e22, huracan: 0x1c1c20, rearcoupe: 0x6b3a22, fastback: 0x8a7a66, berlinetta: 0x8c1a1a, supercar: 0x26272b, hyper: 0x1d1d20, ev: 0xb9b4aa, truck: 0x30343b, bus: 0x1f4e8c, moto: 0x1a1a1a };
 const COLAX = new THREE.Vector3(0, 0.3694, -0.9293).normalize();
 function half(c) { if (MODEL_QUALITY.livery >= 2) return c; const o = document.createElement('canvas'); o.width = c.width / 2; o.height = c.height / 2; const g = o.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, o.width, o.height); return o; }
 export function buildVehicleModel(spec, color, plate, mods, eff) { return new VehicleModel(spec, color, plate, mods, eff); }

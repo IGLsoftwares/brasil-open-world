@@ -24,16 +24,16 @@ export class DealerUI {
       cls: 'dock', html: () => this.html(), onClose: () => { g.showroom.close(); o.onClose?.(); },
       on: {
         tab: (t) => { this.st.tab = t; this.p.refresh(); this.p.box.scrollTop = 0; }, group: (x) => { this.st.group = x; this.pick(DEALER_GROUPS.find((q) => q.id === x).ids[0]); }, pick: (id) => this.pick(id), method: (m) => { this.st.method = m; this.p.refresh(); },
-        color: (c) => { this.st.color = Number(c); g.showroom.v.setColor(this.st.color); this.p.refresh(); }, cmp: () => { const c = this.st.cmp, i = c.indexOf(this.st.id); if (i >= 0) c.splice(i, 1); else { c.push(this.st.id); if (c.length > 3) c.shift(); } this.p.refresh(); }, uncmp: (id) => { this.st.cmp = this.st.cmp.filter((x) => x !== id); this.p.refresh(); },
+        color: (c) => { this.st.color = Number(c); this.st.tint = true; g.showroom.v.setColor(this.st.color); this.p.refresh(); }, cmp: () => { const c = this.st.cmp, i = c.indexOf(this.st.id); if (i >= 0) c.splice(i, 1); else { c.push(this.st.id); if (c.length > 3) c.shift(); } this.p.refresh(); }, uncmp: (id) => { this.st.cmp = this.st.cmp.filter((x) => x !== id); this.p.refresh(); },
         buy: () => { const s = VEHICLE_SPECS[this.st.id], w = g.wallet; g.ui.confirm({ title: `Comprar ${s.name}?`, text: w.free ? 'Modo Livre: o carro é seu, sem custo.' : `Valor: ${money(s.price)}. Saldo depois da compra: ${money(w.total - s.price)}.`, yes: 'Comprar', onYes: () => { const r = o.onBuy(this.st.id, this.st.color, this.st.method); if (r.ok) { this.p.msg('É seu! Ao sair da loja, você já está ao volante.', 'cash'); } else this.p.msg(r.reason, 'err'); this.p.refresh(); } }); },
         test: () => { const id = this.st.id, c = this.st.color; g.ui.closeAll(); g.showroom.close(); o.onTest(id, c); },
         sell: (id) => { const e = g.dealer.owned().find((x) => x.data.id === id); g.ui.confirm({ title: `Vender ${e.spec.name}?`, text: `Você recebe ${money(resaleValue(e.spec, e.data))} na conta. Não dá para desfazer.`, yes: 'Vender', danger: true, onYes: () => { this.p.result(g.dealer.sell(e), (r) => `Vendido por ${money(r.value)}`); this.p.refresh(); } }); },
       },
-      input: { color: (x, a, f) => { this.st.color = parseInt(x.slice(1), 16); g.showroom.v.setColor(this.st.color); if (f) this.p.refresh(); } },
+      input: { color: (x, a, f) => { this.st.color = parseInt(x.slice(1), 16); this.st.tint = true; g.showroom.v.setColor(this.st.color); if (f) this.p.refresh(); } },
     }); g.fitStage(this.p); return this.p;
   }
   _make() { const v = new Vehicle(VEHICLE_SPECS[this.st.id], { x: 0, z: 0, heading: 0, color: this.st.color, plate: 'AURORA', dirt: 0 }); v.isExpo = true; this.temp = v; return v; }
-  pick(id) { this.st.id = id; const g = this.g; g.showroom.setVehicle(this._make(), true); g.showroom.view('geral'); g.syncStage(); this.p.refresh(); }
+  pick(id) { this.st.id = id; if (!this.st.tint) this.st.color = VEHICLE_SPECS[id].color ?? this.st.color; /* cor de fábrica até o jogador escolher outra */ const g = this.g; g.showroom.setVehicle(this._make(), true); g.showroom.view('geral'); g.syncStage(); this.p.refresh(); }
 
   html() {
     const s = this.st, g = this.g, o = this.o, w = g.wallet; const top = sign(o.expo ? 'Exposição' : 'Aurora Motors', '', o.expo ? '' : `<span class="money" data-raw>${w.free ? T('Livre') : money(w.total)}</span>`), tabs = [['comprar', o.expo ? 'Modelos' : 'Comprar'], ['comparar', `Comparar (${s.cmp.length})`], ...(o.expo ? [] : [['vender', 'Vender']])];

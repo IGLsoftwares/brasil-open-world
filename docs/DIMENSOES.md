@@ -65,6 +65,34 @@ Medido no próprio modelo 3D, dentro do jogo:
 | 0 a 100 km/h | 8,8 a 10,4 s | 9,1 s | dentro da faixa |
 | Velocidade máxima | 174 a 185 km/h | 183 km/h | dentro da faixa |
 
+## Conferência do Mustang que já está no jogo
+
+| | Real | Modelo | Diferença |
+|---|---|---|---|
+| Comprimento | 4.784 | 4.792 | +8 |
+| Largura | 1.916 | 1.943 | +27 |
+| Altura | 1.381 | 1.381 | 0 |
+| Entre-eixos | 2.720 | 2.720 | 0 |
+| Bitola | 1.582 / 1.648 | 1.626 / 1.626 | +44 / -22 |
+| Peso na física | 1.659 a 1.720 | 1.720 | dentro da faixa |
+| 0 a 100 km/h | não pesquisado | 5,0 s | |
+| Velocidade máxima | não pesquisado | 247 km/h | |
+
+## Conferência do Huracán que já está no jogo
+
+| | Real | Modelo | Diferença |
+|---|---|---|---|
+| Comprimento | 4.459 | 4.488 | +29 |
+| Largura | 1.924 | 1.951 | +27 |
+| Altura | 1.165 | 1.165 | 0 |
+| Entre-eixos | 2.620 | 2.620 | 0 |
+| Bitola | 1.668 / 1.620 | 1.626 / 1.626 | -42 / +6 |
+| Peso na física | 1.474 vazio | 1.474 | 0 |
+| 0 a 100 km/h | não pesquisado | 2,8 s | |
+| Velocidade máxima | não pesquisado | 321 km/h | |
+
+O jogo usa a mesma bitola na frente e atrás.
+
 ## Fontes
 
 - Nissan GT-R: [Nissan Heritage Collection](https://www.nissan-global.com/EN/HERITAGE_COLLECTION/418_nissan_gt-r.html), [auto-data 2007](https://www.auto-data.net/en/nissan-gt-r-r35-3.8-v6-485hp-awd-dct-841), [auto-data 2010](https://www.auto-data.net/en/nissan-gt-r-r35-facelift-2010-3.8-v6-550hp-awd-dct-17838), [auto-data 2023](https://www.auto-data.net/en/nissan-gt-r-r35-facelift-2023-3.8-v6-565hp-awd-dct-47194)

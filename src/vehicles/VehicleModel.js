@@ -20,6 +20,8 @@ import { gol } from './hero/gol.js';
 import { mustang } from './hero/mustang.js';
 import { huracan } from './hero/huracan.js';
 import { carrera } from './hero/carrera.js';
+import { f599 } from './hero/f599.js';
+import { buildImported, importedReady, loadImported } from './hero/ImportedBody.js';
 import { makeCarMaterial, makeGlassMaterial, applyFinish } from './CarMaterial.js';
 import { drawLivery, liveryTexture, newLiveryCanvas } from './Livery.js';
 import { BRANDS } from './VehicleSpecs.js';
@@ -27,9 +29,12 @@ import { lampColor, lampPoints } from './lamps.js';
 import { defaultMods } from './Tuning.js';
 
 export const MODEL_QUALITY = { physical: true, hiDist: 26, midDist: 95, lowDist: 420, hiQ: 2, livery: 1 };
-export { loadConcept };
 /** Carrocerias realistas (spec.hero). Cada carro novo do catálogo entra aqui com a própria ficha de desenho. */
-const HEROES = { gtr, gol, mustang, huracan, carrera };
+const HEROES = { gtr, gol, mustang, huracan, carrera, f599 };
+/** Carros cuja carroceria vem de um arquivo, baixado depois do menu; até ele chegar vale uma carroceria simples. */
+const fileOf = (spec) => HEROES[spec.hero]?.file, modelReady = (spec) => (spec.model === 'concept' ? conceptReady() : fileOf(spec) ? importedReady(fileOf(spec)) : true);
+/** Um pedido de cada vez, do menor para o maior: cada item pode falhar sem segurar os outros. */
+export const MODEL_FILES = [...Object.values(HEROES).filter((h) => h.file).map((h) => () => loadImported(h.file)), () => loadConcept()];
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // ------------------------------------------------------------------ geometrias em cache
@@ -70,21 +75,21 @@ function clusterGeo(geo, cell) {
 
 /** `wheels` (só no nível de longe): { key, stock, parts } — as rodas entram na mesma malha da carroceria. */
 function bodyFor(spec, kit, q, wheels = null) {
-  const key = `${spec.id}|${KIT.map((k) => kit[k]).join(',')}|${q}${wheels ? `|${wheels.key}` : ''}${spec.model === 'concept' && !conceptReady() ? '|simples' : ''}`; let e = cache.get(key);
+  const key = `${spec.id}|${KIT.map((k) => kit[k]).join(',')}|${q}${wheels ? `|${wheels.key}` : ''}${modelReady(spec) ? '' : '|simples'}`; let e = cache.get(key);
   if (!e) {
     dirtyBuilds++;
-    const concept = spec.model === 'concept' && conceptReady(), src = spec.style === 'moto' ? buildMoto(spec, kit, q) : spec.style === 'truck' || spec.style === 'bus' ? buildHeavy(spec, kit, q) : spec.hero ? buildHero(spec, HEROES[spec.hero], kit, q) : concept ? buildConcept(spec, kit, q) : buildCarBody(spec, kit, q), G = src.groups;
+    const concept = spec.model === 'concept' && conceptReady(), src = spec.style === 'moto' ? buildMoto(spec, kit, q) : spec.style === 'truck' || spec.style === 'bus' ? buildHeavy(spec, kit, q) : spec.hero ? (!fileOf(spec) ? buildHero(spec, HEROES[spec.hero], kit, q) : modelReady(spec) ? buildImported(spec, HEROES[spec.hero], kit, q) : buildCarBody({ ...spec, style: 'gt' }, kit, q)) : concept ? buildConcept(spec, kit, q) : buildCarBody(spec, kit, q), G = src.groups;
     if (q === 0) { // tudo em uma malha só
       const all = G.body; for (const n of ['door', 'doorGlass']) if (G[n]) { const m = src.doorAt ? new THREE.Matrix4().makeTranslation(...src.doorAt) : null; (n === 'door' ? all : G.glass).add(G[n], m); }
       if (G.steer) all.add(G.steer, new THREE.Matrix4().makeTranslation(...src.points.wheel)); const gl = G.glass; for (let i = 0; i < gl.c.length; i += 4) { gl.c[i] = 0.012; gl.c[i + 1] = 0.014; gl.c[i + 2] = 0.017; gl.c[i + 3] = K.gloss; } all.add(gl); src.groups = { body: all, glass: new CarGeo() };
     }
     const geo = {}; for (const n in src.groups) if (src.groups[n].i.length) { geo[n] = src.groups[n].geometry(); geo[n].userData.shared = true; }
     if (wheels) { const all = joinGeo([{ geo: geo.body, m: new THREE.Matrix4() }, ...wheels.parts()]); geo.body.dispose(); all.userData.shared = true; geo.body = all; }
-    e = { key, src: { ...src, groups: null }, geo, refs: 0, stock: KIT.every((k) => !kit[k]) && (!wheels || wheels.stock) }; cache.set(key, e);
+    e = { key, spec, src: { ...src, groups: null }, geo, refs: 0, stock: KIT.every((k) => !kit[k]) && (!wheels || wheels.stock) }; cache.set(key, e);
   }
   e.refs++; return e;
 }
-function release(e) { if (!e) return; e.refs--; if (e.refs <= 0 && (!e.stock || (e.key.endsWith('simples') && conceptReady()))) { cache.delete(e.key); for (const n in e.geo) e.geo[n].dispose(); } }
+function release(e) { if (!e) return; e.refs--; if (e.refs <= 0 && (!e.stock || (e.key.endsWith('simples') && modelReady(e.spec)))) { cache.delete(e.key); for (const n in e.geo) e.geo[n].dispose(); } }
 
 let steerCache = new Map();
 function steeringGeo(r, sporty) {
@@ -136,14 +141,14 @@ export class VehicleModel {
 
   /** Pontos de encaixe, calculados no nível leve (não depende de construir o detalhado). */
   _points() {
-    const spec = this.spec; this._full = conceptReady(); this._axles = null;
+    const spec = this.spec; this._full = modelReady(spec); this._rims = conceptReady(); this._axles = null;
     const e = bodyFor(spec, kitOf(this.mods), 1); this._probe = e; const p = e.src.points; this.points = p; this.f = e.src.f; this.lamps = p.lamps ||= lampPoints(e.geo.body, spec);
     this.seat = new THREE.Vector3(...p.seat); this.seatLean = p.lean; this.eye = new THREE.Vector3(p.seat[0], p.seat[1] + (this.moto ? 0.78 : 0.7), p.seat[2] - Math.sin(Math.max(0, p.lean)) * 0.45 + 0.1); this.hasDoor = !!e.geo.door || !(this.moto || this.heavy);
     const d = new THREE.Vector3(...p.doorOut); this.doorPoint = d; this.exitPoints = [d.clone(), new THREE.Vector3(-d.x, 0, d.z)]; this.door = this.hasDoor ? {} : null;
   }
 
-  /** Quatro superesportivos e um aro usam um modelo grande que é baixado depois do menu; até lá, vale a carroceria simples. */
-  get stale() { return !this._full && conceptReady() && (this.spec.model === 'concept' || (this.mods.rims || DEFAULT_RIM[this.spec.style]) === 8); }
+  /** O arquivo da carroceria (ou do aro) chegou depois que este carro foi montado com a versão simples? */
+  get stale() { return (!this._full && modelReady(this.spec)) || (!this._rims && conceptReady() && (this.mods.rims || DEFAULT_RIM[this.spec.style]) === 8); }
   refit() {
     const lv = Math.max(0, this.level); for (const l of this.levels) this._drop(l); this.levels = []; this.level = -1; if (this._probe) { release(this._probe); this._probe = null; } this._points(); this._wheelKey = null; this.applyMods(this.mods, this.eff); this.setLevel(lv);
   }
@@ -307,7 +312,7 @@ export class VehicleModel {
 }
 /** Cor da luz dos faróis: branca, amarela, azulada. */
 /** Cor de bancos e detalhes quando o dono não escolheu outra. */
-const INTERIOR = { hatch: 0x34373c, hothatch: 0x1c1d20, van: 0xa08a63, sedan: 0x4a4e55, limo: 0x9a7448, suv: 0x5a4632, jeep: 0x3a3d33, pickup: 0x47423a, sport: 0x7a1518, muscle: 0x1b1b1d, classic: 0x8a5a2b, midus: 0x8c1a1a, driftcoupe: 0x23252a, rotor: 0x1b1b1d, rally: 0x1b3a7a, gt: 0x2a2b2f, gtr: 0x1c1d21, gol: 0x24272d, mustang: 0x1d1e22, huracan: 0x1c1c20, carrera: 0x231f1e, rearcoupe: 0x6b3a22, fastback: 0x8a7a66, berlinetta: 0x8c1a1a, supercar: 0x26272b, hyper: 0x1d1d20, ev: 0xb9b4aa, truck: 0x30343b, bus: 0x1f4e8c, moto: 0x1a1a1a };
+const INTERIOR = { hatch: 0x34373c, hothatch: 0x1c1d20, van: 0xa08a63, sedan: 0x4a4e55, limo: 0x9a7448, suv: 0x5a4632, jeep: 0x3a3d33, pickup: 0x47423a, sport: 0x7a1518, muscle: 0x1b1b1d, classic: 0x8a5a2b, midus: 0x8c1a1a, driftcoupe: 0x23252a, rotor: 0x1b1b1d, rally: 0x1b3a7a, gt: 0x2a2b2f, gtr: 0x1c1d21, gol: 0x24272d, mustang: 0x1d1e22, huracan: 0x1c1c20, carrera: 0x231f1e, f599: 0x3a3b3f, rearcoupe: 0x6b3a22, fastback: 0x8a7a66, berlinetta: 0x8c1a1a, supercar: 0x26272b, hyper: 0x1d1d20, ev: 0xb9b4aa, truck: 0x30343b, bus: 0x1f4e8c, moto: 0x1a1a1a };
 const COLAX = new THREE.Vector3(0, 0.3694, -0.9293).normalize();
 export function buildVehicleModel(spec, color, plate, mods, eff, far) { return new VehicleModel(spec, color, plate, mods, eff, far); }
 

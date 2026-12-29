@@ -9,7 +9,7 @@ export const GARAGE_SLOTS = 16;
 /** O carro principal vem com o jogo; por isso não pode virar dinheiro na revenda. */
 export const MAIN_CAR = 'carro-principal';
 /** Carros que o jogador ganha: [marca na partida, id do veículo]. Quem já tinha partida salva recebe cada um uma única vez. */
-export const GIFTS = [['gtr', MAIN_CAR], ['gol', 'gol-quadrado'], ['mustang', 'mustang-gt'], ['huracan', 'huracan-v10'], ['carrera', 'porsche-911']];
+export const GIFTS = [['gtr', MAIN_CAR], ['gol', 'gol-quadrado'], ['mustang', 'mustang-gt'], ['huracan', 'huracan-v10'], ['carrera', 'porsche-911'], ['f599', 'ferrari-599']];
 export const TEST_DRIVE_SECONDS = 150;
 export const RESALE = 0.62; // fração do preço de tabela na revenda
 export const MODS_RESALE = 0.5;

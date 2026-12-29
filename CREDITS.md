@@ -5,6 +5,7 @@ A mesma lista aparece no jogo, em **Menu principal → Créditos**.
 | Recurso | Autor e origem | Licença | O que foi alterado |
 |---|---|---|---|
 | Modelo "Car Concept" (base de Saetta 830, Vórtice V12, Vórtice Zero e Eletra Raio) | Eric Chadwick, 2024, Darmstadt Graphics Group GmbH — [glTF Sample Assets](https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Malha simplificada, proporções alteradas e logotipos removidos |
+| Modelo "Ferrari 599 GTO" (`public/models/f599.json`) | [Black Snow](https://sketchfab.com/BlackSnow02), [Sketchfab](https://sketchfab.com/3d-models/ferrari-599-gto-14b4f6d9f84d4e30be52a2158685d3ff) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | Malha muito simplificada em três níveis, logotipos e aerofólio removidos; motor, rodas, emblema e peças da oficina são do jogo |
 | Texturas em `public/textures/` | [Poly Haven](https://polyhaven.com) | CC0 | Redimensionadas e convertidas para WebP |
 | Motores em rotação (`motor0` a `motor5`) | domasx2, [OpenGameArt](https://opengameart.org) | CC0 | — |
 | Motor pesado | nayckron, OpenGameArt | CC BY 3.0 | Recortado em laço |
@@ -21,6 +22,7 @@ A mesma lista aparece no jogo, em **Menu principal → Créditos**.
 Todo o resto é gerado pelo código do jogo: demais carros, prédios, turbo, buzina, vento, mar e as músicas das cinco rádios.
 
 Nenhum som, modelo, mapa, música ou logotipo foi copiado de outro jogo ou de fabricante real. Lojas, ruas, a cidade de Nova Aurora e as
-marcas dos carros são fictícias, com cinco exceções: "Nissan" e "GT-R" são marcas da Nissan; "Volkswagen", "VW" e "Gol" são marcas da Volkswagen;
-"Ford" e "Mustang" são marcas da Ford; "Lamborghini" e "Huracán" são marcas da Lamborghini; "Porsche", "911" e "Carrera" são marcas da Porsche. São citadas só como nome dos carros. Os cinco
-modelos 3D foram feitos em código para este projeto, sem ligação com as empresas. Distribuir ou vender o jogo com esses nomes depende de licença.
+marcas dos carros são fictícias, com seis exceções: "Nissan" e "GT-R" são marcas da Nissan; "Volkswagen", "VW" e "Gol" são marcas da Volkswagen;
+"Ford" e "Mustang" são marcas da Ford; "Lamborghini" e "Huracán" são marcas da Lamborghini; "Porsche", "911" e "Carrera" são marcas da Porsche;
+"Ferrari" e "599 GTO" são marcas da Ferrari. São citadas só como nome dos carros. Os cinco primeiros modelos 3D foram feitos em código para este projeto e
+o da Ferrari vem do arquivo citado na tabela. Não há ligação com as empresas. Distribuir ou vender o jogo com esses nomes depende de licença.

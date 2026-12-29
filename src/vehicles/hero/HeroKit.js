@@ -27,7 +27,7 @@ export function blade(G, w, ch, th, ang, y, z, kind, n = 18, m = 10) {
 }
 
 function mirrors(c) {
-  const { D, G, B, hi, mid, spec } = c, M = D.mirror; if (!mid) return; void spec; const n = hi ? 14 : 8, m = hi ? 9 : 5, { x, y, z, w, h, d } = M;
+  const { D, G, B, hi, mid, spec } = c, M = D.mirror; if (!mid || !M) return; void spec; const n = hi ? 14 : 8, m = hi ? 9 : 5, { x, y, z, w, h, d } = M;
   for (const [T, s] of [[hi ? G.door : B, 1], [B, -1]]) {
     // casca: superelipse achatada atrás (espelho) e arredondada na frente
     const pt = (i, j) => { const a = (i / n) * PI * 2, t = j / m, r = Math.sqrt(Math.max(0, 1 - t ** 2.4)), ca = Math.cos(a), sa = Math.sin(a), k = (v, p) => Math.sign(v) * Math.abs(v) ** p; return [s * (x + k(ca, 0.72) * (w / 2) * r - 0.025 * t), y + k(sa, 0.72) * (h / 2) * r * (1 + 0.12 * ca) + 0.012 * t, z + t * d]; };

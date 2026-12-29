@@ -3,8 +3,8 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.9.2 · **Última atualização:** 29/12/2026
-**Situação:** versão 0.9.2 (cidade simples e leve), em teste pelo autor. Em andamento: Ferrari 599 GTO (0.9.3). Depois, um carro por vez da lista do autor (Uno, Montana, L200 e os do repositório 3D-Models).
+**Versão:** 0.9.3 · **Última atualização:** 29/12/2026
+**Situação:** versão 0.9.3 (cidade simples e leve + Ferrari 599 GTO), em teste pelo autor. Depois, um carro por vez da lista do autor (Uno, Montana, L200 e os do repositório 3D-Models).
 
 ## Regras do trabalho (pedidas pelo autor)
 
@@ -28,12 +28,25 @@
 | 4 | Cenário: rodovia elevada, guard-rail, placas, postes, névoa | parte feita na 0.6 (asfalto, faixas gastas, prédios); falta a rodovia elevada |
 | 5 | Câmera e velocidade: atraso, tremida, desfoque nas bordas, motor | pronta na 0.9, em teste pelo autor |
 | 6 | Pós-processamento: contraste, vinheta, cor | parte feita na 0.6 (mapeamento tonal, exposição, sombras frias, grão) |
-| 7 | Garagem com 8 carros (GT-R, Gol quadrado, Lamborghini, Mustang, Porsche 911, Uno, Montana, L200 Triton) | GT-R, Gol, Mustang, Huracán e 911 prontos; dimensões em `docs/DIMENSOES.md` |
+| 7 | Garagem com 8 carros (GT-R, Gol quadrado, Lamborghini, Mustang, Porsche 911, Uno, Montana, L200 Triton) | GT-R, Gol, Mustang, Huracán, 911 e Ferrari 599 GTO (fora da lista original) prontos; dimensões em `docs/DIMENSOES.md` |
 
 ## Publicação
 
 O código fica em `IGLsoftwares/brasil-open-world` (GitHub) e o projeto `brasil-open-world` da Vercel está ligado a ele: cada envio à `main` atualiza o site.
 O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `public`.
+
+## O que mudou na 0.9.3 — Ferrari 599 GTO
+
+Primeiro carro da lista do autor. V12 na frente, 670 cv, tração traseira, sequencial de 6 marchas. 0 a 100 em 3,6 s, 402 m em 9,7 s na pista de arrancada, 330 km/h.
+
+- **Origem:** modelo de Black Snow no Sketchfab, CC BY 4.0, com crédito em `CREDITS.md` e no menu Créditos. Saíram os logotipos e o aerofólio; o emblema é um "F" próprio.
+- **Peso controlado:** o arquivo de 48 MB virou `public/models/f599.json`, de 0,5 MB (221 KB pela rede), em três níveis de detalhe. O carro completo tem 55 mil triângulos de perto (GT-R 62 mil, Mustang 58 mil), 17,6 mil no nível médio e 5 mil longe.
+- **Tudo funciona:** portas, capô com o V12, volante que gira, mostrador, faróis, lanternas, setas, danos e as peças visuais da oficina. Núcleo do turbo e anti-lag só entram com turbo instalado, e a oficina avisa.
+- **Onde está:** na vaga à frente do 911, já sua. Partidas antigas recebem uma vez só, com o GPS apontando. Na concessionária, em Superesportivos.
+- **Chegada em segundo plano:** o arquivo é baixado depois do menu. Até chegar, o carro aparece com uma carroceria provisória.
+- **`ImportedBody.js`** monta qualquer carro vindo de arquivo; `MODEL_FILES`, em `VehicleModel.js`, é a lista do que baixar.
+
+**Custo na cidade** (0.9.2 → 0.9.3): igual em desenhos, triângulos e texturas, na Baixa e na Média.
 
 ## O que mudou na 0.9.2 — cidade simples e leve
 
@@ -276,6 +289,7 @@ GT-R: 570 cv, 754 Nm, tração integral, 1.752 kg, 312 km/h de máxima, 402 m em
 
 - **Carros realistas ficam em `src/vehicles/hero/`.** `Surface.js` (superfície e recortes), `HeroBody.js` (montagem), `HeroWheel.js`
   (rodas), `HeroKit.js` (peças da oficina) e um arquivo de medidas por carro (`gtr.js`, `gol.js`). Os carros da Etapa 7 usam a mesma base.
+- **Carro vindo de arquivo:** ficha em `hero/id.js` com `file`, arquivo em `public/models/` e montagem por `ImportedBody.js`. Só entra com licença clara e crédito.
 - **Como ligar um carro novo:** ficha em `VehicleSpecs.js` com `hero: 'id'`, medidas em `hero/id.js` e registro em `HEROES`, no `VehicleModel.js`.
 - **Mesma interface dos carros antigos**, para portas, interior, oficina e danos funcionarem sem código duplicado.
 - **Nome real, sem logotipo.** Os emblemas são próprios: um "R" no GT-R e um "G" no Gol. O nome fica em `name`, `badge` e nas marcas `nissan` e `volks` de `VehicleSpecs.js`. Distribuir ou
@@ -319,7 +333,7 @@ O artefato jogável (privado) usa os mesmos arquivos; só o `index.html` muda, p
 
 ## Próximo passo
 
-1. Teste da 0.9.2 pelo autor, de preferência no celular (F3 ou Configurações → Gráficos → Painel de desempenho mostra o FPS).
+1. Teste da 0.9.3 pelo autor, de preferência no celular (F3 ou Configurações → Gráficos → Painel de desempenho mostra o FPS).
 2. Carros novos, um por vez, cada um esperando o teste do autor: Uno, Montana, L200 e a lista de https://github.com/Vivekkk-1/3D-Models.
-   - Desse repositório, só dois arquivos têm licença clara para uso com crédito: Ferrari 599 GTO (Black Snow, CC BY 4.0) e Concept Car 037 (Unity Fan). BMW M8, BMW M5 e Supra são CC BY-NC; os demais têm sinais de extração de outros jogos. Para esses, o caminho é modelar do zero, como foi feito com o GT-R.
+   - Desse repositório, só dois arquivos têm licença clara para uso com crédito: Ferrari 599 GTO (Black Snow, CC BY 4.0), já no jogo, e Concept Car 037 (Unity Fan). BMW M8, BMW M5 e Supra são CC BY-NC; os demais têm sinais de extração de outros jogos. Para esses, o caminho é modelar do zero, como foi feito com o GT-R.
    - Os arquivos têm de 200 a 800 mil triângulos: precisam ser muito simplificados antes de entrar.

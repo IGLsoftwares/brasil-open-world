@@ -1,0 +1,73 @@
+/**
+ * ImportedBody — carrocerias prontas, de autores que liberam o uso com crédito (ver CREDITS.md), já reduzidas para o jogo.
+ * O arquivo guarda só a metade esquerda do que é simétrico, em três níveis de detalhe, mais uma tabela com o contorno do
+ * carro, que serve para assentar as peças da oficina. Entrega o mesmo formato de HeroBody.buildHero.
+ */
+import * as THREE from 'three';
+import { CarGeo, K } from '../CarGeo.js';
+import { buildBay } from '../EngineBay.js';
+import { rollCage, underbody } from '../RaceParts.js';
+import { lerp, clamp } from './Surface.js';
+import { heroKit, exhaustPoints } from './HeroKit.js';
+
+const files = new Map(), MIRROR = new THREE.Matrix4().makeScale(-1, 1, 1);
+export const importedReady = (id) => files.has(id);
+const asked = new Map();
+/** Baixa uma vez só: quem pedir de novo espera o mesmo download; se falhar, o próximo pedido tenta outra vez. */
+export function loadImported(id) { if (!asked.has(id)) asked.set(id, fetchBody(id).catch((e) => { asked.delete(id); throw e; })); return asked.get(id); }
+async function fetchBody(id, base = './public/models/') {
+  const r = await fetch(`${base}${id}.json`); if (!r.ok) throw new Error(`${id}.json`); const m = await r.json();
+  m.bin = Uint8Array.from(atob(m.data), (c) => c.charCodeAt(0)).buffer; m.data = null; files.set(id, m);
+}
+
+/** Uma peça do arquivo como malha do jogo. `edit(tipo)` troca o material; `push(x, y, z)` alarga a lataria. */
+function part(m, lod, name, edit, push) {
+  const d = m.lods[lod][name], G = new CarGeo(); if (!d) return G;
+  const p = new Int16Array(m.bin, d.p, d.nv * 3), n = new Int8Array(m.bin, d.n, d.nv * 2), look = new Uint8Array(m.bin, d.m, d.nv), s = m.scale / 32767;
+  for (let i = 0; i < d.nv; i++) {
+    let x = p[i * 3] * s; const y = p[i * 3 + 1] * s, z = p[i * 3 + 2] * s; if (push) x += push(x, z); G.p.push(x, y, z);
+    // normal guardada em dois números (octaedro)
+    let u = n[i * 2] / 127, v = n[i * 2 + 1] / 127; const w = 1 - Math.abs(u) - Math.abs(v); if (w < 0) [u, v] = [(1 - Math.abs(v)) * (u < 0 ? -1 : 1), (1 - Math.abs(u)) * (v < 0 ? -1 : 1)]; const l = Math.hypot(u, v, w) || 1; G.n.push(u / l, v / l, w / l);
+    const [k, r, g, b, ro, me] = m.looks[look[i]], e = edit ? edit(k) : k; if (e !== k) { G.c.push(...LOOK[e].slice(0, 3), e); G.r.push(...LOOK[e].slice(3)); } else { G.c.push(r, g, b, k); G.r.push(ro, me); }
+  }
+  G.i = Array.from(new Uint16Array(m.bin, d.i, d.ni)); return G;
+}
+const LOOK = { [K.carbon]: [0.05, 0.05, 0.055, 0.3, 0.2], [K.gloss]: [0.008, 0.008, 0.01, 0.06, 0.1], [K.paint]: [1, 1, 1, 0.3, 0.5] };
+
+/** Leitura suave de uma tabela do contorno. */
+function reader(m, name) {
+  const t = m.tables[name], a = new Int16Array(m.bin, t.o, t.nu * t.nv), at = (i, j) => a[i * t.nv + j] / 1000;
+  return (u, v) => { const x = clamp((u - t.u0) / t.du, 0, t.nu - 1.001), y = clamp((v - t.v0) / t.dv, 0, t.nv - 1.001), i = x | 0, j = y | 0, p = x - i, q = y - j; return lerp(lerp(at(i, j), at(i + 1, j), p), lerp(at(i, j + 1), at(i + 1, j + 1), p), q); };
+}
+
+export function buildImported(spec, D, kit = {}, q = 2) {
+  const m = files.get(D.file), hi = q === 2, mid = q > 0, lod = 2 - q, { W, H, wheelR: R } = spec, aF = spec.wheelBase / 2, aR = -aF, Ra = D.arch, [zR, zF] = m.z, sideT = reader(m, 'side'), topT = reader(m, 'top'), frontT = reader(m, 'front'), rearT = reader(m, 'rear');
+  // ---- para-lamas da oficina: alargam a lataria só em volta das rodas
+  const wide = [0, 0.04, 0.075][kit.fenders || 0], near = (z) => Math.exp(-(((z - aF) / 0.44) ** 6)) + Math.exp(-(((z - aR) / 0.5) ** 6)), push = wide ? (x, z) => wide * clamp((x - 0.74) / 0.18, 0, 1) * near(z) : null;
+  const roofK = [K.paint2, K.carbon, K.gloss, K.paint2][kit.roof || 0], body = roofK === K.paint2 ? null : (k) => (k === K.paint2 ? roofK : k), hoodE = kit.hood === 3 ? (k) => (k === K.paint ? K.carbon : k) : null, P = (name, e, w) => part(m, lod, name, e, w);
+  // ---- medidas usadas pelo resto do jogo
+  const xSide = (z, y) => sideT(z, y) + wide * near(z), [cx, cy, cz] = m.steer.at, S = D.seat;
+  const f = { L: spec.L, W, H, wb: spec.wheelBase, R, yb: D.yb, yc: R, zF, zR, aF, aR, Ra, zWS: D.cowlZ, zRG: D.deckZ, zRF: -0.15, zRR: -0.95, zDF: D.door.z0, zDR: D.door.z1, doorY: D.door.y, roofY: H - 0.012, driverX: cx, Wf: 0.8, Wr: 0.86,
+    halfW: (z) => xSide(z, 0.5), top: (z) => topT(z, 0), shoulder: (z) => topT(z, 0.7), low: () => D.yb, xSide, frontZ: (x, y) => frontT(Math.min(Math.abs(x), D.xF), y), rearZ: (x, y) => rearT(Math.min(Math.abs(x), D.xR), y),
+    cab: (s, t) => { const z = lerp(lerp(D.cabin.base[0], D.cabin.base[1], s), lerp(D.cabin.roof[0], D.cabin.roof[1], s), t), x = lerp(D.cabin.x[0], D.cabin.x[1], t); return [x, lerp(D.beltY, topT(z, x * 0.96), t), z]; }, flare: () => 0, warp: (x, y, z) => z, lowF: D.yb, lowR: D.yb,
+    cluster: D.cluster.at, clusterSize: D.cluster.size, clusterTilt: D.cluster.tilt, screen: null, ...D.marks };
+  // ---- montagem: metade esquerda + espelho; porta e capô ficam soltos só no nível de perto
+  const B = new CarGeo(), G = { body: B, glass: new CarGeo() }, both = (to, g) => to.add(g).add(g, MIRROR), door = P('door', null, push), doorGlass = P('door_g');
+  both(B, P('half', body, push)); B.add(P('full')); both(G.glass, P('half_g')); B.add(door, MIRROR); G.glass.add(doorGlass, MIRROR);
+  if (hi) { G.door = door; G.doorGlass = doorGlass; G.hood = both(new CarGeo(), P('hood', hoodE)); } else { B.add(door); G.glass.add(doorGlass); both(B, P('hood', hoodE)); }
+  if (mid) G.steer = P('steer'); // o volante gira: fica sempre à parte
+  if (!mid) for (const [x, y, z, r, k, rot] of D.farLamps) B.lathe(x, y, z, k === 'brake' ? [[0, 0.001], [0, r]] : [[0, r], [0, 0.001]], 8, K[k], { axis: 'z', mirror: true, rot }); // de longe, um disco basta para a luz aparecer
+  // ---- peças da oficina: o mesmo kit dos outros carros, apoiado no contorno do modelo
+  const hw = (z) => { const w = m.hood.w; let i = 0; while (i < w.length - 2 && w[i + 1][0] < z) i++; return lerp(w[i][1], w[i + 1][1], clamp((z - w[i][0]) / (w[i + 1][0] - w[i][0]), 0, 1)); };
+  const sheet = (z0, z1, w) => (u, v) => { const z = lerp(z0, z1, v), x = u * w(z); return [x, topT(z, x * 0.97), z]; }, hood = sheet(m.hood.front, m.hood.back, hw), deck = sheet(D.deckZ, D.deckEnd, () => D.deckW);
+  const c = { D, f, kit, q, hi, mid, B, G, spec, aF, aR, Ra, hood, deck };
+  if (hi) {
+    // o cofre acompanha a frente curva do capô: a parede dianteira recua nos cantos junto com a abertura
+    const z0 = m.hood.back + 0.03, z1 = m.hood.front - 0.03, edge = (x) => { const w = m.hood.w; let i = w.length - 1; while (i > 0 && w[i][1] < x) i--; return i === w.length - 1 ? z1 : Math.min(z1, w[i][0] - 0.02); };
+    const bent = { ...f, warp: (x, y, z) => { const t = clamp((z - aF) / (z1 - aF), 0, 1); return z - (z1 - edge(Math.abs(x))) * t * t; } }; buildBay(B, bent, { z0, z1, w: hw, half: hw(aF) - 0.05, top: (x, z) => topT(bent.warp(x, 0, z), Math.abs(x)) }); f.bay = { ...bent.bay, z1: z1 - 0.2, yT: Math.min(bent.bay.yT, topT(z1 - 0.2, 0.42) - 0.05) }; f.hoodAt = [0, topT(m.hood.back, 0), m.hood.back];
+  }
+  heroKit(c);
+  if (hi) underbody(B, f, { drive: spec.drive, floor: kit.floor, tips: exhaustPoints(c), side: kit.exhaustTip === 4, big: kit.exhaustTip === 5 || kit.exhaustTip === 6 ? 2 : 1 });
+  if (kit.rollcage && mid) rollCage(B, { ...f, top: (z) => Math.min(topT(z, 0.5), D.beltY) }, S[2], kit.rollcage, kit.cage, hi);
+  return { groups: G, f, shape: { ...D.shape, cowl: D.beltY - 0.03, crown: 0.03, drop: 0.06 }, hero: true, points: { seat: S, lean: 0.42, wheel: [cx, cy, cz], wheelTilt: m.steer.tilt, wheelR: D.wheelR, pedals: [cx, D.yb + 0.12, cz + 0.45], door: [xSide(D.door.z0, 0.6), 0.6, D.door.z0], doorOut: [W / 2 + 0.62, 0, lerp(D.door.z0, D.door.z1, 0.55)], belt: D.beltY - 0.03, exhaust: exhaustPoints(c), hoodZ: [D.cowlZ, zF], roof: [f.roofY, 0.1, -1] } };
+}

@@ -23,7 +23,7 @@ import { CollisionWorld } from '../physics/CollisionWorld.js';
 import { Player } from '../player/Player.js';
 import { CameraController } from '../player/CameraController.js';
 import { VehicleManager } from '../vehicles/VehicleManager.js';
-import { loadConcept } from '../vehicles/VehicleModel.js';
+import { MODEL_FILES } from '../vehicles/VehicleModel.js';
 import { Instruments } from '../vehicles/Instruments.js';
 import { Wallet } from '../economy/Wallet.js';
 import { Workshop } from '../economy/Workshop.js';
@@ -90,8 +90,8 @@ export class Game {
   /** Carregamento progressivo: com o menu já na tela, monta e baixa o que não aparece nele, um pedaço por vez. */
   async _loadRest() {
     const idle = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: this.state === 'playing' ? slow : 250 }) : setTimeout(r, 200))); let slow = 700; await new Promise((r) => setTimeout(r, 900));
-    do await idle(); while (this.builder.later()); await idle(); loadLater();
-    try { await loadConcept(); await idle(); for (const v of [...this.vehicles.vehicles, this.showroom.v].filter(Boolean)) if (v.model.stale) { v.model.refit(); await idle(); } } catch (e) { console.warn('[Modelos] carro de vitrine não carregou', e); }
+    MODEL_FILES[0]().catch(() => {}); do await idle(); while (this.builder.later()); await idle(); loadLater();
+    for (const load of MODEL_FILES) try { await load(); await idle(); for (const v of [...this.vehicles.vehicles, this.showroom.v].filter(Boolean)) if (v.model.stale) { v.model.refit(); await idle(); } } catch (e) { console.warn('[Modelos] um carro ficou com a carroceria simples: o arquivo não carregou', e); }
     this.loaded = true; slow = 2500; await this._prepareCars(idle, 2); while (this.traffic.prepare()) await idle(); await this._prepareCars(idle, 1); // daqui em diante é só adiantar serviço: no menu vai rápido, dirigindo só nas folgas
   }
 

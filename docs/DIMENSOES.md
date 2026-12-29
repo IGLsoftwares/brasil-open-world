@@ -2,7 +2,7 @@
 
 Pesquisa feita em dezembro de 2026 para a Etapa 7 (garagem com vários carros). Medidas em milímetros, peso em quilos.
 Quando duas fontes não concordam, as duas medidas aparecem. O modelo 3D de cada carro é desenhado em código a partir destas
-medidas: nenhum modelo de terceiros foi baixado.
+medidas. A única exceção é a Ferrari 599 GTO, que vem de um arquivo de terceiro com licença (ver `CREDITS.md`).
 
 ## Resumo
 
@@ -110,6 +110,21 @@ O jogo usa a mesma bitola na frente e atrás.
 | 0 a 100 km/h | 4,2 s (4,0 com Sport Chrono) | 4,0 s | dentro da faixa |
 | Velocidade máxima | 293 km/h | 289 km/h | -4 km/h |
 
+## Conferência da Ferrari 599 GTO que já está no jogo
+
+O modelo vem de arquivo e foi escalado para as medidas reais.
+
+| | Real | Modelo | Diferença |
+|---|---|---|---|
+| Comprimento | 4.710 | 4.736 (com placa e ponteiras) | +26 |
+| Largura sem espelhos | 1.962 | 1.956 | -6 |
+| Largura com espelhos | não encontrada | 2.182 | |
+| Altura | 1.326 | 1.324 | -2 |
+| Entre-eixos | 2.750 | 2.750 | 0 |
+| Peso na física | 1.605 (1.495 seco, no anúncio da marca) | 1.605 | 0 |
+| 0 a 100 km/h | 3,35 s | 3,6 s | +0,25 s |
+| Velocidade máxima | 335 km/h | 330 a 335 km/h | dentro da faixa |
+
 ## Fontes
 
 - Nissan GT-R: [Nissan Heritage Collection](https://www.nissan-global.com/EN/HERITAGE_COLLECTION/418_nissan_gt-r.html), [auto-data 2007](https://www.auto-data.net/en/nissan-gt-r-r35-3.8-v6-485hp-awd-dct-841), [auto-data 2010](https://www.auto-data.net/en/nissan-gt-r-r35-facelift-2010-3.8-v6-550hp-awd-dct-17838), [auto-data 2023](https://www.auto-data.net/en/nissan-gt-r-r35-facelift-2023-3.8-v6-565hp-awd-dct-47194)
@@ -117,6 +132,7 @@ O jogo usa a mesma bitola na frente e atrás.
 - Lamborghini Huracán: [LamboCars](https://lambocars.com/huracan-lp610-4-specs-performance/), [auto-data](https://www.auto-data.net/en/lamborghini-huracan-lp-610-4-5.2-v10-610hp-awd-ldf-22766), [ZePerfs](https://zeperfs.com/en/fiche5170-lamborghini-huracan-lp-610-4.htm), [CarsGuide](https://www.carsguide.com.au/lamborghini/huracan/car-dimensions/2015)
 - Ford Mustang GT: [Paul Tan](https://paultan.org/research/ford/mustang/s550/gt-5.0-2018/), [ZePerfs](https://zeperfs.com/en/fiche5921-ford-mustang-gt-v8-5-0.htm), [CarExpert](https://www.carexpert.com.au/ford/mustang/2015-gt-5l-coupe-rwd-petrol-manual-jogkwafo20150303), [Yahoo Autos](https://autos.yahoo.com/2016-ford-mustang-gt-180000991.html)
 - Porsche 911 Carrera: [auto-data](https://auto-data.net/en/porsche-911-992-carrera-3.0-385hp-pdk-37455), [auto motor und sport](https://www.auto-motor-und-sport.de/test/porsche-911-carrera-992-im-test/technische-daten/), [Porsche, ficha de 2019](https://newsroom.porsche.com/dam/jcr%3Ac35a5177-3ee3-43cb-8e9e-f299e3040001/S19_3271.pdf), [Carrera T no auto-data](https://auto-data.net/en/porsche-911-992-carrera-t-3.0-385hp-46702)
+- Ferrari 599 GTO (lidas pelo resumo da busca, porque a rede do ambiente bloqueia os sites): [Ultimate Specs](https://www.ultimatespecs.com/car-specs/Ferrari/36554/Ferrari-599-GTO.html), [Encycarpedia](https://www.encycarpedia.com/ferrari/10-599-gto-coupe), [Supercars.net](https://www.supercars.net/blog/2010-ferrari-599-gto/), [cars-data](https://cars-data.com/en/ferrari/599/2006/gto--58205/specs)
 - Fiat Uno Mille: [Carzin](https://carzin.com.br/fiat/carros/uno-mille/2008/ficha-tecnica/), [Car.blog.br](https://www.car.blog.br/2020/10/fiat-uno-mille-1990-1994-fotos-consumo.html), [Carro.blog.br](https://carro.blog.br/fiat-uno-mille-economy-1-0-2012-preco-ficha-tecnica-consumo-equipamentos-e-fotos-compacto-faz-ate-146-km-l-e-e-ideal-para-o-dia-a-dia-na-cidade.html?tipo=amp)
 - Chevrolet Montana: [Ficha Completa](https://www.fichacompleta.com.br/carros/comparativo/montana-sport-1-8-2004-vs-montana-sport-1-8-2006), [Carzin](https://carzin.com.br/chevrolet/carros/montana/2004/ficha-tecnica/), [heycar](https://heycar.com.br/ficha-tecnica/ficha-tecnica-completa-do-chevrolet-montana-1-8-2004), [auto-data](https://www.auto-data.net/en/chevrolet-montana-i-sport-1.8-112-114hp-flexpower-48835)
 - Mitsubishi L200 Triton: [Ficha Completa 2018](https://www.fichacompleta.com.br/carros/mitsubishi/l200-triton-hpe-3-2-turbo-2018), [Ficha Completa 2008](https://www.fichacompleta.com.br/carros/mitsubishi/l200-triton-hpe-3-2-turbo-at-2008), [Autoo](https://www.autoo.com.br/mitsubishi/l200-triton/2017/hpe-32-16v-diesel-manual-4x4-4p/), [Mago dos Carros](https://magodoscarros.com/ficha-tecnica/l200-triton-hpe-32-cd-tb-intdiesel-aut/2014)

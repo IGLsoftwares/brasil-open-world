@@ -39,6 +39,10 @@ geração seguinte e foi descartado. O vão livre e o número de furos da roda n
 **Mitsubishi L200 Triton 3.2 HPE.** Turbodiesel 4M41 de 180 cv e 38 kgfm. Ângulo de entrada de 39° e central de 27°. Caçamba de 788 L e
 cerca de 1.005 a 1.015 kg de carga. Com acessórios, em 2014, o comprimento chega a 5.265.
 
+**Porsche 911 Carrera.** Geração 992, a de 2019 a 2023, com motor seis cilindros contrapostos 3.0 biturbo de 385 cv a 6.500 rpm e 450 Nm. Pedido depois dos
+outros sete, por isso não está no resumo. Pneus 235/40 R19 e 295/35 R20, tanque de 64 L, cx 0,29. O comprimento varia por fonte: 4.519 (auto-data) ou 4.542 (ADAC, linha
+mais nova). O vão livre é o do Carrera T. As páginas foram lidas pelo resumo da busca, porque a rede do ambiente bloqueia os sites.
+
 ## Conferência do GT-R que já está no jogo
 
 Medido no próprio modelo 3D, dentro do jogo:
@@ -93,12 +97,26 @@ Medido no próprio modelo 3D, dentro do jogo:
 
 O jogo usa a mesma bitola na frente e atrás.
 
+## Conferência do 911 Carrera que já está no jogo
+
+| | Real | Modelo | Diferença |
+|---|---|---|---|
+| Comprimento | 4.519 | 4.509 | -10 |
+| Largura | 1.852 | 1.862 | +10 |
+| Altura | 1.298 | 1.300 | +2 |
+| Entre-eixos | 2.450 | 2.450 | 0 |
+| Bitola | 1.591 / 1.557 | 1.564 / 1.564 | -27 / +7 |
+| Peso na física | 1.505 | 1.505 | 0 |
+| 0 a 100 km/h | 4,2 s (4,0 com Sport Chrono) | 4,0 s | dentro da faixa |
+| Velocidade máxima | 293 km/h | 289 km/h | -4 km/h |
+
 ## Fontes
 
 - Nissan GT-R: [Nissan Heritage Collection](https://www.nissan-global.com/EN/HERITAGE_COLLECTION/418_nissan_gt-r.html), [auto-data 2007](https://www.auto-data.net/en/nissan-gt-r-r35-3.8-v6-485hp-awd-dct-841), [auto-data 2010](https://www.auto-data.net/en/nissan-gt-r-r35-facelift-2010-3.8-v6-550hp-awd-dct-17838), [auto-data 2023](https://www.auto-data.net/en/nissan-gt-r-r35-facelift-2023-3.8-v6-565hp-awd-dct-47194)
 - Volkswagen Gol GTI (lidas pelo resumo da busca, porque a rede do ambiente bloqueia os sites): [Ficha Completa 1990](https://www.fichacompleta.com.br/carros/volkswagen/gol-gti-2-0-1990), [Ficha Completa 1990 e 1994](https://www.fichacompleta.com.br/carros/comparativo/gol-gti-2-0-1990-vs-gol-gti-2-0-1994), [Ficha Completa 1989 e 1992](https://www.fichacompleta.com.br/en/carros/comparativo/gol-gti-2-0-1989-vs-gol-gti-2-0-1992), [JK Carros GTi 1989](https://jkcarros.com.br/?p=4405), [JK Carros GTS 1990](https://jkcarros.com.br/?p=7763), [Car.blog.br 1989 e 1990](https://www.car.blog.br/1990/03/volkswagen-gol-gti-1989-e-1990-detalhes.html), [Autoentusiastas](https://autoentusiastas.com.br/?p=138596), [Revista Carro](https://revistacarro.com.br/gol-gti-o-sonho-de-consumo-dos-anos-90/), [Autopapo](https://autopapo.com.br/noticia/historia-vw-gol-quadrado/)
 - Lamborghini Huracán: [LamboCars](https://lambocars.com/huracan-lp610-4-specs-performance/), [auto-data](https://www.auto-data.net/en/lamborghini-huracan-lp-610-4-5.2-v10-610hp-awd-ldf-22766), [ZePerfs](https://zeperfs.com/en/fiche5170-lamborghini-huracan-lp-610-4.htm), [CarsGuide](https://www.carsguide.com.au/lamborghini/huracan/car-dimensions/2015)
 - Ford Mustang GT: [Paul Tan](https://paultan.org/research/ford/mustang/s550/gt-5.0-2018/), [ZePerfs](https://zeperfs.com/en/fiche5921-ford-mustang-gt-v8-5-0.htm), [CarExpert](https://www.carexpert.com.au/ford/mustang/2015-gt-5l-coupe-rwd-petrol-manual-jogkwafo20150303), [Yahoo Autos](https://autos.yahoo.com/2016-ford-mustang-gt-180000991.html)
+- Porsche 911 Carrera: [auto-data](https://auto-data.net/en/porsche-911-992-carrera-3.0-385hp-pdk-37455), [auto motor und sport](https://www.auto-motor-und-sport.de/test/porsche-911-carrera-992-im-test/technische-daten/), [Porsche, ficha de 2019](https://newsroom.porsche.com/dam/jcr%3Ac35a5177-3ee3-43cb-8e9e-f299e3040001/S19_3271.pdf), [Carrera T no auto-data](https://auto-data.net/en/porsche-911-992-carrera-t-3.0-385hp-46702)
 - Fiat Uno Mille: [Carzin](https://carzin.com.br/fiat/carros/uno-mille/2008/ficha-tecnica/), [Car.blog.br](https://www.car.blog.br/2020/10/fiat-uno-mille-1990-1994-fotos-consumo.html), [Carro.blog.br](https://carro.blog.br/fiat-uno-mille-economy-1-0-2012-preco-ficha-tecnica-consumo-equipamentos-e-fotos-compacto-faz-ate-146-km-l-e-e-ideal-para-o-dia-a-dia-na-cidade.html?tipo=amp)
 - Chevrolet Montana: [Ficha Completa](https://www.fichacompleta.com.br/carros/comparativo/montana-sport-1-8-2004-vs-montana-sport-1-8-2006), [Carzin](https://carzin.com.br/chevrolet/carros/montana/2004/ficha-tecnica/), [heycar](https://heycar.com.br/ficha-tecnica/ficha-tecnica-completa-do-chevrolet-montana-1-8-2004), [auto-data](https://www.auto-data.net/en/chevrolet-montana-i-sport-1.8-112-114hp-flexpower-48835)
 - Mitsubishi L200 Triton: [Ficha Completa 2018](https://www.fichacompleta.com.br/carros/mitsubishi/l200-triton-hpe-3-2-turbo-2018), [Ficha Completa 2008](https://www.fichacompleta.com.br/carros/mitsubishi/l200-triton-hpe-3-2-turbo-at-2008), [Autoo](https://www.autoo.com.br/mitsubishi/l200-triton/2017/hpe-32-16v-diesel-manual-4x4-4p/), [Mago dos Carros](https://magodoscarros.com/ficha-tecnica/l200-triton-hpe-32-cd-tb-intdiesel-aut/2014)

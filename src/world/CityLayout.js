@@ -742,6 +742,7 @@ export function generateCity(seed = 2025) {
   park(-60, 5.2, Math.PI / 2, 'gol', { owned: true, color: 0x142a63, id: 'gol-quadrado' }); // presente do jogador, na vaga de trás
   park(-70, 5.2, Math.PI / 2, 'mustang', { owned: true, color: 0xb3161d, id: 'mustang-gt' });
   park(-80, 5.2, Math.PI / 2, 'huracan', { owned: true, color: 0xf2b705, id: 'huracan-v10' });
+  park(-50, -5.2, -Math.PI / 2, 'carrera', { owned: true, color: 0xb4babf, id: 'porsche-911' }); // do outro lado da rua: a fila do GT-R acaba no cruzamento
   park(-40, 5.2, Math.PI / 2, 'popi', { owned: true, color: 0xc62828, id: 'carro-jogador' });
   park(-30, 5.2, Math.PI / 2, 'cobra', { color: 0x1565c0 });
   park(-70, -5.2, -Math.PI / 2, 'aurora', { color: 0xdedede });

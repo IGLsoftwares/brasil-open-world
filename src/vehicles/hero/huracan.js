@@ -95,7 +95,7 @@ function front(c) {
   // duas bocas laterais, separadas por uma cunha da cor do carro
   const mouth = opening(net, 'f', [[0.13, y0], [0.42, y0], [0.735, y0 + 0.012]], [[0.13, 0.205], [0.33, 0.352], [0.66, 0.392], [0.735, 0.365]], 0.05);
   const lamp = opening(net, 'f', [[0.495, 0.462], [0.66, 0.438], [0.775, 0.450], [1.85, 0.495, 's'], [1.70, 0.612, 's']], [[0.495, 0.474], [0.60, 0.535], [0.735, 0.565], [1.82, 0.600, 's'], [1.70, 0.632, 's']], 0.045);
-  f.badgeR = [0, 0.695, f.rearZ(0, 0.695) - 0.006]; f.badgeF = [0, 0.512, f.frontZ(0, 0.512) + 0.006]; f.plateF = [0, 0.30, f.frontZ(0, 0.30) + 0.012];
+  f.badgeR = [0, 0.695, f.rearZ(0, 0.695) - 0.006]; f.badgeF = [0, 0.512, f.frontZ(0, 0.512) + 0.004]; f.badgeTilt = 0.95; f.plateF = [0, 0.30, f.frontZ(0, 0.30) + 0.012];
   if (!mid) { const S = (h, n) => span(h.a, h.b, n); panel(L, net, S(mouth, 4), mouth.lo, mouth.hi, 1, K.trim, { off: 0.02 }); panel(L, net, S(lamp, 4), lamp.lo, lamp.hi, 1, K.head, { off: 0.02 }); f.badgeF = null; return; }
   holes.push(mouth, lamp);
   sweep(L, net, outline(net, mouth, hi ? 24 : 12), [[0, 0], [0.005, 0.004, K.paint], [0.012, 0.014, K.gloss], [0.02, 0.10, K.trim]]); panel(L, net, span(mouth.a, mouth.b, hi ? 12 : 6, false, mouth.knots), mouth.lo, mouth.hi, 2, K.trim, { off: -0.10 });

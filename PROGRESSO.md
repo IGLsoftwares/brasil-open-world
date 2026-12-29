@@ -3,8 +3,8 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.8.1 · **Última atualização:** 29/12/2026
-**Situação:** versão 0.8.1 com Ford Mustang GT e Lamborghini Huracán, em teste pelo autor. Próximos: Uno, Montana e L200, um por vez; e a etapa 0.9 (faróis, som, câmeras, sensação de velocidade).
+**Versão:** 0.8.2 · **Última atualização:** 29/12/2026
+**Situação:** versão 0.8.2 com Ford Mustang GT, Lamborghini Huracán e Porsche 911 Carrera, em teste pelo autor. Próximos: Uno, Montana e L200, um por vez; e a etapa 0.9 (faróis, som, câmeras, sensação de velocidade).
 
 ## Regras do trabalho (pedidas pelo autor)
 
@@ -27,12 +27,19 @@
 | 4 | Cenário: rodovia elevada, guard-rail, placas, postes, névoa | parte feita na 0.6 (asfalto, faixas gastas, prédios); falta a rodovia elevada |
 | 5 | Câmera e velocidade: atraso, tremida, desfoque nas bordas, motor | a fazer |
 | 6 | Pós-processamento: contraste, vinheta, cor | parte feita na 0.6 (mapeamento tonal, exposição, sombras frias, grão) |
-| 7 | Garagem com 7 carros (GT-R, Gol quadrado, Lamborghini, Mustang, Uno, Montana, L200 Triton) | GT-R, Gol, Mustang e Huracán prontos; dimensões dos sete em `docs/DIMENSOES.md` |
+| 7 | Garagem com 8 carros (GT-R, Gol quadrado, Lamborghini, Mustang, Porsche 911, Uno, Montana, L200 Triton) | GT-R, Gol, Mustang, Huracán e 911 prontos; dimensões em `docs/DIMENSOES.md` |
 
 ## Publicação
 
 O código fica em `IGLsoftwares/brasil-open-world` (GitHub) e o projeto `brasil-open-world` da Vercel está ligado a ele: cada envio à `main` atualiza o site.
 O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `public`.
+
+## O que mudou na 0.8.2
+
+- **Porsche 911 Carrera** (`src/vehicles/hero/carrera.js`): seis cilindros contrapostos atrás do eixo, tração traseira, 8 marchas. 0 a 100 em 4,0 s, 289 km/h.
+  Fica do outro lado da rua do GT-R (x = -50, z = -5,2), no grupo Esportivos da concessionária e na corrida rápida.
+- Emblema da frente deitado sobre o capô no 911 e no Huracán (`badgeTilt`); antes ficava meio enterrado.
+- Corridas: adversário que raspava na mureta a 4 km/h ficava preso até o fim, em cerca de uma largada em quatro na prova da orla. Agora volta ao traçado em 2,5 s.
 
 ## O que mudou na 0.8.1
 

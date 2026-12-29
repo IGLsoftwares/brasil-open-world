@@ -84,7 +84,8 @@ export class RaceManager {
       const gap = a.prog - (this.prog || 0), rub = this.state === 'done' ? 0.6 : 1 - clamp(gap / 900, -0.06, 0.09); let want = a.V[(N.i + Math.round(Math.abs(vF) * 0.12)) % T.n] * rub * slow; if (this.rules?.pace) want *= this.rules.pace(a); if (pit) want = pit.want * (slow < 1 ? 0.6 : 1); if (a.done) want *= 0.5; if (!T.closed && N.i >= T.n - 6) want = 0;
       const e = want - vF; c.throttle = e > 0.3 ? clamp(e * 0.5, 0.2, 1) : 0; c.brake = e < -0.8 && vF > 1 ? clamp(-e * 0.35, 0.15, 1) : 0;
       if (this.rules?.rival) this.rules.rival(r, dt);
-      a.stuck = Math.abs(vF) < 1 && this.state === 'run' && want > 3 ? (a.stuck || 0) + dt : 0; if (a.stuck > 3.5) { const p = T.p(N.i + 1); this._put(r, { x: p.x, z: p.z, h: Math.atan2(p.dx, p.dz) }); a.stuck = 0; }
+      // preso: parado ou raspando devagar na mureta. Volta ao traçado, no primeiro ponto sem outro carro em cima
+      a.stuck = Math.abs(vF) < Math.min(2.5, want * 0.4) && this.state === 'run' && want > 3 ? (a.stuck || 0) + dt : 0; if (a.stuck > 2.5) { let k = 1, p = T.p(N.i + 1); while (k < 8 && this.g.vehicles.vehicles.some((o) => o !== r && Math.hypot(o.pos.x - p.x, o.pos.z - p.z) < 5)) p = T.p(N.i + ++k); this._put(r, { x: p.x, z: p.z, h: Math.atan2(p.dx, p.dz) }); a.stuck = 0; }
     }
   }
   /** Pontuação de drift: ângulo × velocidade, com multiplicador por tempo de sequência. */

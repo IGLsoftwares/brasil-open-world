@@ -21,6 +21,6 @@ A mesma lista aparece no jogo, em **Menu principal → Créditos**.
 Todo o resto é gerado pelo código do jogo: demais carros, prédios, turbo, buzina, vento, mar e as músicas das cinco rádios.
 
 Nenhum som, modelo, mapa, música ou logotipo foi copiado de outro jogo ou de fabricante real. Lojas, ruas, a cidade de Nova Aurora e as
-marcas dos carros são fictícias, com quatro exceções: "Nissan" e "GT-R" são marcas da Nissan; "Volkswagen", "VW" e "Gol" são marcas da Volkswagen;
-"Ford" e "Mustang" são marcas da Ford; "Lamborghini" e "Huracán" são marcas da Lamborghini. São citadas só como nome dos carros. Os quatro
+marcas dos carros são fictícias, com cinco exceções: "Nissan" e "GT-R" são marcas da Nissan; "Volkswagen", "VW" e "Gol" são marcas da Volkswagen;
+"Ford" e "Mustang" são marcas da Ford; "Lamborghini" e "Huracán" são marcas da Lamborghini; "Porsche", "911" e "Carrera" são marcas da Porsche. São citadas só como nome dos carros. Os cinco
 modelos 3D foram feitos em código para este projeto, sem ligação com as empresas. Distribuir ou vender o jogo com esses nomes depende de licença.

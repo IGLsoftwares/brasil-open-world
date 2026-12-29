@@ -5,6 +5,7 @@
  */
 import { K } from '../CarGeo.js';
 import { lerp, clamp, opening, outline, panel, span, sweep, sheet } from './Surface.js';
+import { above, cutout, stripe as line } from './Detail.js';
 const sm = (a, b, x) => { const t = clamp((x - a) / (b - a || 1e-6), 0, 1); return t * t * (3 - 2 * t); };
 
 /** Seções da lateral: z e nove pontos [x, y] da soleira até a borda do capô/janela. */
@@ -55,13 +56,6 @@ const CABIN = [
   [[0.395, 0.920, -1.390], [0.370, 0.967, -1.170], [0.342, 1.011, -0.960], [0.308, 1.053, -0.775]],
   [[0.000, 0.922, -1.420], [0, 0.970, -1.195], [0, 1.016, -0.975], [0, 1.060, -0.785]],
 ];
-/** Coordenada (s, t) do ponto da lataria visto de cima em (x, z): serve para os faróis, que ficam deitados sobre o bico. */
-function above(net, x, z, s = 3, t = net.T(6)) { for (let k = 0; k < 30; k++) { const e = 1e-3, p = net.p(s, t), a = net.p(s + e, t), b = net.p(s, t + e), xs = (a[0] - p[0]) / e, zs = (a[2] - p[2]) / e, xt = (b[0] - p[0]) / e, zt = (b[2] - p[2]) / e, D = xs * zt - xt * zs || 1e-9, dx = x - p[0], dz = z - p[2]; s = clamp(s + clamp((dx * zt - dz * xt) / D, -0.8, 0.8), 0, net.S(9)); t = clamp(t + clamp((dz * xs - dx * zs) / D, -0.8, 0.8), net.T(4), net.J); } return [s, t]; }
-/** Abertura a partir de pontos (s, t): borda de baixo e de cima, na ordem de s. */
-function cutout(low, high) { const at = (P) => (s) => { let k = 0; while (k < P.length - 2 && P[k + 1][0] < s) k++; const [a, b] = P[k], [c, d] = P[k + 1]; return lerp(b, d, clamp((s - a) / (c - a || 1e-9), 0, 1)); }; return { a: Math.min(low[0][0], high[0][0]), b: Math.max(low[low.length - 1][0], high[high.length - 1][0]), lo: at(low), hi: at(high), knots: [...low, ...high].slice(1, -1).map((p) => p[0]) }; }
-/** Filete reto ou quebrado sobre a lataria, a uma profundidade d. */
-const line = (c, view, pts, w, k, d) => sweep(c.L, c.net, { pts: c.net.path(view, pts, 0.03), open: true, noSnap: true }, [[-w / 2, d], [w / 2, d, k]]);
-
 export const huracan = {
   midEngine: true,
   crease: { t: { 1: 0.6, 2: 0.5, 4: 0.72, 5: 0.82, 6: 0.45, 7: 0.74 }, s: { 3: 0.6, 20: 0.7 } },

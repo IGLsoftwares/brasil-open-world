@@ -22,6 +22,7 @@ import { huracan } from './hero/huracan.js';
 import { carrera } from './hero/carrera.js';
 import { f599 } from './hero/f599.js';
 import { c037 } from './hero/c037.js';
+import { supra } from './hero/supra.js';
 import { buildImported, importedReady, loadImported } from './hero/ImportedBody.js';
 import { makeCarMaterial, makeGlassMaterial, applyFinish } from './CarMaterial.js';
 import { drawLivery, liveryTexture, newLiveryCanvas } from './Livery.js';
@@ -31,7 +32,7 @@ import { defaultMods } from './Tuning.js';
 
 export const MODEL_QUALITY = { physical: true, hiDist: 26, midDist: 95, lowDist: 420, hiQ: 2, livery: 1 };
 /** Carrocerias realistas (spec.hero). Cada carro novo do catálogo entra aqui com a própria ficha de desenho. */
-const HEROES = { gtr, gol, mustang, huracan, carrera, f599, c037 };
+const HEROES = { gtr, gol, mustang, huracan, carrera, f599, c037, supra };
 /** Carros cuja carroceria vem de um arquivo, baixado depois do menu; até ele chegar vale uma carroceria simples. */
 const fileOf = (spec) => HEROES[spec.hero]?.file, modelReady = (spec) => (spec.model === 'concept' ? conceptReady() : fileOf(spec) ? importedReady(fileOf(spec)) : true);
 /** Um pedido de cada vez, do menor para o maior: cada item pode falhar sem segurar os outros. */
@@ -288,7 +289,7 @@ export class VehicleModel {
   /** Motor visível sob o capô, montado conforme as peças instaladas (só existe depois que o capô abre). */
   _engine(l) {
     const m = this.mods, s = this.spec, sw = m.swap, ind = (m.induction && m.induction !== 0 ? m.induction : sw ? sw.induction : s.induction) || 'na', COVER = { small: [0.02, 0.02, 0.022], four: [0.42, 0.02, 0.02], six: [0.02, 0.05, 0.16], v8: [0.02, 0.09, 0.32], v12: [0.5, 0.05, 0.02], rotary: [0.3, 0.3, 0.32], boxer: [0.02, 0.02, 0.022] }, snd = sw?.sound || s.sound || (s.cyl === 4 ? 'four' : s.cyl < 4 ? 'small' : 'six');
-    const g = engineGeometry(l.entry.src.f.bay, { cyl: sw?.cyl || s.cyl, ind, sound: (sw?.cyl || s.cyl) === 6 && !['rotary', 'boxer'].includes(snd) ? (s.hero || s.style === 'gt' || s.style === 'limo' ? 'v6' : 'six') : snd, cover: s.hero && !sw ? HEROES[s.hero].cover : COVER[snd] || [0.05, 0.05, 0.055], cooler: ind !== 'na' && (m.intercooler > 0 || (s.induction || 'na') !== 'na'), cooling: m.cooling, intake: m.intake > 0, turbo: m.turboSize || 0, brace: m.suspension > 1 || m.rollcage > 0, electric: !!s.electric });
+    const g = engineGeometry(l.entry.src.f.bay, { cyl: sw?.cyl || s.cyl, ind, sound: (sw?.cyl || s.cyl) === 6 && !['rotary', 'boxer'].includes(snd) ? ((s.hero && !s.straight) || s.style === 'gt' || s.style === 'limo' ? 'v6' : 'six') : snd, cover: s.hero && !sw ? HEROES[s.hero].cover : COVER[snd] || [0.05, 0.05, 0.055], cooler: ind !== 'na' && (m.intercooler > 0 || (s.induction || 'na') !== 'na'), cooling: m.cooling, intake: m.intake > 0, turbo: m.turboSize || 0, brace: m.suspension > 1 || m.rollcage > 0, electric: !!s.electric });
     if (l.engine) l.engine.geometry = g; else { l.engine = new THREE.Mesh(g, this.mat); l.engine.castShadow = l.engine.receiveShadow = true; l.group.add(l.engine); }
   }
 
@@ -313,7 +314,7 @@ export class VehicleModel {
 }
 /** Cor da luz dos faróis: branca, amarela, azulada. */
 /** Cor de bancos e detalhes quando o dono não escolheu outra. */
-const INTERIOR = { hatch: 0x34373c, hothatch: 0x1c1d20, van: 0xa08a63, sedan: 0x4a4e55, limo: 0x9a7448, suv: 0x5a4632, jeep: 0x3a3d33, pickup: 0x47423a, sport: 0x7a1518, muscle: 0x1b1b1d, classic: 0x8a5a2b, midus: 0x8c1a1a, driftcoupe: 0x23252a, rotor: 0x1b1b1d, rally: 0x1b3a7a, gt: 0x2a2b2f, gtr: 0x1c1d21, gol: 0x24272d, mustang: 0x1d1e22, huracan: 0x1c1c20, carrera: 0x231f1e, f599: 0x3a3b3f, c037: 0x5a3a26, rearcoupe: 0x6b3a22, fastback: 0x8a7a66, berlinetta: 0x8c1a1a, supercar: 0x26272b, hyper: 0x1d1d20, ev: 0xb9b4aa, truck: 0x30343b, bus: 0x1f4e8c, moto: 0x1a1a1a };
+const INTERIOR = { hatch: 0x34373c, hothatch: 0x1c1d20, van: 0xa08a63, sedan: 0x4a4e55, limo: 0x9a7448, suv: 0x5a4632, jeep: 0x3a3d33, pickup: 0x47423a, sport: 0x7a1518, muscle: 0x1b1b1d, classic: 0x8a5a2b, midus: 0x8c1a1a, driftcoupe: 0x23252a, rotor: 0x1b1b1d, rally: 0x1b3a7a, gt: 0x2a2b2f, gtr: 0x1c1d21, gol: 0x24272d, mustang: 0x1d1e22, huracan: 0x1c1c20, carrera: 0x231f1e, f599: 0x3a3b3f, c037: 0x5a3a26, supra: 0x1f2023, rearcoupe: 0x6b3a22, fastback: 0x8a7a66, berlinetta: 0x8c1a1a, supercar: 0x26272b, hyper: 0x1d1d20, ev: 0xb9b4aa, truck: 0x30343b, bus: 0x1f4e8c, moto: 0x1a1a1a };
 const COLAX = new THREE.Vector3(0, 0.3694, -0.9293).normalize();
 export function buildVehicleModel(spec, color, plate, mods, eff, far) { return new VehicleModel(spec, color, plate, mods, eff, far); }
 

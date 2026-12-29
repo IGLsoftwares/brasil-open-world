@@ -136,3 +136,19 @@ O modelo vem de arquivo e foi escalado para as medidas reais.
 - Fiat Uno Mille: [Carzin](https://carzin.com.br/fiat/carros/uno-mille/2008/ficha-tecnica/), [Car.blog.br](https://www.car.blog.br/2020/10/fiat-uno-mille-1990-1994-fotos-consumo.html), [Carro.blog.br](https://carro.blog.br/fiat-uno-mille-economy-1-0-2012-preco-ficha-tecnica-consumo-equipamentos-e-fotos-compacto-faz-ate-146-km-l-e-e-ideal-para-o-dia-a-dia-na-cidade.html?tipo=amp)
 - Chevrolet Montana: [Ficha Completa](https://www.fichacompleta.com.br/carros/comparativo/montana-sport-1-8-2004-vs-montana-sport-1-8-2006), [Carzin](https://carzin.com.br/chevrolet/carros/montana/2004/ficha-tecnica/), [heycar](https://heycar.com.br/ficha-tecnica/ficha-tecnica-completa-do-chevrolet-montana-1-8-2004), [auto-data](https://www.auto-data.net/en/chevrolet-montana-i-sport-1.8-112-114hp-flexpower-48835)
 - Mitsubishi L200 Triton: [Ficha Completa 2018](https://www.fichacompleta.com.br/carros/mitsubishi/l200-triton-hpe-3-2-turbo-2018), [Ficha Completa 2008](https://www.fichacompleta.com.br/carros/mitsubishi/l200-triton-hpe-3-2-turbo-at-2008), [Autoo](https://www.autoo.com.br/mitsubishi/l200-triton/2017/hpe-32-16v-diesel-manual-4x4-4p/), [Mago dos Carros](https://magodoscarros.com/ficha-tecnica/l200-triton-hpe-32-cd-tb-intdiesel-aut/2014)
+
+## Carros do repositório 3D-Models
+
+O autor pediu as dimensões do repositório `Vivekkk-1/3D-Models`. O README de lá não traz números, então as medidas saíram dos próprios modelos, contadas sem barras, antenas e peças soltas. O carro real entra só como conferência.
+
+### Toyota Supra A80
+
+| | Modelo do repositório | No jogo | Carro real |
+|---|---|---|---|
+| Comprimento | 4.501 | 4.484 (sem a lâmina) | 4.520 |
+| Largura | 1.841 | 1.855 | 1.810 |
+| Altura | 1.237 | 1.237 | 1.275 |
+| Entre-eixos | 2.527 | 2.527 | 2.550 |
+| Raio da roda | 346 | 346 | |
+
+Real: [carsales](https://www.carsales.com.au/research/toyota/supra/1993/rz/) e [Car From Japan](https://carfromjapan.com/specifications/toyota/supra/581337df2afaa2c4b2867e11); potência e peso: [JDMBUYSELL](https://www.jdmbuysell.com/learn/toyota/supra/a80/). O modelo do repositório é um carro preparado, por isso é mais baixo e mais largo que o de fábrica.

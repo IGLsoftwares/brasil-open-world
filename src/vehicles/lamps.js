@@ -6,7 +6,7 @@
  */
 import { K } from './CarGeo.js';
 
-const HALOGEN = ['popi', 'gol', 'praiana', 'aurora', 'trilha', 'tropeiro', 'bisao69', 'kazek', 'cobra', 'carreta', 'circular'], XENON = ['popit', 'serra', 'rotor', 'rally', 'faisca', 'bisao', 'f599'];
+const HALOGEN = ['popi', 'gol', 'supra', 'praiana', 'aurora', 'trilha', 'tropeiro', 'bisao69', 'kazek', 'cobra', 'carreta', 'circular'], XENON = ['popit', 'serra', 'rotor', 'rally', 'faisca', 'bisao', 'f599'];
 /** glass: cor do farol aceso; beam: cor do facho no chão; rate: rapidez com que acende (1/s). */
 const KIND = {
   halogena: { glass: [1, 0.87, 0.62], beam: [1, 0.85, 0.6], rate: 13 },

@@ -63,7 +63,7 @@ export function buildHeroWheel(R, width, D = {}, inc = 0, q = 2, mark = 0) {
   } else if (q === 0) for (let k = 0; k < N; k++) { const a = (k / N) * PI * 2; arm(G, (t) => [prof(t), lerp(r0, r1, t), a], (t) => R * lerp(0.055, 0.10, t), 0.03, 1, machined, edge); }
   else for (let k = 0; k < N; k++) {
     const a = (k / N) * PI * 2, n = hi ? 8 : 3;
-    for (const s of [-1, 1]) arm(G, (t) => { const o = t < 0.24 ? 0.034 : lerp(0.034, fork, ((t - 0.24) / 0.76) ** 0.85); return [prof(t), lerp(r0, r1, t), a + s * o * (t < 0.24 ? lerp(1.6, 1, t / 0.24) : 1)]; }, (t) => R * lerp(0.034, 0.031, t) * (1 + 0.55 * Math.max(0, (t - 0.86) / 0.14) ** 2), 0.034, n, machined, edge);
+    for (const s of [-1, 1]) arm(G, (t) => { const o = t < 0.24 ? 0.034 : lerp(0.034, fork, ((t - 0.24) / 0.76) ** 0.85); return [prof(t), lerp(r0, r1, t), a + s * o * (t < 0.24 ? lerp(1.6, 1, t / 0.24) : 1)]; }, (t) => R * lerp(0.034, 0.031, t) * (D.arm ?? 1) * (1 + 0.55 * Math.max(0, (t - 0.86) / 0.14) ** 2), 0.034, n, machined, edge);
   }
   // cubo, tampa central e porcas
   G.lathe(0, 0, 0, [[x0 - 0.05, hub * 1.2], [x0 - 0.006, hub * 1.14], [x0 + 0.004, hub * 1.04], [x0 + 0.002, hub * 0.58], [x0 + 0.012, hub * 0.52], [x0 + 0.015, hub * 0.44], [x0 + 0.013, 0.001]], hi ? 32 : 12, K.rim, { col: machined, kinds: [K.rim, K.rim, K.rim, K.gloss, K.chrome, K.gloss] });

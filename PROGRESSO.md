@@ -3,7 +3,7 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.10.1 · **Última atualização:** 29/12/2026
+**Versão:** 0.10.2 · **Última atualização:** 29/12/2026
 **Situação:** série 0.10, com os carros do repositório 3D-Models entrando um a um, em teste pelo autor. Uno, Montana e L200 saíram da fila a pedido do autor.
 
 ## Regras do trabalho (pedidas pelo autor)
@@ -40,18 +40,28 @@ O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `publ
 O autor pediu todos os carros da lista de `Vivekkk-1/3D-Models`, sem mexer no que já estava pronto. Cada carro entra sozinho, testado e publicado antes do próximo.
 
 **De onde vem cada um.** Só o Concept 037 tem licença que deixa usar o arquivo (domínio público, segundo o autor). Os outros nove do repositório são proibidos para uso comercial ou trazem sinais de extração de outros jogos.
-Esses são desenhados do zero em código, pelas medidas publicadas, sem copiar a malha. De marca real entra só o nome, nunca o logotipo.
+Esses são desenhados do zero em código. O autor pediu que fiquem iguais aos do repositório, então tamanho, proporções e visual seguem o modelo de lá, que serve só para olhar e medir: nenhuma malha, textura ou arquivo dele entra no jogo.
+O README do repositório não traz números; as medidas foram tiradas dos próprios modelos. De marca real entra só o nome, nunca o logotipo.
 
 | Carro | Situação |
 |---|---|
 | Concept 037 | pronto (0.10.0) |
-| Toyota Supra A80, Dodge Challenger R/T | na fila |
+| Toyota Supra A80 | pronto (0.10.2) |
+| Dodge Challenger R/T | em andamento |
 | BMW M8, BMW M5, BMW X6M | na fila |
 | Ford GT40, Lancia 037 Stradale | na fila |
 | Bugatti Bolide, Tesla Roadster | na fila |
 
 **Como chegam ao jogador.** Guardados em "Sua garagem" (`STORED_GIFTS`, em `Dealership.js`), inclusive em partidas antigas, uma única vez e com aviso. Não ocupam rua, então a cidade custa o mesmo que antes.
 A garagem passou de 16 para 26 vagas: as 16 do jogador continuam livres.
+
+**Toyota Supra A80 (0.10.2)**, a pedido do autor: "faz o supra igual ao link", com "as rodas normais"
+- Mesmo tamanho e mesmo visual do modelo do repositório: 4,50 × 1,85 × 1,24 m, para-choque aberto com intercooler, lâmina e abas pretas, janela escura no capô, quatro lanternas redondas por lado, aerofólio curto com terceira luz, cor roxa.
+- Rodas em pé, dentro do para-lama (no modelo de lá elas são inclinadas para fora). Sem logotipo da Toyota.
+- Seis em linha biturbo de 330 cv, manual de seis marchas, tração traseira: 0 a 100 km/h em 5,2 s, 254 km/h.
+- Porta e capô abrem, motor em linha à vista, três níveis de detalhe, 260 opções da oficina conferidas (as quatro que não mudam nada são as que exigem turbo quando há supercharger, como nos outros carros).
+- Duas peças novas para os próximos carros: `hero/Form.js` (a carroceria nasce de curvas de medida) e `hero/Detail.js` (aberturas, lentes, lâmina, maçaneta).
+- Impressão digital: os 33 carros antigos não mudaram.
 
 **Lamborghini Huracán refeita (0.10.1)**, a pedido do autor ("mais parecida com uma Huracán de verdade")
 - Cunha única do bico ao teto; aresta viva no bico com a boca preta de lado a lado embaixo e as duas lâminas da cor do carro.

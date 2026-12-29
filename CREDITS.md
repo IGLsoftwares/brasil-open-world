@@ -18,7 +18,7 @@ A mesma lista aparece no jogo, em **Menu principal → Créditos**.
 | Fonte Barlow e Barlow Condensed | The Barlow Project Authors | SIL OFL 1.1 (`public/fonts/OFL.txt`) | — |
 | Three.js r170 | Autores do Three.js | MIT (`public/vendor/THREE-LICENSE`) | — |
 
-Todo o resto é gerado pelo código do jogo: demais carros, prédios, personagem, turbo, buzina, vento, mar e as músicas das cinco rádios.
+Todo o resto é gerado pelo código do jogo: demais carros, prédios, turbo, buzina, vento, mar e as músicas das cinco rádios.
 
 Nenhum som, modelo, mapa, música ou logotipo foi copiado de outro jogo ou de fabricante real. Lojas, ruas, a cidade de Nova Aurora e as
 marcas dos carros são fictícias, com duas exceções: "Nissan" e "GT-R" são marcas da Nissan; "Volkswagen", "VW" e "Gol" são marcas da Volkswagen. São citadas só como nome dos carros. Os dois

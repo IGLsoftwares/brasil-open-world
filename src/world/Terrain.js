@@ -4,7 +4,7 @@
  */
 import * as THREE from 'three';
 import { CITY, HEIGHTFIELD as HF } from './CityLayout.js';
-import { roadAt, roadById, desertK, forestK, serraK, padAt } from './Regions.js';
+import { roadAt, roadById, desertK, serraK, padAt } from './Regions.js';
 import { fbm, hash2, smoothstep, clamp } from '../core/MathUtils.js';
 import { patchMaterial, withLamps } from '../render/worldLight.js';
 import { NOISE_GLSL } from '../render/groundShader.js';
@@ -31,9 +31,9 @@ function material(colors, normals, tunnel) {
 /** Pesos dos pisos e tom em um ponto: [grama, terra, areia, rocha, folhas, saibro], [r, g, b]. */
 function paint(x, z, h) {
   const w = [1, 0, 0, 0, 0, 0], c = [1, 1, 1], d = Math.max(Math.abs(x), z < 0 ? -z : 0); if (z > CITY.COAST_Z - 2) return [[0, 0, 1, 0, 0, 0], h < -0.4 ? [0.62, 0.6, 0.55] : [1, 0.97, 0.88]]; const n = fbm(x * 0.012, z * 0.012, 3, 4);
-  if (d > 662 && d < 800 && Math.abs(z) < 470 && desertK(x, z) < 0.05 && forestK(x, z) < 0.05 && !(x > 640 && z < 90)) { const f = hash2(Math.floor(x / 70), Math.floor(z / 70), 5); if (f < 0.33) { c[0] = 1.05; c[1] = 1.12; c[2] = 0.6; } else if (f < 0.6) { w[0] = 0.45; w[1] = 0.55; c[0] = 1.3; c[1] = 1.15; } else { w[0] = 0.1; w[1] = 0.9; c[0] = 1.15; c[1] = 0.9; c[2] = 0.75; } }
-  const K = (k, i, v) => { if (k <= 0) return; for (let j = 0; j < 6; j++) w[j] *= 1 - k; w[i] += k * v; w[(i + 1) % 6] += k * (1 - v); }, D = desertK(x, z), F = forestK(x, z), S = serraK(x, z);
-  if (D > 0) { K(D, 2, 1); c[0] = 1 + D * 0.06; c[1] = 1 - D * 0.1; c[2] = 1 - D * 0.24; } if (F > 0) { const k = F * smoothstep(0.35, 0.55, n + 0.12); for (let j = 0; j < 6; j++) w[j] *= 1 - k; w[4] += k; } if (S > 0) { const k = S * smoothstep(0.4, 0.62, n) * 0.8; for (let j = 0; j < 6; j++) w[j] *= 1 - k; w[4] += k; c[1] *= 1 - S * 0.06; }
+  if (d > 662 && d < 800 && Math.abs(z) < 470 && desertK(x, z) < 0.05 && !(x > 640 && z < 90)) { const f = hash2(Math.floor(x / 70), Math.floor(z / 70), 5); if (f < 0.33) { c[0] = 1.05; c[1] = 1.12; c[2] = 0.6; } else if (f < 0.6) { w[0] = 0.45; w[1] = 0.55; c[0] = 1.3; c[1] = 1.15; } else { w[0] = 0.1; w[1] = 0.9; c[0] = 1.15; c[1] = 0.9; c[2] = 0.75; } }
+  const K = (k, i, v) => { if (k <= 0) return; for (let j = 0; j < 6; j++) w[j] *= 1 - k; w[i] += k * v; w[(i + 1) % 6] += k * (1 - v); }, D = desertK(x, z), S = serraK(x, z);
+  if (D > 0) { K(D, 2, 1); c[0] = 1 + D * 0.06; c[1] = 1 - D * 0.1; c[2] = 1 - D * 0.24; } if (S > 0) { const k = S * smoothstep(0.4, 0.62, n) * 0.8; for (let j = 0; j < 6; j++) w[j] *= 1 - k; w[4] += k; c[1] *= 1 - S * 0.06; }
   const r = roadAt(x, z, 22); if (r) { const e = r.road.w / 2, k = smoothstep(e + 9, e + 1, r.d) * (r.road.surf === 'terra' ? 1 : 0.55); if (k > 0 && !r.p.bridge) { if (D > 0.5) K(k * 0.5, 5, 1); else K(k, 1, 1); } } if (padAt(x, z)) K(0.8, 1, 1); return [w, c];
 }
 

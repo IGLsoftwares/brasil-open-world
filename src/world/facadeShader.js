@@ -58,7 +58,7 @@ Fac facade(vec3 V, vec3 base){
   float n = max(1.0, floor(W / TW + 0.5)), tw = W / n, c = clamp(floor(m.x / tw), 0.0, n - 1.0), fl = floor((m.y - y0) / fh); vec2 f = vec2(m.x - c * tw, m.y - y0 - fl * fh); float cid = c + fl * 37.0 + vDim.z * 911.0 + seed * 53.0 + (ground ? 5000.0 : 0.0); float rc = fh1(vec3(cid, 2.0, 8.0));
   // abertura: x0, x1, y0, y1
   vec4 r; float rec = 0.2, mul = 0.5, frame = 0.055; vec3 frameC = vec3(0.86); float frameM = 0.0; bool shutter = false, door = false;
-  if (ground) { r = vec4(0.28, tw - 0.28, 0.28, gH > 5.5 ? gH - 1.1 : min(3.15, gH - 0.85)); rec = 0.35; frameC = vec3(0.16); frameM = 0.6; float open = step(rc, uHour > 7.5 && uHour < 21.0 ? 0.92 : 0.45); shutter = open < 0.5; if (rc > 0.35 && rc < 0.5) { r.z = 0.02; } mul = 0.333; }
+  if (ground) { r = vec4(0.28, tw - 0.28, 0.28, gH > 5.5 ? gH - 1.1 : min(3.15, gH - 0.85)); rec = 0.35; frameC = vec3(0.16); frameM = 0.6; float open = step(rc, uHour > 7.5 && uHour < 21.0 ? 0.92 : 0.7); shutter = open < 0.5; if (rc > 0.35 && rc < 0.5) { r.z = 0.02; } mul = 0.333; }
   else if (st == 0.0) { r = vec4(0.035, tw - 0.035, 0.62, fh - 0.035); rec = 0.05; frame = 0.03; mul = 0.5; frameC = vec3(0.5, 0.52, 0.55); frameM = 0.8; }
   else if (st == 1.0) { r = vec4(0.42, tw - 0.42, 0.85, fh - 0.42); rec = 0.42; frameC = vec3(0.2); frameM = 0.5; }
   else if (st == 2.0) { r = vec4(-1.0, tw + 1.0, 1.0, fh - 0.55); rec = 0.12; frameC = vec3(0.25, 0.27, 0.3); frameM = 0.7; }

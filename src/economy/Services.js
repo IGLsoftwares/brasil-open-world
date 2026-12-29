@@ -2,7 +2,6 @@
  * Services — pontos de serviço do mundo com regras de negócio:
  *  - Posto Aurora: abastecimento (R$ por litro) pago pela carteira/conta.
  *  - Oficina do Jorge: repintura do veículo.
- *  - Aurora Modas & Barbearia: roupas, cabelo e acessórios.
  *
  * Este módulo não conhece a interface: apenas valida e executa as operações.
  */
@@ -15,15 +14,6 @@ export const PAINT_COLORS = [
   { hex: 0xf9a825, name: 'Amarelo Ipê' }, { hex: 0x6a1b9a, name: 'Roxo Açaí' }, { hex: 0xef6c00, name: 'Laranja Pôr do Sol' },
   { hex: 0x00897b, name: 'Turquesa Noronha' },
 ];
-
-export const SHOP_PRICES = {
-  shirt: 59.9,
-  pants: 89.9,
-  shoes: 129.9,
-  hairStyle: 35,
-  hairColor: 45,
-  accessory: 39.9,
-};
 
 export function refuel(wallet, vehicle, liters, method) {
   const space = vehicle.spec.fuelCap - vehicle.fuel;
@@ -41,15 +31,5 @@ export function repaint(wallet, vehicle, hex, method) {
   const r = wallet.pay(PAINT_PRICE, `Oficina do Jorge — pintura ${vehicle.spec.name}`, method);
   if (!r.ok) return r;
   vehicle.setColor(hex);
-  return { ok: true, method: r.method };
-}
-
-export function buyLook(wallet, player, key, value, method) {
-  const price = SHOP_PRICES[key];
-  if (price === undefined) return { ok: false, reason: 'Item indisponível' };
-  if (player.appearance[key] === value) return { ok: false, reason: 'Você já está usando isto' };
-  const r = wallet.pay(price, `Aurora Modas — ${key === 'hairStyle' || key === 'hairColor' ? 'barbearia' : 'compra de roupa'}`, method);
-  if (!r.ok) return r;
-  player.setAppearance({ ...player.appearance, [key]: value });
   return { ok: true, method: r.method };
 }

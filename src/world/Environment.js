@@ -69,7 +69,7 @@ const C = (hex) => new THREE.Color(hex);
 const PAL = {
   day: { top: C(0x2f7fd6), horizon: C(0xb9dcf2), sun: C(0xfff2d9) },
   golden: { top: C(0x35508f), horizon: C(0xffa25c), sun: C(0xffb36b) },
-  night: { top: C(0x03060f), horizon: C(0x111a2e), sun: C(0x6d83b5) },
+  night: { top: C(0x040816), horizon: C(0x2a2338), sun: C(0x6d83b5) },
 };
 
 export class Environment {
@@ -131,10 +131,10 @@ export class Environment {
   applyQuality() {
     const p = this.settings.preset;
     const s = this.sun;
-    s.castShadow = p.shadows;
-    if (p.shadows) {
-      s.shadow.mapSize.set(p.shadowMapSize, p.shadowMapSize);
-      const ext = p.shadowMapSize >= 2048 ? 90 : 60;
+    const size = this.settings.shadowSize; s.castShadow = size > 0;
+    if (size) {
+      s.shadow.mapSize.set(size, size);
+      const ext = size >= 2048 ? 90 : 60;
       const cam = s.shadow.camera;
       cam.left = -ext; cam.right = ext; cam.top = ext; cam.bottom = -ext;
       cam.near = 1; cam.far = 600;
@@ -146,9 +146,9 @@ export class Environment {
         s.shadow.map = null;
       }
     }
-    this.renderer.shadowMap.enabled = p.shadows;
+    this.renderer.shadowMap.enabled = size > 0;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.drawDistance = p.drawDistance;
+    this.drawDistance = this.settings.drawDistance;
     if (this.rain) this._createRain();
     if (!p.envMap) {
       this.scene.environment = null;
@@ -217,6 +217,8 @@ export class Environment {
       this.minutes -= 1440;
       this.day++;
     }
+    // ambientação escolhida: a noite (ou o dia) recomeça em vez de virar. Provas com hora marcada (`fixed`) e o endurance ficam de fora
+    const T = this.settings.data.cityTime; if (T !== 'ciclo' && this.rate == null && !this.fixed) { const m = this.minutes; if (T === 'noite' ? m > 300 && m < 1140 : m < 480 || m > 1000) { this.minutes = T === 'noite' ? 1140 : 480; if (gm > 0 && gm < 60 && (T === 'dia' ? m > 1000 && m < 1010 : m < 310)) this.day++; } }
     this.time += dt;
     this._updateWeather(gm);
 
@@ -260,10 +262,11 @@ export class Environment {
     this.fog.color.copy(fogCol);
     u.uFogColor.value.copy(fogCol);
     u.uFog.value = this.w.fog;
+    const want = this.settings.drawDistance; this.drawDistance += (want - this.drawDistance) * (Math.abs(want - this.drawDistance) < 1 ? 1 : Math.min(1, dt * 0.8)); // muda aos poucos, para a neblina não pular
     const far = this.drawDistance * lerp(1, 0.22, this.w.fog);
     this.fog.far = far;
     this.fog.near = packSky(top); // cor do topo do céu (ver fog.js)
-    if (camera.far !== this.drawDistance + 200) {
+    if (Math.abs(camera.far - this.drawDistance - 200) > 0.5) {
       camera.far = this.drawDistance + 200;
       camera.updateProjectionMatrix();
     }
@@ -277,6 +280,7 @@ export class Environment {
     const open = 1 - this.shade * 0.92;
     this.sun.intensity *= open;
     this.hemi.intensity *= open;
+    this.sun.shadow.intensity = 1 - smoothstep(0.6, 0.9, this.night);
     this.scene.environmentIntensity = lerp(0.15, 0.7, dayLight) * open;
     this.hemi.color.copy(top).lerp(new THREE.Color(0xffffff), 0.4);
     this.hemi.groundColor.set(0x4d5a3a).multiplyScalar(lerp(0.3, 1, dayLight));
@@ -338,6 +342,9 @@ export class Environment {
     this.rain.geometry.attributes.position.needsUpdate = true;
     this.rain.material.opacity = 0.25 + 0.3 * amt;
   }
+
+  /** A sombra da lua quase não aparece entre os postes: à noite ela não é calculada. */
+  get shadowless() { return this.night > 0.9; }
 
   serialize() {
     return { minutes: this.minutes, day: this.day, weather: this.weatherKey };

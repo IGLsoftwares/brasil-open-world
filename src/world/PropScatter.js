@@ -267,7 +267,7 @@ export class PropScatter {
   update(dt, camera, env) {
     this.windUniform.value += dt * (1 + env.w.rain * 1.5 + env.w.cloud * 0.5);
     // capim só perto da câmera (LOD por distância de setor)
-    const lim = (this.settings.preset.detailDistance + SECTOR) ** 2;
+    const lim = (this.settings.detailDistance + SECTOR) ** 2;
     for (const m of this.group.children) {
       if (m.userData.kind !== 'grass' && m.userData.kind !== 'flower') continue;
       const c = m.boundingSphere.center;

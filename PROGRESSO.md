@@ -3,8 +3,8 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.7 · **Última atualização:** 28/12/2026
-**Situação:** versão 0.7 pronta (Gol quadrado), **esperando o teste do autor**. Depois dela, o próximo carro da garagem é o Lamborghini Huracán.
+**Versão:** 0.8 · **Última atualização:** 29/12/2026
+**Situação:** versão 0.8 publicada (otimização e foco nos carros). Próximos: Lamborghini Huracán e Ford Mustang, juntos; depois Uno, Montana e L200, um por vez.
 
 ## Regras do trabalho (pedidas pelo autor)
 
@@ -14,7 +14,7 @@
 4. Se uma etapa ameaçar o desempenho, avisar **antes** de aplicar.
 5. Reaproveitar materiais e iluminação. Se um modelo pesar, simplificar primeiro o que não se vê.
 6. Não dizer que algo está pronto sem testar. Nada de botão sem função.
-7. Prioridade: jogabilidade dos carros, de todos os veículos, antes dos personagens.
+7. O jogo é de carros: corridas de rua, arrancadas, velocidade, personalização e direção. A cidade é cenário, bonito à noite e leve. Sem personagem e sem pedestres.
 8. Todo ajuste de tela vale para celular, tablet, notebook e PC.
 
 ## Etapas
@@ -33,6 +33,35 @@
 
 O código fica em `IGLsoftwares/brasil-open-world` (GitHub) e o projeto `brasil-open-world` da Vercel está ligado a ele: cada envio à `main` atualiza o site.
 O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `public`.
+
+## O que mudou na 0.8
+
+**Só carros**
+- Saíram o personagem a pé, os pedestres e a torcida. O jogo começa ao volante e `F` troca para o seu carro mais próximo. Dentro dos carros ficou um piloto simples.
+- Partidas salvas a pé abrem dentro do carro mais próximo.
+
+**Tração e câmbio por carro** (`Vehicle.setDrivetrain`, `Menus.drivetrain`, tecla `K`)
+- 4x4, dianteira ou traseira; automático, sequencial ou manual. Muda a física na hora e fica salvo no carro.
+
+**Menu que travava**
+- Causa: a cidade continuava sendo desenhada inteira atrás do menu. Agora a última imagem fica parada e só o menu trabalha (`Game._still`).
+- Um robô apertou cerca de 460 botões em todas as telas: nenhuma presa, nenhum erro.
+
+**Cidade como cenário**
+- Noite por padrão (Configurações, Mundo, Ambientação: Noite, Dia e noite, Dia). Letreiros, contornos de neon, halos nos postes e riscos de luz no asfalto em `src/world/CityLights.js`,
+  tudo sem luz calculada em tempo real.
+- Trânsito mínimo: 4, 8, 14 ou 22 carros, conforme a opção, e menos ainda no perfil Baixa. Carro distante pensa menos vezes por segundo.
+- Mapa menor: saíram a Mata do Ipê (e a prova Trilha da Mata) e o terminal, a torre e os aviões do aeroporto. Ficou a pista de pouso, onde acontece a arrancada.
+- Nunca houve destruição de prédios: só a lataria dos carros amassa, e isso continua.
+
+**Desempenho**
+- `WorldCull.js`: cidade em setores, com descarte por distância, por câmera e pelo que os prédios tapam. Árvores, prédios e carros têm versões simples para longe.
+- `Device.js` escolhe a qualidade pelo aparelho; `Performance.js` ajusta resolução, sombras, reflexos e trânsito em tempo real; `PerfPanel.js` é o painel da tecla `F3`.
+- Carregamento progressivo: menu primeiro; regiões, texturas grandes e modelo dos supercarros depois (`Game._loadRest`). `index.html` pede todos os módulos de uma vez
+  (`npm run preload` refaz a lista; `npm run check` confere).
+- Triângulos por quadro no centro, na avenida e na orla, comparados com a 0.7: Baixa cerca de 33% menos, Média de 40 a 54% menos, Alta de 40 a 48% menos.
+- Abertura até o menu, no ambiente de teste sem placa de vídeo, perfil Baixa: de 5,9 s para 2,2 s.
+- **Não medido:** FPS, temperatura e memória em aparelhos reais.
 
 ## O que mudou na 0.7
 
@@ -125,7 +154,7 @@ GT-R: 570 cv, 754 Nm, tração integral, 1.752 kg, 312 km/h de máxima, 402 m em
 - **Nome real, sem logotipo.** Os emblemas são próprios: um "R" no GT-R e um "G" no Gol. O nome fica em `name`, `badge` e nas marcas `nissan` e `volks` de `VehicleSpecs.js`. Distribuir ou
   vender o jogo com nomes de marcas reais depende de licença.
 - **Textos:** o português é a chave; inglês e espanhol ficam em `src/core/lang/textos.js`.
-- **Salvamento:** formato continua na versão 3; o campo `flags` é opcional. Partidas da 0.5 e da 0.6 abrem na 0.7.
+- **Salvamento:** formato continua na versão 3; o campo `flags` é opcional. Partidas da 0.5 e da 0.6 abrem na 0.8.
 - **Carros de presente:** a lista `GIFTS`, em `Dealership.js`, diz quais carros entram em partidas antigas, uma vez cada.
 - **Dimensões reais** ficam em `docs/DIMENSOES.md`, com as fontes. Os modelos são desenhados em código: modelos prontos da internet pedem licença.
 - **Superesportivos do modelo "Car Concept"** (Saetta, Vórtice, Zero, Raio) não aceitam teto, altura nem gaiola: a malha é única.
@@ -163,5 +192,6 @@ O artefato jogável (privado) usa os mesmos arquivos; só o `index.html` muda, p
 
 ## Próximo passo
 
-Receber o teste da 0.7 e corrigir o que o autor apontar. Depois, o **Lamborghini Huracán** (Etapa 7, carro 2), com as medidas de `docs/DIMENSOES.md`, e esperar o teste
-antes do Mustang.
+1. **Lamborghini Huracán e Ford Mustang, juntos**, com as medidas de `docs/DIMENSOES.md`: carroceria, ficha, física, oficina, concessionária e garagem.
+2. **0.9, experiência automotiva:** faróis e lanternas com mais presença à noite, som de motor e de frenagem, sensação de velocidade, câmeras, corridas de rua e arrancadas.
+3. Uno, Montana e L200, um por vez, cada um esperando o teste do autor.

@@ -20,7 +20,7 @@ export function tireMark(G, id, hw, r0, r1, rT, xT, q) {
 }
 
 export function buildWheel(R, width, style, inc = 0, q = 2, concept = null, mark = 0) {
-  const key = `${R}:${width}:${style}:${inc}:${q}:${mark}`; if (cache.has(key)) return cache.get(key);
+  const key = `${R}:${width}:${style}:${inc}:${q}:${mark}${concept && style === 8 ? ':c' : ''}`; if (cache.has(key)) return cache.get(key);
   const G = new CarGeo(), hw = width / 2, off = style === 9, rr = R * ((off ? 0.58 : 0.665) + 0.032 * inc), seg = [14, 24, 40][q], tk = [0.018, 0.018, 0.019, 0.88, 0], sw = [0.026, 0.026, 0.028, 0.72, 0];
   // pneu: flanco arredondado e sulcos
   const tr = R - 0.0, g = q === 2 ? 0.011 : 0, prof = [[-hw * 0.86, rr * 0.99], [-hw * 1.0, lerp(rr, tr, 0.45)], [-hw * 0.93, tr * 0.955], [-hw * 0.78, tr * 0.992]];

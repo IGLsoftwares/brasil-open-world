@@ -7,7 +7,7 @@ import { paint } from './icons.js';
 import { T } from '../core/I18n.js';
 
 export const EXT = 1300, F = '"Barlow Condensed", "Arial Narrow", sans-serif';
-export const POI_STYLE = { posto: '#d98200', loja: '#8a4fbf', oficina: '#1f6fb5', concessionaria: '#b32f22', garagem: '#2f4fb0', corrida: '#1a1c1e', aero: '#2d6f73', montanha: '#6a5236', floresta: '#2f6b35', sol: '#b0761c' };
+export const POI_STYLE = { posto: '#d98200', oficina: '#1f6fb5', concessionaria: '#b32f22', garagem: '#2f4fb0', corrida: '#1a1c1e', aero: '#2d6f73', montanha: '#6a5236', sol: '#b0761c' };
 
 export class MapRenderer {
   constructor(layout, scale = 0.75) { this.layout = layout; this.S = scale; this.size = Math.round(EXT * 2 * scale); this.base = document.createElement('canvas'); this.base.width = this.base.height = this.size; this.waypoint = null; this.gps = null; this.track = null; this._draw(); }

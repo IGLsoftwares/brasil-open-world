@@ -29,6 +29,7 @@ export class Vehicle {
     this.color = opts.color ?? 0xcccccc;
     this.plate = opts.plate;
     this.owned = !!opts.owned;
+    this.hand = opts.hand ?? null; // o jogador troca as marchas? null = padrão das Configurações
     this.model = buildVehicleModel(spec, this.color, this.plate, this.mods, this.spec);
     this.object = this.model.root;
     this.object.name = `Veículo ${spec.name}`;
@@ -91,6 +92,14 @@ export class Vehicle {
     if (this.phys) this.phys.configure(this.spec, this.engine, this.effSetup, this.phys.modeId);
     this._updateVisuals(0, 0, this._lastWorld || { night: 0 }); this._sync();
   }
+  /** Tração (FWD | RWD | AWD) e câmbio (auto | seq | manual) escolhidos pelo jogador: valem na hora e ficam no carro. */
+  setDrivetrain({ drive, box }) {
+    const b = this.baseSpec, m = { ...this.mods }; if (drive) m.drive = drive === b.drive ? 0 : drive;
+    if (box) { m.gearbox = box === 'auto' || box === (b.gearbox || 'auto') ? 0 : box; this.hand = box !== 'auto'; }
+    this.setMods(m); if (this.phys) this.configureDriving(this.cfg);
+  }
+  /** Câmbio em uso. Sem escolha neste carro, vale o padrão das Configurações (autoShift). */
+  boxMode(autoShift) { const b = this.spec.gearbox || 'auto'; return b === 'auto' || (this.hand == null ? autoShift : !this.hand) ? 'auto' : b; }
   setSetup(setup) { this.setMods(this.mods, setup); }
 
   repair(what = 'tudo') {
@@ -115,7 +124,7 @@ export class Vehicle {
   configureDriving(cfg) {
     const p = this.phys; if (!p) return; this.cfg = cfg;
     if (p.modeId !== cfg.mode) p.configure(this.spec, this.engine, this.effSetup, cfg.mode);
-    Object.assign(p.assists, cfg.assists); p.forceAuto = cfg.autoShift; this.damageScale = cfg.damage;
+    Object.assign(p.assists, cfg.assists); p.forceAuto = this.autoShift = this.hand == null ? cfg.autoShift : !this.hand; this.damageScale = cfg.damage;
   }
   stopDriving() { if (this.phys) { this.temp = this.phys.temp; this.phys = null; } this.skid = [0, 0, 0, 0]; this.controls.nitro = this.controls.launch = false; this.signal = 0; }
 
@@ -312,7 +321,7 @@ export class Vehicle {
   serialize() {
     const r = (v, n = 3) => +v.toFixed(n);
     return {
-      id: this.id, type: this.baseSpec.id, x: r(this.pos.x), z: r(this.pos.z), heading: r(this.heading), color: this.color, fuel: r(this.fuel), plate: this.plate, owned: this.owned,
+      id: this.id, type: this.baseSpec.id, x: r(this.pos.x), z: r(this.pos.z), heading: r(this.heading), color: this.color, fuel: r(this.fuel), plate: this.plate, owned: this.owned, hand: this.hand,
       lightsMode: this.lightsMode, mods: this.mods, setup: this.setup, locked: this.locked, damage: { ...this.damage }, dents: this.model.dents, dirt: r(this.dirt), odo: r(this.odo),
     };
   }

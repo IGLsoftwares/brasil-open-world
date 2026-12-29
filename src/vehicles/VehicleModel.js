@@ -37,7 +37,7 @@ export const modelStats = () => ({ geos: cache.size, builds: dirtyBuilds });
 function tire(spec) { return spec.tw ? spec.tw : spec.style === 'moto' ? (spec.id === 'cobra1000' ? 0.17 : 0.13) : spec.style === 'truck' || spec.style === 'bus' ? 0.32 : clamp(0.19 + (spec.kw || 80) * 0.00022, 0.19, spec.model === 'concept' ? 0.35 : 0.31); }
 
 function bodyFor(spec, kit, q) {
-  const key = `${spec.id}|${KIT.map((k) => kit[k]).join(',')}|${q}`; let e = cache.get(key);
+  const key = `${spec.id}|${KIT.map((k) => kit[k]).join(',')}|${q}${spec.model === 'concept' && !conceptReady() ? '|simples' : ''}`; let e = cache.get(key);
   if (!e) {
     dirtyBuilds++;
     const concept = spec.model === 'concept' && conceptReady(), src = spec.style === 'moto' ? buildMoto(spec, kit, q) : spec.style === 'truck' || spec.style === 'bus' ? buildHeavy(spec, kit, q) : spec.hero ? buildHero(spec, HEROES[spec.hero], kit, q) : concept ? buildConcept(spec, kit, q) : buildCarBody(spec, kit, q), G = src.groups;
@@ -50,7 +50,7 @@ function bodyFor(spec, kit, q) {
   }
   e.refs++; return e;
 }
-function release(e) { if (!e) return; e.refs--; if (e.refs <= 0 && !e.stock) { cache.delete(e.key); for (const n in e.geo) e.geo[n].dispose(); } }
+function release(e) { if (!e) return; e.refs--; if (e.refs <= 0 && (!e.stock || (e.key.endsWith('simples') && conceptReady()))) { cache.delete(e.key); for (const n in e.geo) e.geo[n].dispose(); } }
 
 let steerCache = new Map();
 function steeringGeo(r, sporty) {
@@ -95,12 +95,22 @@ export class VehicleModel {
     this.root = new THREE.Group(); this.root.name = spec.name; this.level = -1; this.levels = []; this.dents = []; this.wheels = [];
     this.mat = makeCarMaterial({ physical: MODEL_QUALITY.physical }); this.u = this.mat.userData.u; this.glassMat = makeGlassMaterial(); this.idMat = new THREE.MeshStandardMaterial({ map: null, roughness: 0.4, metalness: 0.1, alphaTest: 0.4 });
     this.lights = { head: 0, brake: 0, reverse: 0, dash: 0, left: 0, right: 0 }; this.heavy = spec.style === 'truck' || spec.style === 'bus'; this.moto = spec.style === 'moto';
-    // pontos de encaixe calculados no nível leve (não depende de construir o detalhado)
+    this.lowerOffset = 0; this.pose = { pitch: 0, roll: 0, y: 0, door: 0, hood: 0, steer: 0 }; this.body = new THREE.Group(); this.root.add(this.body); this._points();
+    this.setColor(color); this.applyMods(this.mods, eff); this.setLevel(1);
+  }
+
+  /** Pontos de encaixe, calculados no nível leve (não depende de construir o detalhado). */
+  _points() {
+    const spec = this.spec; this._full = conceptReady(); this._axles = null;
     const e = bodyFor(spec, kitOf(this.mods), 1); this._probe = e; const p = e.src.points; this.points = p; this.f = e.src.f;
     this.seat = new THREE.Vector3(...p.seat); this.seatLean = p.lean; this.eye = new THREE.Vector3(p.seat[0], p.seat[1] + (this.moto ? 0.78 : 0.7), p.seat[2] - Math.sin(Math.max(0, p.lean)) * 0.45 + 0.1); this.hasDoor = !!e.geo.door || !(this.moto || this.heavy);
-    const d = new THREE.Vector3(...p.doorOut); this.doorPoint = d; this.exitPoints = [d.clone(), new THREE.Vector3(-d.x, 0, d.z)]; this.body = new THREE.Group(); this.root.add(this.body); this.door = this.hasDoor ? {} : null;
-    this.lowerOffset = 0; this.pose = { pitch: 0, roll: 0, y: 0, door: 0, hood: 0, steer: 0 };
-    this.setColor(color); this.applyMods(this.mods, eff); this.setLevel(1);
+    const d = new THREE.Vector3(...p.doorOut); this.doorPoint = d; this.exitPoints = [d.clone(), new THREE.Vector3(-d.x, 0, d.z)]; this.door = this.hasDoor ? {} : null;
+  }
+
+  /** Quatro superesportivos e um aro usam um modelo grande que é baixado depois do menu; até lá, vale a carroceria simples. */
+  get stale() { return !this._full && conceptReady() && (this.spec.model === 'concept' || (this.mods.rims || DEFAULT_RIM[this.spec.style]) === 8); }
+  refit() {
+    const lv = Math.max(0, this.level); for (const l of this.levels) this._drop(l); this.levels = []; this.level = -1; if (this._probe) { release(this._probe); this._probe = null; } this._points(); this._wheelKey = null; this.applyMods(this.mods, this.eff); this.setLevel(lv);
   }
 
   setColor(hex) { this.color = hex; this.u.uPaint.value.set(hex); this._color2(); }

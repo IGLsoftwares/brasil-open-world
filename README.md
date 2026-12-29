@@ -1,9 +1,9 @@
 # Brasil Open World
 
-Jogo 3D de mundo aberto para navegador, em **Nova Aurora**, uma cidade brasileira fictícia. HTML5, CSS3, JavaScript em módulos ES e
+Jogo 3D de carros para navegador, em **Nova Aurora**, uma cidade brasileira fictícia: corridas de rua, arrancadas, drift e personalização. A cidade é o cenário. HTML5, CSS3, JavaScript em módulos ES e
 Three.js (WebGL 2). Roda em computador e celular.
 
-**Versão 0.7.** O andamento das etapas de realismo está em [PROGRESSO.md](PROGRESSO.md). A seção "O que ainda não existe" diz o que falta do plano.
+**Versão 0.8.** O andamento das etapas de realismo está em [PROGRESSO.md](PROGRESSO.md). A seção "O que ainda não existe" diz o que falta do plano.
 
 ## Como executar
 
@@ -30,21 +30,18 @@ O primeiro confere a sintaxe de todos os módulos. O segundo mede aceleração, 
 
 Todas as teclas podem ser trocadas em **Configurações → Controles**.
 
-| Dirigindo | | A pé | |
+| Dirigir | | Geral | |
 |---|---|---|---|
-| `W` `S` `A` `D` | acelerar, frear, virar | `W` `S` `A` `D` | andar |
-| `Espaço` | freio de mão | `Espaço` | pular |
-| `Shift` | nitro | `Shift` | correr |
-| `G` + acelerador | launch control | `E` | interagir |
-| `Q` / `R` | reduzir / subir marcha | `F` | entrar no veículo |
-| `X` | embreagem | `C` | trocar câmera |
-| `B` | modo Arcade / Racing / Drift / Arrancada | | |
-| `,` `.` `/` | setas e pisca-alerta | **Sempre** | |
-| `L` `H` `T` | faróis, buzina, rádio | `M` | mapa |
-| `V` | olhar para trás | `J` ou `Tab` | celular |
-| `Y` | telemetria | `Esc` ou `P` | pausa |
-| `Backspace` | recolocar na pista | | |
-| `E` / `F` | usar serviço / sair | | |
+| `W` `S` `A` `D` | acelerar, frear, virar | `E` | usar garagem, posto, oficina |
+| `Espaço` | freio de mão | `F` | trocar de carro (o seu mais próximo) |
+| `Shift` | nitro | `K` | tração e câmbio |
+| `Q` / `R` | reduzir / subir marcha | `C` | trocar câmera |
+| `X` | embreagem | `V` | olhar para trás |
+| `G` + acelerador | launch control | `M` | mapa |
+| `B` | modo Arcade / Racing / Drift / Arrancada | `J` ou `Tab` | celular |
+| `,` `.` `/` | setas e pisca-alerta | `Esc` ou `P` | pausa |
+| `L` `H` `T` | faróis, buzina, rádio | `Y` | telemetria |
+| `Backspace` | recolocar na pista | `F3` | painel de desempenho |
 
 - **Launch control:** parado, segure `G` com o acelerador (ou toque `G` e acelere). O giro e a pressão do turbo sobem; solte o `G` para largar.
 - **Modo Arrancada:** parado, toque `Espaço` para travar as rodas da frente, acelere para aquecer os pneus e toque `Espaço` de novo para soltar.
@@ -60,8 +57,11 @@ aerodinâmica, aquaplanagem, terra e areia, e suspensão independente por roda (
 e **Arrancada** (tração extra nas rodas motrizes, trocas rápidas, aquecimento de pneus). Batidas amassam a lataria no
 ponto do impacto e estragam motor, direção e rodas.
 
+**Tração e câmbio** (tecla `K`, pausa ou celular): em cada carro você escolhe 4x4, dianteira ou traseira, e câmbio automático, sequencial ou manual. Vale na física e fica
+guardado no carro.
+
 **28 veículos**: o carro principal é o **Nissan GT-R** branco, acompanhado do **VW Gol GTI quadrado** azul e prata; os outros 26 são de 13 marcas fictícias, do Pópi 1.0 (77 cv) ao Vórtice Zero (1.479 cv), mais elétrico, motos, caminhão e ônibus. Interior
-com quadro de instrumentos que funciona e motorista com as mãos no volante. Pintura com sujeira e arranhões que aparecem com o uso.
+com quadro de instrumentos que funciona. Pintura com sujeira e arranhões que aparecem com o uso.
 
 **Oficina do Jorge** (oito abas):
 - Desempenho: admissão, escapamento, comando, internos, turbo/biturbo/supercharger, eixo do turbo, válvula de alívio, anti-lag, nitro, câmbio, diferencial, freios, suspensão, pneus…
@@ -71,10 +71,10 @@ com quadro de instrumentos que funciona e motorista com as mãos no volante. Pin
 - Motor: montagem do zero, 19 etapas, com peças compradas na **AutoPeças Online** pelo celular do jogo.
 - Reparo, lavagem e ficha.
 
-**Mundo.** Cidade de 10 × 10 quarteirões com salas visíveis atrás das janelas, trânsito com semáforos, pedestres na faixa, e regiões fora
-dela: serra com túnel e mirante, deserto, mata, praia, ponte, autódromo, aeroporto, porto e zona rural. Ciclo de dia e noite, chuva e neblina.
+**Mundo.** Cidade de 10 × 10 quarteirões, à noite por padrão, com janelas acesas, letreiros, neon e postes; pouco trânsito e semáforos. Em volta: serra com túnel e mirante, deserto,
+praia, ponte, autódromo, pista de pouso, porto e zona rural. Chuva e neblina. Em Configurações → Mundo dá para voltar ao ciclo de dia e noite ou jogar sempre de dia. Não há pedestres.
 
-**16 provas:** circuito, sprint, arrancada, contra o relógio, rali e drift, mais o **dragódromo** (402 m e 201 m, com semáforo, tempo de reação e
+**15 provas:** circuito, sprint, arrancada, contra o relógio, rali e drift, mais o **dragódromo** (402 m e 201 m, com semáforo, tempo de reação e
 parciais) e o **endurance** (6 h e 12 h em 6 e 12 minutos, com combustível, desgaste e parada nos boxes), com adversários que dirigem carros de verdade na mesma física.
 
 **Concessionária, garagem e exposição:** giro em 360°, capô e portas que abrem, comparação de até três carros, test-drive e venda.
@@ -84,6 +84,9 @@ texto, legendas de sons, ajudas de direção, vibração.
 
 **Gráficos:** texturas PBR, instanciamento, reflexo planar nas ruas e no mar, sonda cúbica para prédios e carros, janelas e letreiros
 emissivos com bloom, ar volumétrico, sombras de contato, mapeamento tonal com exposição que se adapta, marcas de pneu e grão de filme. Níveis Baixa, Média, Alta e Ultra.
+
+**Desempenho:** na primeira vez o jogo escolhe a qualidade pelo aparelho e, se o FPS cair, reduz por um tempo resolução, sombras, reflexos e trânsito. A cidade é dividida em setores:
+o que está longe, fora da câmera ou tapado por prédios não é desenhado. Regiões, texturas e modelos pesados chegam depois do menu. `F3` mostra FPS, tempos, memória e o que limita.
 
 **Salvamento** no navegador (IndexedDB), automático a cada 90 s, com conversão de partidas das versões anteriores.
 
@@ -103,8 +106,8 @@ teste não tem placa de vídeo. Se travar, comece por **Configurações → Grá
 - Empregos, missões, polícia e propriedades.
 - Multiplayer online. O plano está em `docs/MULTIPLAYER.md`; não há servidor.
 - Lamborghini, Mustang, Uno, Montana e L200: as medidas estão em `docs/DIMENSOES.md`; os modelos ainda não.
-- Entrar a pé nos prédios: as salas são vistas pela janela.
-- Ônibus e caminhões no trânsito, conversas com pedestres.
+- Ônibus e caminhões no trânsito.
+- WebGPU: o jogo usa WebGL 2; o painel só informa se o navegador tem WebGPU.
 
 ## Estrutura
 
@@ -121,7 +124,7 @@ src/
 ├── render/       pós-processamento, reflexos, ar volumétrico, salão
 ├── interface/    menus, HUD, mapa, celular, oficina, toque
 ├── audio/        efeitos, motor sintetizado e rádio
-├── traffic/ pedestrians/ player/ physics/ save/
+├── traffic/ player/ physics/ save/
 public/           texturas, sons, modelo, fontes e Three.js
 scripts/          verificações
 ```

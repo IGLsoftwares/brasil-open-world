@@ -3,21 +3,22 @@
  *
  * Ciclo por cruzamento (com defasagem para formar "ondas verdes"):
  *   N-S verde 14 s → amarelo 3 s → vermelho geral 1,5 s → L-O verde 14 s → amarelo 3 s → vermelho geral 1,5 s
- * O pedestre atravessa uma via quando o tráfego DAQUELA via está vermelho.
  * Visual: postes nas esquinas com grupo focal para os carros e para pedestres;
  * as lâmpadas são instâncias de MeshBasicMaterial com cor HDR (o bloom as faz brilhar).
  */
 import * as THREE from 'three';
 import { CITY, roadCenter, groundHeight } from '../world/CityLayout.js';
+import { bySector } from '../world/WorldCull.js';
 
 const GREEN = 14, YELLOW = 3, ALLRED = 1.5;
+const SECTOR = 280;
 const CYCLE = 2 * (GREEN + YELLOW + ALLRED);
 
 export class TrafficSignals {
   constructor(scene, layout) {
     this.scene = scene;
     this.time = 0;
-    this.n = CITY.N + 1;
+    this.n = CITY.N + 1; this._col = new THREE.Color();
     this._build(layout);
   }
 
@@ -64,72 +65,49 @@ export class TrafficSignals {
         }
       }
     }
-    this.heads = heads;
-    this.peds = peds;
-    const dummy = new THREE.Object3D();
-    // Postes
-    const poleG = new THREE.CylinderGeometry(0.07, 0.09, 3.9, 6);
-    poleG.translate(0, 1.95, 0);
-    const poleM = new THREE.MeshStandardMaterial({ color: 0x2d3236, roughness: 0.5, metalness: 0.6 });
-    const poleMesh = new THREE.InstancedMesh(poleG, poleM, poles.length);
-    poles.forEach((p, i) => {
-      dummy.position.set(p.x, p.y, p.z);
-      dummy.rotation.set(0, 0, 0);
-      dummy.updateMatrix();
-      poleMesh.setMatrixAt(i, dummy.matrix);
-    });
-    // Caixas dos grupos focais
-    const boxG = new THREE.BoxGeometry(0.34, 1.0, 0.24);
-    const boxM = new THREE.MeshStandardMaterial({ color: 0x15181b, roughness: 0.6 });
-    const boxMesh = new THREE.InstancedMesh(boxG, boxM, heads.length + peds.length);
-    // Lâmpadas: 3 por grupo veicular (vermelho, amarelo, verde) e 2 por pedestre
-    const bulbG = new THREE.CircleGeometry(0.1, 12);
-    const bulbM = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: true });
-    this.bulbs = new THREE.InstancedMesh(bulbG, bulbM, heads.length * 3 + peds.length * 2);
-    let bi = 0;
+    const dummy = new THREE.Object3D(), cyl = (n) => { const g = new THREE.CylinderGeometry(0.07, 0.09, 3.9, n, 1, true); g.translate(0, 1.95, 0); return g; };
+    const poleG = cyl(6), boxG = new THREE.BoxGeometry(0.34, 1.0, 0.24), bulbG = new THREE.CircleGeometry(0.1, 8);
+    const poleM = new THREE.MeshStandardMaterial({ color: 0x2d3236, roughness: 0.5, metalness: 0.6 }), boxM = new THREE.MeshStandardMaterial({ color: 0x15181b, roughness: 0.6 }), bulbM = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: true });
     const place = (x, y, z, rotY, dy, fwd) => {
       dummy.position.set(x + Math.sin(rotY) * fwd, y + dy, z + Math.cos(rotY) * fwd);
       dummy.rotation.set(0, rotY, 0);
       dummy.updateMatrix();
       return dummy.matrix;
     };
-    heads.forEach((h, i) => {
-      boxMesh.setMatrixAt(i, place(h.x, h.y, h.z, h.rotY, 0, 0.14));
-      for (let l = 0; l < 3; l++) this.bulbs.setMatrixAt(bi++, place(h.x, h.y, h.z, h.rotY, 0.3 - l * 0.3, 0.265));
-    });
-    peds.forEach((p, i) => {
-      dummy.scale.set(0.8, 0.62, 0.8);
-      boxMesh.setMatrixAt(heads.length + i, place(p.x, p.y, p.z, p.rotY, 0, 0.14));
-      dummy.scale.set(1, 1, 1);
-      for (let l = 0; l < 2; l++) this.bulbs.setMatrixAt(bi++, place(p.x, p.y, p.z, p.rotY, 0.14 - l * 0.28, 0.265));
-    });
-    for (const im of [poleMesh, boxMesh, this.bulbs]) {
-      im.instanceMatrix.needsUpdate = true;
-      im.computeBoundingSphere();
-      im.castShadow = im !== this.bulbs;
-      this.scene.add(im);
+    // Um grupo por setor: só os cruzamentos próximos são desenhados. Os três desenhos do setor seguem a mesma ordem dos postes.
+    this.group = new THREE.Group(); this.group.name = 'Semáforos'; this.scene.add(this.group); this.sectors = [];
+    poles.forEach((p, i) => { p.i = i; });
+    for (const list of bySector(poles, SECTOR)) {
+      const n = list.length, pole = new THREE.InstancedMesh(poleG, poleM, n), box = new THREE.InstancedMesh(boxG, boxM, n * 2), bulbs = new THREE.InstancedMesh(bulbG, bulbM, n * 5), lights = []; let bi = 0;
+      list.forEach((p, i) => {
+        const h = heads[p.i], w = peds[p.i]; pole.setMatrixAt(i, place(p.x, p.y, p.z, 0, 0, 0)); box.setMatrixAt(i * 2, place(h.x, h.y, h.z, h.rotY, 0, 0.14));
+        dummy.scale.set(0.8, 0.62, 0.8); box.setMatrixAt(i * 2 + 1, place(w.x, w.y, w.z, w.rotY, 0, 0.14)); dummy.scale.set(1, 1, 1);
+        for (let l = 0; l < 3; l++) bulbs.setMatrixAt(bi++, place(h.x, h.y, h.z, h.rotY, 0.3 - l * 0.3, 0.265));
+        for (let l = 0; l < 2; l++) bulbs.setMatrixAt(bi++, place(w.x, w.y, w.z, w.rotY, 0.14 - l * 0.28, 0.265));
+        lights.push({ h, w, key: '' });
+      });
+      for (let i = 0; i < n * 5; i++) bulbs.setColorAt(i, this._col.set(0));
+      for (const [im, far] of [[pole, 3], [box, 1.5], [bulbs, 6]]) { im.computeBoundingSphere(); im.castShadow = im !== bulbs; im.matrixAutoUpdate = false; im.userData.cull = { far }; this.group.add(im); }
+      this.sectors.push({ bulbs, lights });
     }
     this.colliders = poles.map((p) => ({ type: 'circle', x: p.x, z: p.z, r: 0.12, h: 3.9 }));
-    this._col = new THREE.Color();
     this.update(0);
   }
 
+  /** As lâmpadas só são regravadas quando o sinal muda, e só nos setores à vista. */
   update(dt) {
-    this.time += dt;
-    const c = this._col;
-    const OFF = 0.06;
-    let bi = 0;
-    for (const h of this.heads) {
-      const st = this.state(h.k, h.m, h.axis);
-      this.bulbs.setColorAt(bi++, c.setRGB(st === 'red' ? 4 : OFF * 2, st === 'red' ? 0.15 : OFF, OFF));
-      this.bulbs.setColorAt(bi++, c.setRGB(st === 'yellow' ? 4 : OFF * 2, st === 'yellow' ? 2.4 : OFF * 1.5, OFF));
-      this.bulbs.setColorAt(bi++, c.setRGB(OFF, st === 'green' ? 3.6 : OFF * 2, st === 'green' ? 1.6 : OFF));
+    this.time += dt; const c = this._col, OFF = 0.06;
+    for (const S of this.sectors) {
+      if (!S.bulbs.layers.mask) continue; let dirty = false;
+      S.lights.forEach((o, i) => {
+        const st = this.state(o.h.k, o.h.m, o.h.axis), walk = this.canCross(o.w.k, o.w.m, o.w.roadAxis), key = st + walk; if (key === o.key) return; o.key = key; dirty = true; const b = i * 5, B = S.bulbs;
+        B.setColorAt(b, c.setRGB(st === 'red' ? 4 : OFF * 2, st === 'red' ? 0.15 : OFF, OFF));
+        B.setColorAt(b + 1, c.setRGB(st === 'yellow' ? 4 : OFF * 2, st === 'yellow' ? 2.4 : OFF * 1.5, OFF));
+        B.setColorAt(b + 2, c.setRGB(OFF, st === 'green' ? 3.6 : OFF * 2, st === 'green' ? 1.6 : OFF));
+        B.setColorAt(b + 3, c.setRGB(walk ? OFF * 2 : 3.5, walk ? OFF : 0.25, OFF));
+        B.setColorAt(b + 4, c.setRGB(OFF, walk ? 3.2 : OFF * 2, walk ? 2 : OFF * 2));
+      });
+      if (dirty) S.bulbs.instanceColor.needsUpdate = true;
     }
-    for (const p of this.peds) {
-      const walk = this.canCross(p.k, p.m, p.roadAxis);
-      this.bulbs.setColorAt(bi++, c.setRGB(walk ? OFF * 2 : 3.5, walk ? OFF : 0.25, OFF));
-      this.bulbs.setColorAt(bi++, c.setRGB(OFF, walk ? 3.2 : OFF * 2, walk ? 2 : OFF * 2));
-    }
-    this.bulbs.instanceColor.needsUpdate = true;
   }
 }

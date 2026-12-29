@@ -6,8 +6,8 @@ import { clamp } from './MathUtils.js';
 
 /** Ações: rótulo, teclas padrão, botão do controle (mapeamento padrão) e contexto. */
 export const ACTIONS = {
-  forward: { label: 'Acelerar / andar para a frente', keys: ['KeyW', 'ArrowUp'] },
-  back: { label: 'Frear / ré / andar para trás', keys: ['KeyS', 'ArrowDown'] },
+  forward: { label: 'Acelerar', keys: ['KeyW', 'ArrowUp'] },
+  back: { label: 'Frear / ré', keys: ['KeyS', 'ArrowDown'] },
   left: { label: 'Esquerda', keys: ['KeyA', 'ArrowLeft'] },
   right: { label: 'Direita', keys: ['KeyD', 'ArrowRight'] },
   handbrake: { label: 'Freio de mão', keys: ['Space'], pad: 0, ctx: 'drive' },
@@ -26,19 +26,19 @@ export const ACTIONS = {
   lookBack: { label: 'Olhar para trás', keys: ['KeyV'], pad: 11, ctx: 'drive' },
   reset: { label: 'Recolocar o carro na pista', keys: ['Backspace'], ctx: 'drive' },
   telemetry: { label: 'Mostrar/ocultar telemetria', keys: ['KeyY'], ctx: 'drive' },
-  run: { label: 'Correr', keys: ['ShiftLeft', 'ShiftRight'], pad: 1, ctx: 'foot' },
-  jump: { label: 'Pular', keys: ['Space'], pad: 0, ctx: 'foot' },
+  drivetrain: { label: 'Tração e câmbio', keys: ['KeyK'], ctx: 'drive' },
   interact: { label: 'Interagir', keys: ['KeyE'], pad: 2 },
-  vehicle: { label: 'Entrar / sair do veículo', keys: ['KeyF'], pad: 3 },
+  vehicle: { label: 'Trocar de carro', keys: ['KeyF'], pad: 3 },
   camera: { label: 'Trocar câmera', keys: ['KeyC'], pad: 12 },
   phone: { label: 'Celular (peças, corridas, banco)', keys: ['KeyJ', 'Tab'] },
   map: { label: 'Mapa', keys: ['KeyM'], pad: 8 },
   pause: { label: 'Pausar', keys: ['Escape', 'KeyP'], pad: 9 },
+  monitor: { label: 'Painel de desempenho (FPS)', keys: ['F3'] },
 };
 const NAMES = { Space: 'Espaço', ArrowUp: '↑', ArrowDown: '↓', ArrowLeft: '←', ArrowRight: '→', ShiftLeft: 'Shift', ShiftRight: 'Shift dir.', ControlLeft: 'Ctrl', ControlRight: 'Ctrl dir.', AltLeft: 'Alt', Escape: 'Esc', Backspace: '⌫', Enter: 'Enter', Comma: ',', Period: '.', Slash: ';', Semicolon: 'Ç', Tab: 'Tab' };
 export const keyName = (c) => NAMES[c] || c.replace(/^Key|^Digit/, '').replace(/^Numpad/, 'Num ');
 const TYPING = (t) => t && ((t.tagName === 'INPUT' && !['range', 'checkbox', 'radio', 'button'].includes(t.type)) || t.tagName === 'SELECT' || t.tagName === 'TEXTAREA');
-const PREVENT = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab', 'Backspace'];
+const PREVENT = ['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Tab', 'Backspace', 'F3'];
 
 export class Input {
   constructor(canvas, settings) {
@@ -133,13 +133,6 @@ export class Input {
     return false;
   }
 
-  /** Eixo de movimento a pé. x: direita+, y: frente+ */
-  moveAxis() {
-    let x = this.virtual.moveX + (this.pad.std ? this.pad.lx : 0), y = this.virtual.moveY + (this.pad.std ? this.pad.ly : 0);
-    if (this.isDown('forward')) y += 1; if (this.isDown('back')) y -= 1; if (this.isDown('right')) x += 1; if (this.isDown('left')) x -= 1;
-    const len = Math.hypot(x, y); if (len > 1) { x /= len; y /= len; }
-    return { x, y, magnitude: Math.min(1, len) };
-  }
   /** Comandos de direção. steer: esquerda+ */
   driveAxis(out = {}) {
     const S = this.settings?.data.steer || { linearity: 1.4, sensitivity: 1 }, P = this.pad, V = this.virtual, k = (this.isDown('left') ? 1 : 0) - (this.isDown('right') ? 1 : 0);

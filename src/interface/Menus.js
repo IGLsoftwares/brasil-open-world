@@ -1,16 +1,17 @@
 /**
- * Menus — carregamento, menu principal, criação de personagem, pausa, configurações,
- * controles (com remapeamento e calibração de volante), carteira, créditos, mapa, posto e loja.
+ * Menus — carregamento, menu principal, pausa, configurações,
+ * controles (com remapeamento e calibração de volante), tração e câmbio, créditos e posto.
  * Todos os botões executam ações reais; o Game fornece as operações.
  */
-import { esc, hex, money, num, seg, range, swatches, field } from './ui.js';
+import { esc, money, num, seg, range, field } from './ui.js';
 import { T, LANGUAGES } from '../core/I18n.js';
 import { QUALITY_PRESETS, STREET_LOOKS, DIFFICULTIES, Settings } from '../core/Settings.js';
 import { ACTIONS, keyName } from '../core/Input.js';
 import { MODES } from '../sim/CarPhysics.js';
 import { WEATHER } from '../world/Environment.js';
-import { SKIN_TONES, HAIR_STYLES, ACCESSORIES, CLOTH_COLORS, HAIR_COLORS, defaultAppearance } from '../player/CharacterModel.js';
-import { FUEL_PRICE, SHOP_PRICES } from '../economy/Services.js';
+import { DEVICE } from '../core/Device.js';
+import { fits } from '../economy/Workshop.js';
+import { FUEL_PRICE } from '../economy/Services.js';
 import { CREDITS } from './credits.js';
 
 export const LOGO = '<h1 class="logo" data-raw><span>Brasil</span><span class="y">Open</span><span>World</span></h1>';
@@ -18,7 +19,17 @@ export const X = '<button class="x" data-act="close" aria-label="Fechar">✕</bu
 export const sign = (t, sub = '', extra = '') => `<header class="sign"><h2>${t}${sub ? `<small>${sub}</small>` : ''}</h2>${extra}${X}</header>`;
 const YN = [[true, 'Sim'], [false, 'Não']], AUTO = [['auto', 'Auto'], [true, 'Sim'], [false, 'Não']];
 const parse = (v) => (v === 'true' ? true : v === 'false' ? false : v !== '' && !isNaN(Number(v)) ? Number(v) : v);
-const KEYMAP = { appearance: ['skin', 'hairColor', 'shirt', 'pants', 'shoes'] };
+/** Tração e câmbio que o jogador pode escolher em cada carro. */
+export const DRIVES = {
+  FWD: { label: 'Dianteira', desc: 'As rodas da frente puxam. Estável e fácil; acelerando na curva, abre a trajetória.' },
+  RWD: { label: 'Traseira', desc: 'As rodas de trás empurram. Solta a traseira na saída de curva e é a melhor para drift.' },
+  AWD: { label: '4x4', desc: 'Força nas quatro rodas. Larga melhor e segura mais na chuva e na terra.' },
+};
+export const BOXES = {
+  auto: { label: 'Automático', desc: 'Troca as marchas sozinho e engata a ré quando você freia parado.' },
+  seq: { label: 'Sequencial', desc: 'Você troca, uma marcha por vez e sem embreagem. Trocas rápidas.' },
+  manual: { label: 'Manual', desc: 'Você troca, com tempo de embreagem. A embreagem pode ser automática ou sua.' },
+};
 
 export class Menus {
   constructor(game) { this.g = game; this.ui = game.ui; }
@@ -38,7 +49,7 @@ export class Menus {
     const g = this.g, it = (act, label, sub, off, first) => `<button data-act="${act}" ${off ? 'disabled' : ''} ${first ? 'data-first' : ''}>${label}<small>${sub}</small></button>`;
     return this.ui.open({
       cls: 'home', locked: true,
-      html: () => `${LOGO}<nav>${it('cont', 'Continuar', hasSave ? 'De onde você parou' : 'Nenhuma partida salva neste navegador', !hasSave, hasSave)}${it('novo', 'Novo jogo', 'Carreira com dinheiro contado ou modo Livre', false, !hasSave)}${it('corrida', 'Corrida rápida', 'Escolha o carro e a pista e largue agora')}${it('expo', 'Exposição de carros', 'Veja cada modelo em 360° e abra o capô')}${it('config', 'Configurações', 'Gráficos, direção, controles, idioma')}${it('creditos', 'Créditos', 'Quem fez as texturas, sons e modelos livres')}</nav><div class="foot">Versão 0.7. O progresso fica salvo neste navegador.</div>`,
+      html: () => `${LOGO}<nav>${it('cont', 'Continuar', hasSave ? 'De onde você parou' : 'Nenhuma partida salva neste navegador', !hasSave, hasSave)}${it('novo', 'Novo jogo', 'Carreira com dinheiro contado ou modo Livre', false, !hasSave)}${it('corrida', 'Corrida rápida', 'Escolha o carro e a pista e largue agora')}${it('expo', 'Exposição de carros', 'Veja cada modelo em 360° e abra o capô')}${it('config', 'Configurações', 'Gráficos, direção, controles, idioma')}${it('creditos', 'Créditos', 'Quem fez as texturas, sons e modelos livres')}</nav><div class="foot">Versão 0.8. O progresso fica salvo neste navegador.</div>`,
       on: {
         cont: () => g.continueGame(), expo: () => g.openExpo(), corrida: () => g.openQuickRace(),
         novo: () => this.newGame(hasSave), config: () => this.settings(), creditos: () => this.credits(),
@@ -47,28 +58,22 @@ export class Menus {
   }
   newGame(hasSave) {
     this.ui.open({
-      cls: 'dialog', html: () => `${sign('Novo jogo')}<div class="pad"><p>${hasSave ? 'A partida salva neste navegador será substituída quando a nova for salva.' : 'Escolha como quer jogar. Dá para mudar as ajudas de direção depois.'}</p><div class="cards" style="grid-template-columns:1fr"><button class="card" data-act="go:carreira" data-first><h4>Carreira</h4><small>R$ 2.500, um Pópi 1.0 e a cidade inteira. Ganhe dinheiro em corridas, drift e vendas.</small></button><button class="card" data-act="go:livre"><h4>Livre</h4><small>Tudo de graça: compre qualquer carro, monte qualquer motor.</small></button></div></div>`,
-      on: { go: (m, p) => { p.destroy(); this.g.startCreator(m); } },
+      cls: 'dialog', html: () => `${sign('Novo jogo')}<div class="pad"><p>${hasSave ? 'A partida salva neste navegador será substituída quando a nova for salva.' : 'Escolha como quer jogar. Dá para mudar as ajudas de direção depois.'}</p><div class="cards" style="grid-template-columns:1fr"><button class="card" data-act="go:carreira" data-first><h4>Carreira</h4><small>R$ 2.500, três carros e a cidade inteira. Ganhe dinheiro em corridas, drift e vendas.</small></button><button class="card" data-act="go:livre"><h4>Livre</h4><small>Tudo de graça: compre qualquer carro, monte qualquer motor.</small></button></div></div>`,
+      on: { go: (m, p) => { p.destroy(); this.g.startGame(m); } },
     });
   }
 
-  // --------------------------------------------------- criação de personagem
-  creator(o) {
-    const a = defaultAppearance(); o.onPreview(a);
-    this.ui.open({
-      cls: 'creator', state: a,
-      html: () => `${sign('Seu personagem')}<div class="pad">${field('Nome', `<input class="txt" type="text" maxlength="18" data-in="name" value="${esc(a.name)}">`)}
-        <h3>Tom de pele</h3>${swatches('n:skin', SKIN_TONES.map((c, i) => [c, `Tom ${i + 1}`]), SKIN_TONES[a.skin])}
-        <h3>Cabelo</h3>${seg('s:hairStyle', HAIR_STYLES.map((h) => [h.id, h.label]), a.hairStyle)}<div style="height:8px"></div>${swatches('n:hairColor', HAIR_COLORS, HAIR_COLORS[a.hairColor])}
-        <h3>Camiseta</h3>${swatches('c:shirt', CLOTH_COLORS, a.shirt)}<h3>Calça</h3>${swatches('c:pants', CLOTH_COLORS, a.pants)}
-        <h3>Acessório</h3>${seg('s:accessory', ACCESSORIES.map((h) => [h.id, h.label]), a.accessory)}
-        <div class="row2" style="margin-top:18px"><button class="btn" data-act="close">Voltar</button><button class="btn primary" data-act="go">Começar em Nova Aurora</button></div></div>`,
-      input: { name: (v) => { a.name = v.trim() || 'Jogador'; } },
+  // ------------------------------------------------------- tração e câmbio
+  /** Escolha por carro: muda na hora, vale na física e fica guardada nele. */
+  drivetrain(v, onClose) {
+    const g = this.g, S = Settings, B = v.baseSpec, can = fits(B, 'part', 'drive'), hand = () => v.boxMode(S.data.gearbox === 'auto'), touch = g.byTouch, up = touch ? '▲' : g.input.hint('shiftUp'), dn = touch ? '▼' : g.input.hint('shiftDown');
+    const cards = (act, L, val, orig) => `<div class="cards three">${Object.entries(L).map(([k, x]) => `<button class="card ${val === k ? 'on' : ''}" data-act="${act}:${k}" aria-pressed="${val === k}"><h4>${x.label}</h4>${k === orig ? '<small><b>De fábrica</b></small>' : ''}<small>${x.desc}</small></button>`).join('')}</div>`;
+    return this.ui.open({
+      cls: 'dim wide', html: () => { const m = hand(); return `${sign('Tração e câmbio', v.spec.name)}<div class="pad"><h3>Tração</h3>${can ? cards('drive', DRIVES, v.spec.drive, B.drive) : `<p>${B.style === 'moto' ? 'Moto só tem tração na roda de trás.' : 'Este veículo pesado não aceita outra tração.'}</p>`}<h3>Câmbio</h3>${B.electric ? '<p>Carro elétrico tem uma marcha só: não há o que trocar.</p>' : `${cards('box', BOXES, m, B.gearbox || 'auto')}${m === 'manual' ? field('Embreagem', seg('clutch', [['auto', 'Automática'], ['sua', touch ? 'Botão na tela' : `${T('Tecla')} ${g.input.hint('clutch')}`]], S.data.autoClutch ? 'auto' : 'sua')) : ''}${m === 'auto' ? '' : `<p class="hint">${T('Subir marcha')}: ${up}. ${T('Reduzir marcha')}: ${dn}. ${T('Para dar ré, pare e reduza até R.')}</p>`}`}<button class="btn primary block" style="margin-top:14px" data-act="close" data-first>Pronto</button></div>`; },
       on: {
-        n: (s, p) => { const [k, v] = s.split(':'), L = k === 'skin' ? SKIN_TONES : HAIR_COLORS; a[k] = L.indexOf(Number(v)); o.onPreview(a); p.refresh(); },
-        c: (s, p) => { const [k, v] = s.split(':'); a[k] = Number(v); o.onPreview(a); p.refresh(); }, s: (s, p) => { const [k, v] = s.split(':'); a[k] = v; o.onPreview(a); p.refresh(); },
-        go: (_, p) => { p.destroy(); o.onDone({ ...a }); },
-      }, onClose: () => o.onBack(),
+        drive: (k, p) => { v.setDrivetrain({ drive: k }); p.refresh(); p.msg(`${T('Tração')}: ${T(DRIVES[k].label)}`, 'ok'); }, box: (k, p) => { v.setDrivetrain({ box: k }); p.refresh(); p.msg(`${T('Câmbio')}: ${T(BOXES[k].label)}`, 'ok'); },
+        clutch: (k, p) => { S.set('autoClutch', k === 'auto'); g.onSettingsChanged('autoClutch'); p.refresh(); },
+      }, onClose,
     });
   }
 
@@ -76,9 +81,9 @@ export class Menus {
   pause() {
     const g = this.g, b = (act, l, first) => `<button class="btn block" style="margin-top:7px;text-align:left" data-act="${act}" ${first ? 'data-first' : ''}>${l}</button>`;
     return this.ui.open({
-      cls: 'dim', html: () => `${sign('Pausado', g.wallet.free ? 'Modo Livre' : 'Modo Carreira')}<div class="pad"><button class="btn primary block" data-act="close" data-first>Continuar</button>${b('map', 'Mapa')}${b('phone', 'Celular: peças, corridas, veículos, banco')}${b('save', 'Salvar jogo')}${b('config', 'Configurações')}${b('keys', 'Controles')}${g.race?.active ? b('abandon', 'Abandonar corrida') : ''}${b('quit', 'Salvar e voltar ao menu')}</div>`,
+      cls: 'dim', html: () => `${sign('Pausado', g.wallet.free ? 'Modo Livre' : 'Modo Carreira')}<div class="pad"><button class="btn primary block" data-act="close" data-first>Continuar</button>${b('trans', 'Tração e câmbio')}${b('map', 'Mapa')}${b('phone', 'Celular: peças, corridas, veículos, banco')}${b('save', 'Salvar jogo')}${b('config', 'Configurações')}${b('keys', 'Controles')}${g.race?.active ? b('abandon', 'Abandonar corrida') : ''}${b('quit', 'Salvar e voltar ao menu')}</div>`,
       on: {
-        map: (_, p) => { p.destroy(); g.openMap(); }, phone: (_, p) => { p.destroy(); g.openPhone(); }, config: () => this.settings(), keys: () => this.settings('controles'),
+        trans: () => this.drivetrain(g.player.vehicle, () => {}), map: (_, p) => { p.destroy(); g.openMap(); }, phone: (_, p) => { p.destroy(); g.openPhone(); }, config: () => this.settings(), keys: () => this.settings('controles'),
         save: async (_, p) => { const r = await g.saveGame(); p.msg(r.ok ? 'Jogo salvo' : `Não foi possível salvar: ${r.error}`, r.ok ? 'ok' : 'err'); },
         abandon: (_, p) => { p.destroy(); g.race.abandon(); g.resume(); }, quit: async (_, p) => { await g.saveGame(); p.destroy(); g.showMainMenu(); },
       }, onClose: () => g.resume(),
@@ -93,15 +98,15 @@ export class Menus {
     const rr = (k, a, b, st) => r(k, a, b, st, fmt(k));
     const TABS = { graficos: 'Gráficos', direcao: 'Direção', controles: 'Controles', camera: 'Câmera', som: 'Som', mundo: 'Mundo', acesso: 'Acessibilidade' };
     const body = {
-      graficos: () => `${field('Qualidade', s('quality', Object.entries(QUALITY_PRESETS).map(([k, p]) => [k, p.label])))}${field('Resolução interna', rr('resolution', 0.5, 1.5, 0.05), 'Diminua se o jogo travar')}${field('Limite de FPS', s('fpsLimit', [[0, 'Sem limite'], [30, '30'], [60, '60']]))}
-        ${field('Reflexo das ruas', s('streets', Object.entries(STREET_LOOKS)), 'Espelho: polida de dia, inteira à noite. Pede Média ou mais')}${field('Reflexo planar', s('effects.reflections', AUTO), 'O efeito mais pesado')}${field('Névoa e luz volumétrica', s('effects.volumetric', AUTO))}${field('Raios de sol', s('effects.rays', AUTO))}${field('Brilho das luzes (bloom)', s('effects.bloom', AUTO))}${field('Tratamento de cor', s('effects.grade', AUTO), 'Mapeamento tonal, exposição que se adapta e sombras frias')}${field('Sombras de contato', s('effects.ao', AUTO), 'Escurece cantos e o chão embaixo do carro. Pede Média ou mais')}${field('Granulado de filme', s('effects.film', AUTO))}${field('Mostrar FPS', s('showFps', YN))}<p class="hint">Auto segue a qualidade escolhida. A suavização de bordas muda ao recarregar a página.</p>`,
+      graficos: () => `${field('Qualidade', seg('qual', [['auto', 'Automática'], ...Object.entries(QUALITY_PRESETS).map(([k, p]) => [k, p.label])], d().qualityAuto ? 'auto' : d().quality), d().qualityAuto ? `${T('Escolhida para este aparelho')}: ${T(QUALITY_PRESETS[d().quality].label)}` : 'Automática escolhe pelo aparelho e corrige sozinha')}${field('Ajuste em tempo real', s('autoAdjust', YN), 'Se o FPS cair, reduz resolução, sombras, reflexos e trânsito por um tempo')}${field('Resolução interna', rr('resolution', 0.5, 1.5, 0.05), 'Diminua se o jogo travar')}${field('Distância de visão', rr('viewDistance', 0.5, 1.5, 0.05))}${field('Sombras', s('shadows', [['auto', 'Auto'], ['off', 'Sem'], ['simples', 'Simples'], ['nitidas', 'Nítidas']]))}${field('Limite de FPS', s('fpsLimit', [[0, 'Sem limite'], [30, '30'], [60, '60']]))}
+        ${field('Reflexo das ruas', s('streets', Object.entries(STREET_LOOKS)), 'Espelho: polida de dia, inteira à noite. Pede Média ou mais')}${field('Reflexo planar', s('effects.reflections', AUTO), 'O efeito mais pesado')}${field('Névoa e luz volumétrica', s('effects.volumetric', AUTO))}${field('Raios de sol', s('effects.rays', AUTO))}${field('Brilho das luzes (bloom)', s('effects.bloom', AUTO))}${field('Tratamento de cor', s('effects.grade', AUTO), 'Mapeamento tonal, exposição que se adapta e sombras frias')}${field('Sombras de contato', s('effects.ao', AUTO), 'Escurece cantos e o chão embaixo do carro. Pede Média ou mais')}${field('Granulado de filme', s('effects.film', AUTO))}${field('Painel de desempenho', s('monitor', [['desligado', 'Sem'], ['fps', 'FPS'], ['completo', 'Completo']]), 'Tecla F3. Mostra memória e o que está limitando o jogo')}<p class="hint">Auto segue a qualidade escolhida. A suavização de bordas muda ao recarregar a página.</p>`,
       direcao: () => `<h3>Modo de condução</h3><div class="cards" style="grid-template-columns:1fr">${Object.entries(MODES).map(([k, m]) => `<button class="card ${d().driveMode === k ? 'on' : ''}" data-act="set:driveMode:${k}"><h4>${m.label}</h4><small>${m.desc}</small></button>`).join('')}</div>
         <h3>Ajudas (modo Racing)</h3>${field('Freio ABS', s('assists.abs', YN), 'Não deixa a roda travar')}${field('Controle de tração (TCS)', s('assists.tcs', YN))}${field('Controle de estabilidade (ESC)', s('assists.esc', YN))}${field('Frenagem assistida', s('assists.brake', YN), 'Freia sozinho antes de bater')}
-        ${field('Trocas de marcha', s('gearbox', [['auto', 'Automáticas'], ['carro', 'Conforme o carro']]), 'Com trocas automáticas, Q e R assumem o câmbio por alguns segundos')}${field('Embreagem automática', s('autoClutch', YN), 'Vale para câmbio manual')}${field('Danos', s('damage', [['desligado', 'Sem'], ['leve', 'Leves'], ['realista', 'Realistas']]))}${field('Dificuldade das corridas', s('difficulty', Object.entries(DIFFICULTIES)))}${field('Unidade', s('units', [['kmh', 'km/h'], ['mph', 'mph']]))}`,
+        ${field('Trocas de marcha (padrão)', s('gearbox', [['auto', 'Automáticas'], ['carro', 'Conforme o carro']]), 'Vale para os carros em que você não escolheu o câmbio')}${field('Embreagem automática', s('autoClutch', YN), 'Vale para câmbio manual')}${field('Danos', s('damage', [['desligado', 'Sem'], ['leve', 'Leves'], ['realista', 'Realistas']]))}${field('Dificuldade das corridas', s('difficulty', Object.entries(DIFFICULTIES)))}${field('Unidade', s('units', [['kmh', 'km/h'], ['mph', 'mph']]))}`,
       controles: () => this._controls(d()),
       camera: () => `${field('Campo de visão', rr('camera.fov', 55, 95, 1))}${field('Distância', rr('camera.distance', 0.6, 1.8, 0.05))}${field('Altura', rr('camera.height', 0.4, 2, 0.05))}${field('Tremor', rr('camera.shake', 0, 1.5, 0.05), 'Batidas, velocidade e terreno')}${field('Volta para trás do carro', rr('camera.follow', 0, 2, 0.1), 'Zero deixa a câmera livre')}${field('Sensibilidade do mouse', rr('mouseSensitivity', 0.2, 3, 0.1))}${field('Inverter eixo vertical', s('invertY', YN))}`,
       som: () => `${field('Volume geral', rr('volume.master', 0, 1, 0.05))}${field('Veículos', rr('volume.vehicles', 0, 1, 0.05))}${field('Ambiente', rr('volume.ambient', 0, 1, 0.05))}${field('Rádio', rr('volume.radio', 0, 1, 0.05))}${field('Interface', rr('volume.ui', 0, 1, 0.05))}`,
-      mundo: () => `${field('Clima', s('weather', [['auto', 'Dinâmico'], ...Object.entries(WEATHER).map(([k, w]) => [k, w.label])]))}${field('Trânsito', s('traffic', [['desligado', 'Sem'], ['baixo', 'Pouco'], ['medio', 'Médio'], ['alto', 'Muito'], ['muito', 'Horário de pico']]))}${field('Pedestres', s('pedestrians', [['desligado', 'Sem'], ['poucos', 'Poucos'], ['medio', 'Médio'], ['muitos', 'Muitos']]))}${field('Passagem do tempo', s('timeScale', [[0, 'Parada'], [1, 'Normal'], [4, 'Rápida']]))}${field('Minimapa', s('hud.minimap', YN))}${field('Painel do carro na tela', s('hud.dash', YN))}${field('Telemetria', s('hud.telemetry', YN), 'Aderência de cada pneu, forças e temperaturas')}`,
+      mundo: () => `${field('Clima', s('weather', [['auto', 'Dinâmico'], ...Object.entries(WEATHER).map(([k, w]) => [k, w.label])]))}${field('Trânsito', s('traffic', [['desligado', 'Sem'], ['baixo', 'Pouco'], ['medio', 'Médio'], ['alto', 'Muito'], ['muito', 'Horário de pico']]))}${field('Ambientação', s('cityTime', [['noite', 'Noite'], ['ciclo', 'Dia e noite'], ['dia', 'Dia']]))}${field('Passagem do tempo', s('timeScale', [[0, 'Parada'], [1, 'Normal'], [4, 'Rápida']]))}${field('Minimapa', s('hud.minimap', YN))}${field('Painel do carro na tela', s('hud.dash', YN))}${field('Telemetria', s('hud.telemetry', YN), 'Aderência de cada pneu, forças e temperaturas')}`,
       acesso: () => `${field('Idioma', s('language', Object.entries(LANGUAGES)))}${field('Tamanho do texto', rr('textSize', 0.85, 1.4, 0.05))}${field('Legendas de sons', s('subtitles', YN), 'Descreve sirene, buzina, trovão e rádio')}${field('Dicas na tela', s('hud.tips', YN))}${field('Vibração', s('vibration', YN))}<div class="row2" style="margin-top:16px"><button class="btn danger" data-act="reset">Restaurar configurações padrão</button></div>`,
     };
     const p = this.ui.open({
@@ -110,18 +115,19 @@ export class Menus {
       on: {
         tab: (t, p) => { p.state.tab = t; p.refresh(); p.box.scrollTop = 0; },
         set: (a, p) => { const i = a.lastIndexOf(':'); set(a.slice(0, i), parse(a.slice(i + 1))); p.refresh(); },
+        qual: (q, p) => { if (q === 'auto') { S.data.found = null; S.data.qualityAuto = true; set('quality', DEVICE.quality); } else { S.data.qualityAuto = false; set('quality', q); } p.refresh(); },
         key: (a, p, b) => { b.classList.add('wait'); b.textContent = T('Aperte…'); g.input.capture = (code) => { if (code) { const keys = { ...S.data.keys, [a]: [code] }; for (const k in ACTIONS) if (k !== a && this._sameCtx(k, a)) { const cur = keys[k] || ACTIONS[k].keys; if (cur.includes(code)) keys[k] = cur.filter((x) => x !== code); } S.set('keys', keys); g.input.applyKeys(); } p.refresh(); }; },
         keysreset: (_, p) => { S.set('keys', {}); g.input.applyKeys(); p.refresh(); p.msg('Teclas padrão de volta'); }, wheel: () => this.wheelSetup(), wheeloff: (_, p) => { S.set('wheel', null); p.refresh(); },
         reset: (_, p) => this.ui.confirm({ title: 'Restaurar o padrão?', text: 'Gráficos, controles, som e idioma voltam ao original. Sua partida não muda.', yes: 'Restaurar', onYes: () => { S.reset(); g.applyAllSettings(); p.refresh(); p.msg('Configurações restauradas'); } }),
       },
-      input: { r: (v, k, final, p) => { if (k === 'resolution' && !final) return fmt(k)(v); set(k, v); if (k === 'textSize' && final) p.refresh(); return fmt(k)(v); } },
+      input: { r: (v, k, final, p) => { if ((k === 'resolution' || k === 'viewDistance') && !final) return fmt(k)(v); set(k, v); if (k === 'textSize' && final) p.refresh(); return fmt(k)(v); } },
     });
     return p;
   }
   _sameCtx(a, b) { const x = ACTIONS[a].ctx, y = ACTIONS[b].ctx; return !x || !y || x === y; }
   _controls(d) {
     const S = Settings, pad = this.g.input.pad, row = (k) => { const c = d.keys[k] || ACTIONS[k].keys; return `<div class="field"><span>${ACTIONS[k].label}</span><button class="keycap" data-act="key:${k}">${c.length ? c.map(keyName).join(' / ') : '—'}</button></div>`; }, by = (f) => Object.keys(ACTIONS).filter(f).map(row).join('');
-    return `<p class="hint" style="margin:0 0 10px">Toque numa tecla para trocar. Mouse: clique na tela para girar a câmera; a roda aproxima e afasta.</p><div class="keys"><h3>Dirigindo</h3>${by((k) => ACTIONS[k].ctx === 'drive')}<h3>Movimento e geral</h3>${by((k) => !ACTIONS[k].ctx)}<h3>A pé</h3>${by((k) => ACTIONS[k].ctx === 'foot')}</div><button class="btn sm" style="margin-top:10px" data-act="keysreset">Voltar às teclas padrão</button>
+    return `<p class="hint" style="margin:0 0 10px">Toque numa tecla para trocar. Mouse: clique na tela para girar a câmera; a roda aproxima e afasta.</p><div class="keys"><h3>Dirigindo</h3>${by((k) => ACTIONS[k].ctx === 'drive')}<h3>Geral</h3>${by((k) => !ACTIONS[k].ctx)}</div><button class="btn sm" style="margin-top:10px" data-act="keysreset">Voltar às teclas padrão</button>
       <h3>Direção</h3>${field('Sensibilidade', range('r:steer.sensitivity', S.get('steer.sensitivity'), 0.4, 1.6, 0.05, `${Math.round(d.steer.sensitivity * 100)}%`))}${field('Zona morta', range('r:steer.deadzone', S.get('steer.deadzone'), 0, 0.3, 0.01, `${Math.round(d.steer.deadzone * 100)}%`))}${field('Curva do analógico', range('r:steer.linearity', S.get('steer.linearity'), 1, 2.5, 0.1, num(d.steer.linearity, 1)), 'Mais alto = mais suave no centro')}
       <h3>Toque</h3>${field('Botões na tela', seg('set:touchControls', [['auto', 'Auto'], ['sempre', 'Sempre'], ['nunca', 'Nunca']], d.touchControls))}${field('Direção no toque', seg('set:touchSteer', [['analogico', 'Alavanca'], ['botoes', 'Botões ◀ ▶']], d.touchSteer))}
       <h3>Controle e volante</h3>${field(pad.on ? esc(pad.id.slice(0, 46)) : 'Nenhum controle detectado', `<button class="btn sm" data-act="wheel" ${pad.on ? '' : 'disabled'}>Configurar como volante</button>`, pad.on ? (d.wheel ? 'Usando como volante' : 'Usando como controle: gatilhos aceleram e freiam') : 'Conecte e aperte qualquer botão dele')}${d.wheel ? '<button class="btn sm" data-act="wheeloff">Voltar a usar como controle comum</button>' : ''}`;
@@ -148,7 +154,7 @@ export class Menus {
 
   credits() { this.ui.open({ cls: 'dim wide', html: () => `${sign('Créditos')}<div class="pad credits">${CREDITS.map((c) => `<h3>${c.t}</h3><ul>${c.l.map((x) => `<li>${x}</li>`).join('')}</ul>`).join('')}</div>` }); }
 
-  // ------------------------------------------------------------ posto e loja
+  // ------------------------------------------------------------ posto
   fuel(v, o) {
     const g = this.g, el = v.spec.electric, unit = el ? 'kWh' : 'L', price = el ? 1.9 : FUEL_PRICE, room = () => Math.max(0, v.spec.fuelCap - v.fuel), st = { l: Math.min(20, room()), m: 'banco' };
     this.ui.open({
@@ -160,15 +166,4 @@ export class Menus {
       onClose: o.onClose,
     });
   }
-  shop(o) {
-    const g = this.g, pl = g.player, st = { m: 'banco' }, P = SHOP_PRICES, a = () => pl.appearance, free = g.wallet.free, pr = (k) => `<small>${free ? 'Grátis' : money(P[k])}</small>`;
-    this.ui.open({
-      cls: 'dock', html: () => `${sign('Aurora Modas e Barbearia', '', `<span class="money">${free ? 'Modo Livre' : money(g.wallet.total)}</span>`)}<div class="pad">${free ? '' : field('Pagar com', seg('m', [['banco', 'Cartão'], ['dinheiro', 'Dinheiro vivo']], st.m))}
-        <h3>Camiseta ${pr('shirt')}</h3>${swatches('buy:shirt', CLOTH_COLORS, a().shirt)}<h3>Calça ${pr('pants')}</h3>${swatches('buy:pants', CLOTH_COLORS, a().pants)}<h3>Tênis ${pr('shoes')}</h3>${swatches('buy:shoes', CLOTH_COLORS, a().shoes)}
-        <h3>Corte de cabelo ${pr('hairStyle')}</h3>${seg('buy:hairStyle', HAIR_STYLES.map((h) => [h.id, h.label]), a().hairStyle)}<h3>Cor do cabelo ${pr('hairColor')}</h3>${swatches('buyi:hairColor', HAIR_COLORS, HAIR_COLORS[a().hairColor])}<h3>Acessório ${pr('accessory')}</h3>${seg('buy:accessory', ACCESSORIES.map((h) => [h.id, h.label]), a().accessory)}</div>`,
-      on: { m: (x, p) => { st.m = x; p.refresh(); }, buy: (s, p) => { const [k, v] = s.split(':'); p.result(o.onBuy(k, ['shirt', 'pants', 'shoes'].includes(k) ? Number(v) : v, st.m), 'Ficou ótimo'); p.refresh(); }, buyi: (s, p) => { p.result(o.onBuy('hairColor', HAIR_COLORS.indexOf(Number(s.split(':')[1])), st.m), 'Ficou ótimo'); p.refresh(); } },
-      onClose: o.onClose,
-    });
-  }
 }
-export { hex, KEYMAP };

@@ -11,13 +11,13 @@ import { FACADE_VERT, FACADE_VERT_MAIN, FACADE_FRAG } from './facadeShader.js';
 import { LIGHT, PROBE_GLSL, PROBE_UNIFORMS, patchMaterial, withLamps } from '../render/worldLight.js';
 import { hash2 } from '../core/MathUtils.js';
 
-const SECTOR = 288, FACE = { S: 0, N: 1, E: 2, W: 3 };
+const SECTOR = 288, FINE = 96, FACE = { S: 0, N: 1, E: 2, W: 3 };
 /** Camadas das texturas de parede, na ordem que o shader espera. */
 export const FACADE_LAYERS = ['reboco', 'concreto', 'tijolo', 'metal', 'pintura'];
 const BRICK = 0xb5653d, GREY = [0xc9ccce, 0xb8b2a6, 0xd8d3c7, 0xa9b0b5], GLASS = [0x7fa8b8, 0x6f8fae, 0x9fb7a8, 0x8a97a3, 0x5f8f9c, 0xb09a78];
 
 export class Buildings {
-  constructor(root, settings) { this.root = root; this.settings = settings; this.sectors = new Map(); this.mat = null; this.group = new THREE.Group(); this.group.name = 'Prédios'; root.add(this.group); }
+  constructor(root, settings) { this.root = root; this.settings = settings; this.sectors = new Map(); this.fine = new Map(); this.mat = null; this.group = new THREE.Group(); this.group.name = 'Prédios'; root.add(this.group); }
 
   _material(colorArr, normalArr) {
     const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 1 }); m.defines = { ...m.defines };
@@ -38,6 +38,8 @@ export class Buildings {
     const k = `${Math.floor(x / SECTOR)},${Math.floor(z / SECTOR)}`; let s = this.sectors.get(k);
     if (!s) { s = { walls: [], boxes: [], tubes: [], x: (Math.floor(x / SECTOR) + 0.5) * SECTOR, z: (Math.floor(z / SECTOR) + 0.5) * SECTOR }; this.sectors.set(k, s); } return s;
   }
+  /** Enfeite de fachada (sacada, toldo, ar-condicionado): em blocos menores, só existe perto da câmera e não faz sombra. */
+  _tiny(o) { const k = `${Math.floor(o.x / FINE)},${Math.floor(o.z / FINE)}`; let f = this.fine.get(k); if (!f) this.fine.set(k, (f = { L: [], x: (Math.floor(o.x / FINE) + 0.5) * FINE, z: (Math.floor(o.z / FINE) + 0.5) * FINE })); f.L.push(o); }
   _wall(s, x, y, z, w, h, d, color, style, seed, gH, front) { s.walls.push({ x, y, z, w, h, d, color, style, seed, gH, front }); }
   _box(s, x, y, z, w, h, d, color, ry = 0) { s.boxes.push({ x, y, z, w, h, d, color, ry }); }
   _tube(s, x, y, z, r, h, color) { s.tubes.push({ x, y, z, w: r * 2, h, d: r * 2, color, ry: 0 }); }
@@ -73,15 +75,16 @@ export class Buildings {
   /** Sacadas, toldos, marquises e condensadoras nas fachadas de reboco e tijolo. */
   _facadeProps(s, b, style, gH, F, r, trim) {
     const sides = [['S', 0, 1, b.w], ['N', 0, -1, b.w], ['E', 1, 0, b.d], ['W', -1, 0, b.d]], awn = [0xb23a2e, 0x1f6f5c, 0x23508e, 0xd59a2a, 0x7a2f55];
+    const T = (x, y, z, w, h, d, color, ry) => this._tiny({ x, y, z, w, h, d, color, ry });
     for (const [k, nx, nz, W] of sides) {
       const half = nx ? b.w / 2 : b.d / 2, tx = nz, tz = -nx, at = (u, y, o) => [b.x + nx * (half + o) + tx * (u - W / 2), b.y0 + y, b.z + nz * (half + o) + tz * (u - W / 2)], ry = Math.atan2(nx, nz);
-      if (gH > 0 && gH < b.h && style !== 0) { const [x, y, z] = at(W / 2, gH - 0.12, 0.35); this._box(s, x, y, z, W, 0.14, 0.7, trim, ry); }
-      if (gH > 0 && gH < 5 && style > 2) { const n = Math.max(1, Math.round(W / 4.4)), tw = W / n; for (let c = 0; c < n; c++) if (r(40 + c + k.charCodeAt(0)) < 0.4) { const [x, y, z] = at((c + 0.5) * tw, 2.72, 0.62); s.boxes.push({ x, y, z, w: tw - 0.7, h: 0.05, d: 1.35, color: awn[Math.floor(r(60 + c) * 5)], ry, rx: 0.32 }); } }
+      if (gH > 0 && gH < b.h && style !== 0) { const [x, y, z] = at(W / 2, gH - 0.12, 0.35); T(x, y, z, W, 0.14, 0.7, trim, ry); }
+      if (gH > 0 && gH < 5 && style > 2) { const n = Math.max(1, Math.round(W / 4.4)), tw = W / n; for (let c = 0; c < n; c++) if (r(40 + c + k.charCodeAt(0)) < 0.4) { const [x, y, z] = at((c + 0.5) * tw, 2.72, 0.62); this._tiny({ x, y, z, w: tw - 0.7, h: 0.05, d: 1.35, color: awn[Math.floor(r(60 + c) * 5)], ry, rx: 0.32 }); } }
       if ((style === 3 || style === 4 || style === 5) && b.h > 5.5) { // sacada sob cada porta-balcão e ar-condicionado sob algumas janelas
         const TW = style === 5 ? 3.1 : 3.5, n = Math.max(1, Math.floor(W / TW + 0.5)), tw = W / n, base = gH, fh = (b.h - base) / Math.max(1, Math.floor((b.h - base) / 3 + 0.5)), fl = Math.round((b.h - base) / fh), seed3 = Math.floor(hash2(b.idx * 7 + 1, 18) * 3);
-        for (let f = style === 5 && !gH ? 1 : 0; f < Math.min(fl, 14); f++) for (let c = 0; c < n; c++) {
-          const sac = style < 5 && n > 2 && (c + seed3) % 3 === 0; if (sac) { const [x, y, z] = at((c + 0.5) * tw, base + f * fh, 0.55); this._box(s, x, y, z, 2.7, 0.12, 1.1, trim, ry); const [x2, , z2] = at((c + 0.5) * tw, 0, 1.06); this._box(s, x2, y + 0.12, z2, 2.7, 0.95, 0.05, style === 4 ? 0x2c2f33 : 0xdfe3e4, ry); for (const e of [-1.33, 1.33]) { const [x3, , z3] = at((c + 0.5) * tw + e, 0, 0.55); this._box(s, x3, y + 0.12, z3, 0.05, 0.95, 1.05, style === 4 ? 0x2c2f33 : 0xdfe3e4, ry); } }
-          else if (hash2(b.idx * 31 + f * 7 + c, k.charCodeAt(0)) < 0.16) { const [x, y, z] = at((c + 0.5) * tw + 0.4, base + f * fh + 0.45, 0.2); this._box(s, x, y, z, 0.8, 0.55, 0.34, 0xd9dcdb, ry); }
+        for (let f = style === 5 && !gH ? 1 : 0; f < Math.min(fl, 8); f++) for (let c = 0; c < n; c++) {
+          const sac = style < 5 && n > 2 && (c + seed3) % 3 === 0; if (sac) { const [x, y, z] = at((c + 0.5) * tw, base + f * fh, 0.55); T(x, y, z, 2.7, 0.12, 1.1, trim, ry); const [x2, , z2] = at((c + 0.5) * tw, 0, 1.06); T(x2, y + 0.12, z2, 2.7, 0.95, 0.05, style === 4 ? 0x2c2f33 : 0xdfe3e4, ry); }
+          else if (hash2(b.idx * 31 + f * 7 + c, k.charCodeAt(0)) < 0.16) { const [x, y, z] = at((c + 0.5) * tw + 0.4, base + f * fh + 0.45, 0.2); T(x, y, z, 0.8, 0.55, 0.34, 0xd9dcdb, ry); }
         }
       }
     }
@@ -90,13 +93,13 @@ export class Buildings {
   build(list, colorArr, normalArr, plain) {
     list.forEach((b, i) => { b.idx = i; this.add(b, i); }); this.mat = this._material(colorArr, normalArr); this.detailMat = plain;
     const cube = new THREE.BoxGeometry(1, 1, 1); cube.translate(0, 0.5, 0); { const ix = cube.index.array; cube.setIndex([...ix.slice(0, 18), ...ix.slice(24)]); } // sem a face de baixo
-    const tube = new THREE.CylinderGeometry(0.5, 0.5, 1, 10); tube.translate(0, 0.5, 0); const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), p = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
+    const tube = new THREE.CylinderGeometry(0.5, 0.5, 1, 7); tube.translate(0, 0.5, 0); const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(0, 0, 0, 'YXZ'), p = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
     const inst = (geo, mat, arr, cast) => { const im = new THREE.InstancedMesh(geo, mat, arr.length); arr.forEach((o, k) => { q.setFromEuler(e.set(o.rx || 0, o.ry || 0, 0)); im.setMatrixAt(k, m.compose(p.set(o.x, o.y, o.z), q, sc.set(o.w, o.h, o.d))); im.setColorAt(k, col.set(o.color)); }); im.castShadow = cast; im.receiveShadow = true; im.computeBoundingSphere(); im.matrixAutoUpdate = false; this.group.add(im); return im; };
     for (const s of this.sectors.values()) {
       if (s.walls.length) { const g = cube.clone(), size = new Float32Array(s.walls.length * 3), info = new Float32Array(s.walls.length * 4); s.walls.forEach((w, k) => { size.set([w.w, w.h, w.d], k * 3); info.set([w.style, w.seed, w.gH, w.front], k * 4); }); g.setAttribute('aSize', new THREE.InstancedBufferAttribute(size, 3)); g.setAttribute('aInfo', new THREE.InstancedBufferAttribute(info, 4)); s.wallMesh = inst(g, this.mat, s.walls, true); s.wallMesh.name = 'Fachadas'; }
-      s.detail = []; if (s.boxes.length) s.detail.push(inst(cube, plain, s.boxes, true)); if (s.tubes.length) s.detail.push(inst(tube, plain, s.tubes, true)); s.count = [s.walls.length, s.boxes.length, s.tubes.length]; s.walls = s.boxes = s.tubes = null;
+      s.detail = []; if (s.boxes.length) s.detail.push(inst(cube, plain, s.boxes, false)); if (s.tubes.length) s.detail.push(inst(tube, plain, s.tubes, false)); s.count = [s.walls.length, s.boxes.length, s.tubes.length]; s.walls = s.boxes = s.tubes = null;
     }
-    this._beaconMesh(); this.applyQuality();
+    this.near = [...this.fine.values()].map((f) => ({ x: f.x, z: f.z, m: inst(cube, plain, f.L, false) })); this.fine = null; this._beaconMesh(); this.applyQuality();
   }
 
   /** Luzes vermelhas piscando no topo das torres. */
@@ -107,7 +110,8 @@ export class Buildings {
   applyQuality() { const on = this.settings.preset.interiors > 0; if (!this.mat || !!this.mat.defines.FAC_ROOMS === on) return; if (on) this.mat.defines.FAC_ROOMS = ''; else delete this.mat.defines.FAC_ROOMS; this.mat.needsUpdate = true; }
 
   update(cam, night, t) {
-    const D = this.settings.preset.detailDistance + SECTOR * 0.7; for (const s of this.sectors.values()) { const v = (s.x - cam.x) ** 2 + (s.z - cam.z) ** 2 < D * D; for (const d of s.detail) d.visible = v; }
+    const D = this.settings.detailDistance + SECTOR * 0.7; for (const s of this.sectors.values()) { const v = (s.x - cam.x) ** 2 + (s.z - cam.z) ** 2 < D * D; for (const d of s.detail) d.visible = v; }
+    const N = Math.min(190, this.settings.detailDistance * 0.5) + FINE * 0.7; for (const f of this.near) f.m.visible = (f.x - cam.x) ** 2 + (f.z - cam.z) ** 2 < N * N;
     if (this.beaconMesh) { this.beaconMesh.visible = night > 0.2; this.beaconMat.color.setRGB(0.2 + 5 * Math.max(0, Math.sin(t * 2.6)) ** 3, 0.03, 0.02); }
   }
 }

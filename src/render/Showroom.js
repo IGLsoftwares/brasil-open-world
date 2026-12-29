@@ -114,8 +114,8 @@ export class Showroom {
     const v = this.v; if (!v) return; this._crew(v, true); v.display = null; v.hoodTarget = 0; v.doorTarget = 0; this.v = null;
     if (this.temp) { this.scene.remove(v.object); v.model.dispose(); } else { v.model.showcase(false); this.g.scene.add(v.object); v._sync(); v.sleeping = false; }
   }
-  /** O motorista espera do lado de fora enquanto o carro está exposto. */
-  _crew(v, on) { const pl = this.g.player; if (pl.vehicle === v && pl.state === 'driving') pl.model.root.visible = on; }
+  /** O piloto não aparece enquanto o carro está exposto. */
+  _crew(v, on) { if (v._dummy) v._dummy.visible = on; }
   /** Aponta a câmera. A vista abre o que precisa ser visto (capô, porta) ou ergue o carro, e fecha ao sair. */
   view(id) {
     const v = this.v, w = VIEWS[id] || VIEWS.geral, was = VIEWS[this.viewId]; if (!VIEWS[id] || (v && w.has && !w.has(v.spec, v.model))) return id === 'geral' ? null : this.view('geral'); this.viewId = id; if (!v) return;

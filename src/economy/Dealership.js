@@ -55,7 +55,7 @@ export class Dealership {
   sell(entry) {
     if (entry.data.id === MAIN_CAR) return { ok: false, reason: 'Este é o seu carro principal: não pode ser vendido' }; if (entry.data.id === GIFTS[1][1]) return { ok: false, reason: 'Este Gol foi um presente: não pode ser vendido' };
     const value = resaleValue(entry.spec, entry.data);
-    if (entry.where === 'rua') { if (this.game.player.vehicle === entry.v) return { ok: false, reason: 'Saia do veículo antes de vendê-lo' }; this.game.vehicles.remove(entry.v); }
+    if (entry.where === 'rua') { if (this.game.player.vehicle === entry.v) return { ok: false, reason: 'Você está dirigindo este carro. Troque de carro para vendê-lo' }; this.game.vehicles.remove(entry.v); }
     else { const i = this.game.garage.findIndex((d) => d.id === entry.data.id); if (i < 0) return { ok: false, reason: 'Veículo não encontrado' }; this.game.garage.splice(i, 1); }
     this.wallet.receive(value, `Venda — ${entry.spec.name} (${entry.data.plate})`, 'banco');
     return { ok: true, value };

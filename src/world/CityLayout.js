@@ -10,7 +10,7 @@
  * A cidade é uma grade de 10x10 quarteirões (80 m) separados por ruas de 16 m.
  * Ao sul fica o mar (orla e porto); ao redor, o Anel Rodoviário AU-101 e a zona rural.
  */
-import { mulberry32, hash2, fbm, smoothstep, range, pick, clamp } from '../core/MathUtils.js';
+import { mulberry32, fbm, smoothstep, range, pick, clamp } from '../core/MathUtils.js';
 import { shapedHeight, regionGround, regionSurface, regionFree, populateRegions } from './Regions.js';
 
 export const CITY = {
@@ -95,7 +95,7 @@ export const SPECIAL_SIGNS = {
   IGREJA: 'IGREJA MATRIZ',
   TERMINAL: 'TERMINAL CIRCULAR',
   TRANSPORTADORA: 'TRANSAURORA LOGÍSTICA',
-  AUTODROMO: 'AUTÓDROMO NOVA AURORA', AEROPORTO: 'AEROPORTO DA BAÍA', SERRA: 'SERRA AZUL • MIRANTE', DESERTO: 'DESERTO DAS DUNAS', MATA: 'MATA DO IPÊ', DRIFT: 'PÁTIO DE DRIFT', DRAGODROMO: 'DRAGÓDROMO NOVA AURORA',
+  AUTODROMO: 'AUTÓDROMO NOVA AURORA', AEROPORTO: 'AEROPORTO DA BAÍA', SERRA: 'SERRA AZUL • MIRANTE', DESERTO: 'DESERTO DAS DUNAS', DRIFT: 'PÁTIO DE DRIFT', DRAGODROMO: 'DRAGÓDROMO NOVA AURORA',
 };
 
 /** Lista única de textos do atlas (ordem = índice). Usada pelo TextureFactory. */
@@ -107,7 +107,7 @@ export function buildSignList() {
     list.push({ text, style });
   };
   SHOP_NAMES.forEach((t, i) => add(`shop${i}`, t, 'shop'));
-  Object.entries(SPECIAL_SIGNS).forEach(([k, t]) => add(k, t, ['RODOVIA', 'AEROPORTO', 'SERRA', 'DESERTO', 'MATA'].includes(k) ? 'road' : 'special'));
+  Object.entries(SPECIAL_SIGNS).forEach(([k, t]) => add(k, t, ['RODOVIA', 'AEROPORTO', 'SERRA', 'DESERTO'].includes(k) ? 'road' : 'special'));
   STREETS_V.forEach((t, i) => add(`v${i}`, t, 'street'));
   STREETS_H.forEach((t, i) => add(`h${i}`, t, 'street'));
   return { list, index };
@@ -433,10 +433,9 @@ export function generateCity(seed = 2025) {
                 L.boxes.push({ x, y0: CITY.CURB, z: z - d / 2 - 0.05, w: 6, h: 3.2, d: 0.12, color: 0x5c6670, rotY: 0 });
               }
               if (special === '4,5' && a === 0 && b === 0) {
-                // Loja de roupas ao lado do ponto inicial, de frente para a Av. Brasil Novo
+                // Loja de roupas ao lado do ponto inicial, de frente para a Av. Brasil Novo (só cenário)
                 key = 'LOJA';
                 side = 'N';
-                L.pois.push({ type: 'loja', x, z: z - d / 2 - 2.2, r: 3.5, name: 'Aurora Modas & Barbearia' });
               }
               signOnFace(bld, side, key);
             }
@@ -732,7 +731,7 @@ export function generateCity(seed = 2025) {
     L.colliders.push({ type: 'circle', x, z, r: 0.5, h: 6 });
   }
 
-  // ----- Regiões em volta: serra, autódromo, aeroporto, deserto, floresta e ponte -----
+  // ----- Regiões em volta: serra, autódromo, pista de pouso, deserto e ponte -----
   L.regions = populateRegions(L, { addBuilding, addBox, sample: (x, z) => HEIGHTFIELD.sample(x, z), gasStation });
 
   // ----- Vagas de estacionamento (veículos estacionados) -----

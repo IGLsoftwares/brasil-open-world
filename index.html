@@ -7,11 +7,112 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <title>Brasil Open World</title>
-  <meta name="claude:search" content="Jogo 3D de corrida e mundo aberto no navegador, na cidade brasileira fictícia de Nova Aurora. O jogador dirige 28 veículos em modo Arcade, Racing, Drift ou Arrancada, corre 16 provas, tuna carros na oficina, monta motores peça por peça, compra na concessionária e explora serra, deserto, praia e autódromo. Funciona com teclado, controle, volante e toque, em português, inglês e espanhol.">
+  <meta name="claude:search" content="Jogo 3D de corrida e mundo aberto no navegador, na cidade brasileira fictícia de Nova Aurora. O jogador dirige 28 veículos em modo Arcade, Racing, Drift ou Arrancada, corre 15 provas, tuna carros na oficina, monta motores peça por peça, compra na concessionária e explora serra, deserto, praia e autódromo. Funciona com teclado, controle, volante e toque, em português, inglês e espanhol.">
   <link rel="stylesheet" href="src/interface/styles.css">
   <script type="importmap">
     { "imports": { "three": "./public/vendor/three.module.js" } }
   </script>
+  <!-- pré-carga: npm run preload -->
+  <link rel="modulepreload" href="./public/vendor/three.module.js">
+  <link rel="modulepreload" href="./src/main.js">
+  <link rel="modulepreload" href="./src/core/Game.js">
+  <link rel="modulepreload" href="./src/core/Settings.js">
+  <link rel="modulepreload" href="./src/save/SaveSystem.js">
+  <link rel="modulepreload" href="./src/core/EventBus.js">
+  <link rel="modulepreload" href="./src/core/Input.js">
+  <link rel="modulepreload" href="./src/core/MathUtils.js">
+  <link rel="modulepreload" href="./src/core/I18n.js">
+  <link rel="modulepreload" href="./src/core/lang/textos.js">
+  <link rel="modulepreload" href="./src/core/GameFlow.js">
+  <link rel="modulepreload" href="./src/sim/CarPhysics.js">
+  <link rel="modulepreload" href="./src/sim/EngineModel.js">
+  <link rel="modulepreload" href="./src/vehicles/VehicleSpecs.js">
+  <link rel="modulepreload" href="./src/economy/Wallet.js">
+  <link rel="modulepreload" href="./src/economy/Dealership.js">
+  <link rel="modulepreload" href="./src/vehicles/Tuning.js">
+  <link rel="modulepreload" href="./src/economy/Services.js">
+  <link rel="modulepreload" href="./src/interface/ui.js">
+  <link rel="modulepreload" href="./src/interface/Menus.js">
+  <link rel="modulepreload" href="./src/world/Environment.js">
+  <link rel="modulepreload" href="./src/render/fog.js">
+  <link rel="modulepreload" href="./src/core/Device.js">
+  <link rel="modulepreload" href="./src/economy/Workshop.js">
+  <link rel="modulepreload" href="./src/vehicles/Wheels.js">
+  <link rel="modulepreload" href="./src/vehicles/CarGeo.js">
+  <link rel="modulepreload" href="./src/vehicles/CarBody.js">
+  <link rel="modulepreload" href="./src/vehicles/RaceParts.js">
+  <link rel="modulepreload" href="./src/vehicles/EngineBay.js">
+  <link rel="modulepreload" href="./src/interface/credits.js">
+  <link rel="modulepreload" href="./src/race/RaceManager.js">
+  <link rel="modulepreload" href="./src/world/CityLayout.js">
+  <link rel="modulepreload" href="./src/world/Regions.js">
+  <link rel="modulepreload" href="./src/race/events.js">
+  <link rel="modulepreload" href="./src/race/Track.js">
+  <link rel="modulepreload" href="./src/race/DragRace.js">
+  <link rel="modulepreload" href="./src/race/DragTree.js">
+  <link rel="modulepreload" href="./src/render/worldLight.js">
+  <link rel="modulepreload" href="./src/race/Endurance.js">
+  <link rel="modulepreload" href="./src/world/TextureFactory.js">
+  <link rel="modulepreload" href="./src/world/CityBuilder.js">
+  <link rel="modulepreload" href="./src/world/MeshBatch.js">
+  <link rel="modulepreload" href="./src/world/Buildings.js">
+  <link rel="modulepreload" href="./src/world/facadeShader.js">
+  <link rel="modulepreload" href="./src/world/Terrain.js">
+  <link rel="modulepreload" href="./src/render/groundShader.js">
+  <link rel="modulepreload" href="./src/render/assets.js">
+  <link rel="modulepreload" href="./src/world/Trees.js">
+  <link rel="modulepreload" href="./src/world/RegionMeshes.js">
+  <link rel="modulepreload" href="./src/world/WorldCull.js">
+  <link rel="modulepreload" href="./src/world/StationMeshes.js">
+  <link rel="modulepreload" href="./src/world/CityLights.js">
+  <link rel="modulepreload" href="./src/world/SkidMarks.js">
+  <link rel="modulepreload" href="./src/world/RoadGraph.js">
+  <link rel="modulepreload" href="./src/world/PropScatter.js">
+  <link rel="modulepreload" href="./src/physics/CollisionWorld.js">
+  <link rel="modulepreload" href="./src/player/Player.js">
+  <link rel="modulepreload" href="./src/player/CameraController.js">
+  <link rel="modulepreload" href="./src/vehicles/VehicleManager.js">
+  <link rel="modulepreload" href="./src/vehicles/Vehicle.js">
+  <link rel="modulepreload" href="./src/vehicles/VehicleModel.js">
+  <link rel="modulepreload" href="./src/vehicles/HeavyBody.js">
+  <link rel="modulepreload" href="./src/vehicles/ConceptBody.js">
+  <link rel="modulepreload" href="./src/vehicles/hero/HeroBody.js">
+  <link rel="modulepreload" href="./src/vehicles/hero/Surface.js">
+  <link rel="modulepreload" href="./src/vehicles/hero/HeroKit.js">
+  <link rel="modulepreload" href="./src/vehicles/hero/HeroWheel.js">
+  <link rel="modulepreload" href="./src/vehicles/hero/gtr.js">
+  <link rel="modulepreload" href="./src/vehicles/hero/gol.js">
+  <link rel="modulepreload" href="./src/vehicles/CarMaterial.js">
+  <link rel="modulepreload" href="./src/vehicles/Livery.js">
+  <link rel="modulepreload" href="./src/player/DummyDriver.js">
+  <link rel="modulepreload" href="./src/vehicles/Instruments.js">
+  <link rel="modulepreload" href="./src/interface/icons.js">
+  <link rel="modulepreload" href="./src/audio/AudioManager.js">
+  <link rel="modulepreload" href="./src/audio/Radio.js">
+  <link rel="modulepreload" href="./src/interface/HUD.js">
+  <link rel="modulepreload" href="./src/interface/Minimap.js">
+  <link rel="modulepreload" href="./src/interface/Speedometer.js">
+  <link rel="modulepreload" href="./src/interface/BigMap.js">
+  <link rel="modulepreload" href="./src/interface/TouchControls.js">
+  <link rel="modulepreload" href="./src/interface/StageBar.js">
+  <link rel="modulepreload" href="./src/render/Showroom.js">
+  <link rel="modulepreload" href="./src/render/CarGround.js">
+  <link rel="modulepreload" href="./src/render/PlanarReflection.js">
+  <link rel="modulepreload" href="./src/interface/DealerUI.js">
+  <link rel="modulepreload" href="./src/interface/WorkshopUI.js">
+  <link rel="modulepreload" href="./src/interface/charts.js">
+  <link rel="modulepreload" href="./src/interface/SetupTab.js">
+  <link rel="modulepreload" href="./src/workshop/EngineBench.js">
+  <link rel="modulepreload" href="./src/interface/GarageUI.js">
+  <link rel="modulepreload" href="./src/interface/PhoneUI.js">
+  <link rel="modulepreload" href="./src/render/PostProcessing.js">
+  <link rel="modulepreload" href="./src/render/VolumetricAir.js">
+  <link rel="modulepreload" href="./src/render/Effects.js">
+  <link rel="modulepreload" href="./src/core/Performance.js">
+  <link rel="modulepreload" href="./src/interface/PerfPanel.js">
+  <link rel="modulepreload" href="./src/traffic/TrafficSignals.js">
+  <link rel="modulepreload" href="./src/traffic/TrafficManager.js">
+  <!-- fim da pré-carga -->
 </head>
 <body>
   <div id="app">

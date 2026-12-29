@@ -102,8 +102,8 @@ export class WorkshopUI {
     return `<div class="opts">${list.map((o) => { const st = kind === 'part' && o.id && this.W.inStock(v, k, o.id), pr = o.id ? this.W.priceOf(v, kind, k, o.id) : 0, no = requirement(v, k, o.id, M); return `<button class="opt ${on === o.id ? 'on' : ''} ${q && q.opt === o.id ? 'pv' : ''} ${st ? 'has' : no || (pr && this.g.wallet.missing(pr)) ? 'poor' : ''}" data-act="opt:${kind}:${k}:${o.id}" aria-pressed="${on === o.id}">${o.label}<small>${cur === o.id ? 'Instalado' : q && q.opt === o.id ? 'Em prévia' : st ? 'No estoque' : pr ? this.pr(pr) : 'Sem custo'}</small></button>`; }).join('')}</div>`;
   }
   tab_pecas() {
-    const s = this.st, v = this.v, keys = Object.keys(PARTS).filter((k) => PARTS[k].group === s.group && fits(v.baseSpec, 'part', k));
-    return `${this.kpi()}${seg('group', [['motor', 'Motor'], ['transmissao', 'Transmissão'], ['chassi', 'Chassi']], s.group)}${keys.map((k) => `<div class="item"><div class="t"><b>${PARTS[k].label}</b><small>${PARTS[k].desc}</small>${this._opts('part', k, optionsFor(v.baseSpec, k))}</div></div>`).join('') || '<p>Este veículo não aceita peças deste grupo.</p>'}
+    const s = this.st, v = this.v, keys = Object.keys(PARTS).filter((k) => PARTS[k].group === s.group && !PARTS[k].free && fits(v.baseSpec, 'part', k));
+    return `${this.kpi()}${seg('group', [['motor', 'Motor'], ['transmissao', 'Transmissão'], ['chassi', 'Chassi']], s.group)}${s.group === 'transmissao' ? '<div class="item"><div class="t"><b>Tração e câmbio</b><small>Dianteira, traseira ou 4x4; automático, sequencial ou manual. Sem custo.</small></div><button class="btn sm" data-act="trans">Escolher</button></div>' : ''}${keys.map((k) => `<div class="item"><div class="t"><b>${PARTS[k].label}</b><small>${PARTS[k].desc}</small>${this._opts('part', k, optionsFor(v.baseSpec, k))}</div></div>`).join('') || '<p>Este veículo não aceita peças deste grupo.</p>'}
       <p class="hint">Comprando pelo celular, na AutoPeças Online, a mesma peça sai 15% mais barata e chega em 45 segundos.</p>`;
   }
   tab_visual() {
@@ -188,7 +188,7 @@ export class WorkshopUI {
       re();
     }; this._cos = cos;
     return {
-      noop: () => {}, tab: (t) => { s().tab = t; if (!this.items.length || t === 'motor' || t === 'acerto') this.look(TAB_VIEW[t]); else this._look = null; re(); this.p.box.scrollTop = 0; }, view: (id) => { this._look = id; g.showroom.view(id); g.syncStage(); }, group: (x) => { s().group = x; re(); }, zone: (x) => { s().zone = x; this.look(ZONE_VIEW[x]); re(); },
+      noop: () => {}, trans: () => g.menus.drivetrain(this.v, () => re()), tab: (t) => { s().tab = t; if (!this.items.length || t === 'motor' || t === 'acerto') this.look(TAB_VIEW[t]); else this._look = null; re(); this.p.box.scrollTop = 0; }, view: (id) => { this._look = id; g.showroom.view(id); g.syncStage(); }, group: (x) => { s().group = x; re(); }, zone: (x) => { s().zone = x; this.look(ZONE_VIEW[x]); re(); },
       opt: (a) => {
         const [kind, key, raw] = a.split(':'), opt = isNaN(Number(raw)) ? raw : Number(raw), D = (kind === 'part' ? PARTS : VISUAL)[key], id = `${kind}:${key}`; if ((v().mods[key] || 0) === opt || s().pend[id]?.opt === opt) { this.drop(id); this.look(FOCUS[key]); re(); return; }
         const why = requirement(v(), key, opt, this.mods()); if (why) { this.p.msg(why, 'err'); return; }

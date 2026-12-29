@@ -6,7 +6,7 @@ import { bus } from './EventBus.js';
 
 export const QUALITY_PRESETS = {
   baixa: {
-    ao: false, aoSteps: 0, film: false, interiors: 0, facadeTex: false, volSteps: 0, props: 0.35, post: false, bloom: false, rays: false, reflections: false, volumetric: false, grade: false, msaa: 0, reflScale: 0.35,
+    minSize: 0.0045, ao: false, aoSteps: 0, film: false, interiors: 0, facadeTex: false, volSteps: 0, props: 0.35, post: false, bloom: false, rays: false, reflections: false, volumetric: false, grade: false, msaa: 0, reflScale: 0.35,
     label: 'Baixa',
     pixelRatio: 0.75,
     maxPixelRatio: 1,
@@ -21,7 +21,7 @@ export const QUALITY_PRESETS = {
     trees: 0.5,
   },
   media: {
-    ao: true, aoSteps: 6, film: true, interiors: 90, facadeTex: true, volSteps: 0, props: 0.7, post: true, bloom: true, rays: false, reflections: false, volumetric: true, grade: true, msaa: 0, reflScale: 0.4,
+    minSize: 0.003, ao: true, aoSteps: 6, film: true, interiors: 90, facadeTex: true, volSteps: 0, props: 0.7, post: true, bloom: true, rays: false, reflections: false, volumetric: true, grade: true, msaa: 0, reflScale: 0.4,
     label: 'Média',
     pixelRatio: 1,
     maxPixelRatio: 1.25,
@@ -36,7 +36,7 @@ export const QUALITY_PRESETS = {
     trees: 0.8,
   },
   alta: {
-    ao: true, aoSteps: 10, film: true, interiors: 170, facadeTex: true, volSteps: 14, props: 1, post: true, bloom: true, rays: true, reflections: true, volumetric: true, grade: true, msaa: 4, reflScale: 0.5,
+    minSize: 0.002, ao: true, aoSteps: 10, film: true, interiors: 170, facadeTex: true, volSteps: 14, props: 1, post: true, bloom: true, rays: true, reflections: true, volumetric: true, grade: true, msaa: 4, reflScale: 0.5,
     label: 'Alta',
     pixelRatio: 1,
     maxPixelRatio: 1.75,
@@ -51,7 +51,7 @@ export const QUALITY_PRESETS = {
     trees: 1,
   },
   ultra: {
-    ao: true, aoSteps: 16, film: true, interiors: 320, facadeTex: true, volSteps: 26, props: 1.4, post: true, bloom: true, rays: true, reflections: true, volumetric: true, grade: true, msaa: 4, reflScale: 0.75,
+    minSize: 0.0013, ao: true, aoSteps: 16, film: true, interiors: 320, facadeTex: true, volSteps: 26, props: 1.4, post: true, bloom: true, rays: true, reflections: true, volumetric: true, grade: true, msaa: 4, reflScale: 0.75,
     label: 'Ultra',
     pixelRatio: 1,
     maxPixelRatio: 2,
@@ -78,18 +78,22 @@ export function defaultSettings() {
   const mob = isMobile();
   return {
     quality: mob ? 'baixa' : 'alta',
+    qualityAuto: true, // a qualidade segue o aparelho até o jogador escolher uma
+    autoAdjust: true, // resolução, sombras, reflexos, distância e trânsito cedem quando o FPS cai
+    viewDistance: 1, // multiplica a distância de visão da qualidade
     resolution: 1, // multiplicador da resolução interna
     fpsLimit: 0, // 0 = sem limite
     volume: { master: 0.8, vehicles: 0.8, ambient: 0.6, ui: 0.7, radio: 0.55 },
     mouseSensitivity: 1,
     invertY: false,
-    showFps: false,
+    monitor: 'desligado', // desligado | fps | completo
+    shadows: 'auto', // auto | off | simples | nitidas
     touchControls: 'auto', // auto | sempre | nunca
     touchSteer: 'analogico', // analogico | botoes
     weather: 'auto', // auto | limpo | nublado | chuva | neblina
-    traffic: mob ? 'baixo' : 'medio',
-    pedestrians: mob ? 'poucos' : 'medio',
+    traffic: 'baixo',
     timeScale: 1,
+    cityTime: 'noite', // noite | ciclo (dia e noite) | dia
     // condução
     driveMode: 'arcade', // arcade | racing | drift | arrancada
     assists: { abs: true, tcs: true, esc: true, brake: false },
@@ -125,19 +129,32 @@ function merge(def, saved) {
 }
 
 class SettingsStore {
-  constructor() { this.data = defaultSettings(); }
+  constructor() {
+    this.data = defaultSettings();
+    this.live = { res: 1, view: 1, shadow: 1, refl: 1, density: 1 }; // fatores do ajuste automático; não são salvos
+  }
 
   async load() {
     const saved = await SaveSystem.loadSettings();
     if (saved) {
       const def = defaultSettings();
       this.data = merge(def, saved);
+      if (!('qualityAuto' in saved)) this.data.qualityAuto = saved.quality === def.quality; // partidas antigas: respeita quem escolheu à mão
+      if (saved.showFps) this.data.monitor = 'fps';
       if (!QUALITY_PRESETS[this.data.quality]) this.data.quality = def.quality;
     }
     return this.data;
   }
 
   get preset() { return QUALITY_PRESETS[this.data.quality]; }
+
+  /** Distância de visão: qualidade × escolha do jogador × ajuste automático (ver Performance). */
+  get view() { return (this.data.viewDistance || 1) * this.live.view; }
+  get drawDistance() { return this.preset.drawDistance * this.view; }
+  get detailDistance() { return this.preset.detailDistance * this.view; }
+
+  /** Tamanho do mapa de sombras: 0 = sem sombras. */
+  get shadowSize() { const v = this.data.shadows, p = this.preset; return v === 'off' ? 0 : v === 'simples' ? 1024 : v === 'nitidas' ? Math.max(2048, p.shadowMapSize) : p.shadows ? p.shadowMapSize : 0; }
 
   /** Efeito ativo considerando o preset e a escolha do jogador. */
   effect(name) {

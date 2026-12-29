@@ -1,10 +1,11 @@
 /**
- * DummyDriver — motorista leve para os carros da IA (uma malha compartilhada, uma chamada de desenho):
+ * DummyDriver — piloto simples que se vê pelo vidro dos carros em movimento (uma malha compartilhada, uma chamada de desenho):
  * cabeça, tronco e braços já na posição de dirigir. As cores variam por carro.
  */
 import * as THREE from 'three';
 import { withLamps } from '../render/worldLight.js';
-import { SKIN_TONES, CLOTH_COLORS } from './CharacterModel.js';
+
+const SKIN_TONES = [0xf1c8a5, 0xe0ac83, 0xc68863, 0xa86b46, 0x8a5233, 0x5e3a22], CLOTH_COLORS = [0xf5f5f5, 0x1d1d1f, 0xd62828, 0x1e6091, 0x2a9d8f, 0xf4a261, 0xffd166, 0x6a4c93, 0x009c3b, 0x8d99ae, 0x7f5539, 0xef476f];
 
 let geo = null; const mats = new Map();
 function build() {

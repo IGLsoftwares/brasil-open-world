@@ -56,23 +56,14 @@ export class VehicleManager {
     if (this._sp !== this.current) { this._sp?.model.setSusp(false); this._sp = this.current; } this.current?.model.setSusp(true); // molas e braços visíveis no carro dirigido
   }
 
-  /** Veículo cuja porta (ou lateral) está ao alcance. */
-  nearestEnterable(pos, maxDist = 2.6) {
-    let best = null, bestD = maxDist; const tmp = new THREE.Vector3();
+  /** Carro ao lado do seu (menos de 2,6 m entre as latarias), que dá para assumir ou que está em exposição. */
+  beside(me, gap = 2.6) {
+    let best = null, bd = gap; const A = me.circles([]), B = [];
     for (const v of this.vehicles) {
-      if ((v.driver && !v.traffic) || v.racer) continue; // carros do trânsito podem ser tomados
-      const dx = v.pos.x - pos.x, dz = v.pos.z - pos.z; if (dx * dx + dz * dz > (v.spec.L + 4) ** 2) continue;
-      for (const p of v.model.exitPoints) { v.localToWorldXZ(p, tmp); const d = Math.hypot(tmp.x - pos.x, tmp.z - pos.z); if (d < bestD) { bestD = d; best = v; } }
-      const fx = Math.sin(v.heading), fz = Math.cos(v.heading), along = -dx * fx - dz * fz, side = Math.abs(dx * Math.cos(v.heading) - dz * Math.sin(v.heading));
-      if (Math.abs(along) < v.spec.L / 2 && side < v.spec.W / 2 + 1 && bestD > 1.6) { best = v; bestD = 1.6; }
+      if (v === me || v.racer || v.testDrive || (v.driver && !v.traffic) || v.speed > 3) continue; const reach = (v.spec.L + me.spec.L) / 2 + gap; if (Math.abs(v.pos.x - me.pos.x) > reach || Math.abs(v.pos.z - me.pos.z) > reach) continue;
+      v.circles(B); for (const p of A) for (const q of B) { const d = Math.hypot(p.x - q.x, p.z - q.z) - p.r - q.r; if (d < bd) { bd = d; best = v; } }
     }
     return best;
-  }
-
-  obstacleCircles(x, z, range = 15) {
-    const out = [];
-    for (const v of this.vehicles) { if (Math.abs(v.pos.x - x) > range || Math.abs(v.pos.z - z) > range) continue; for (const c of v.circles([])) out.push({ ...c, vehicle: v }); }
-    return out;
   }
 
   update(dt, focus, env) {
@@ -80,9 +71,9 @@ export class VehicleManager {
     for (const v of this.vehicles) {
       if (!v.driver && (Math.abs(v.pos.x - focus.x) > 400 || Math.abs(v.pos.z - focus.z) > 400)) continue;
       v.update(dt, world);
-      // motorista visível nos carros da IA
-      const want = !!v.driver && (v.traffic || !!v.racer) && v.model.level < 2;
-      if (want && !v._dummy) { v._dummy = dummyDriver(v); v.model.body.add(v._dummy); } else if (v._dummy) { if (!v.driver || !(v.traffic || v.racer)) { v.model.body.remove(v._dummy); v._dummy = null; } else v._dummy.visible = want; }
+      // piloto visível pelo vidro; no carro do jogador, some na câmera interna
+      const want = !!v.driver && v.model.level < 2 && (v !== this.current || this.pilot !== false);
+      if (want && !v._dummy) { v._dummy = dummyDriver(v); v.model.body.add(v._dummy); } else if (v._dummy) { if (!v.driver) { v.model.body.remove(v._dummy); v._dummy = null; } else v._dummy.visible = want; }
     }
     this._vehicleCollisions();
     this._updateHeadlight();

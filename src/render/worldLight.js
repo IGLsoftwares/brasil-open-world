@@ -1,7 +1,7 @@
 /**
  * worldLight — iluminação da cidade compartilhada entre todos os materiais:
  *  - mapa de luz dos postes: uma textura vista de cima guarda quanto cada ponto do chão recebe;
- *    ruas, prédios, carros e pedestres a consultam, então milhares de postes custam uma leitura;
+ *    ruas, prédios e carros a consultam, então milhares de postes custam uma leitura;
  *  - sonda de reflexo (CityProbe): cubo com a rua em volta da câmera, usado por vidros e carros;
  *  - vento, hora e luz do dia.
  */
@@ -136,6 +136,6 @@ export function updateWorldLight(env, dt) {
   const h = env.minutes / 60, n = env.night, bump = (a, b, s = 1) => THREE.MathUtils.smoothstep(h, a, a + s) * (1 - THREE.MathUtils.smoothstep(h, b - s, b));
   LIGHT.uTime.value += dt; LIGHT.uHour.value = h; LIGHT.uNight.value = n; LIGHT.uDay.value = THREE.MathUtils.smoothstep(env.elevation, -0.05, 0.25) * (1 - env.w.cloud * 0.4); LIGHT.uWet.value = env.wetness;
   const work = bump(7, 20.5), eve = Math.max(bump(17.5, 24, 1.2), bump(5, 7.5) * 0.6);
-  LIGHT.uLit.value.set(0.16 + work * 0.5, 0.1 + eve * 0.55, 0.45 + bump(7.5, 22.5) * 0.55, 0.25 + n * 0.35);
-  const on = THREE.MathUtils.smoothstep(n, 0.25, 0.7); LIGHT.uLampK.value = on * 8; LIGHT.uSkyT.value.copy(env.skyUniforms.uTop.value); LIGHT.uSkyH.value.copy(env.skyUniforms.uHorizon.value); return on;
+  LIGHT.uLit.value.set(0.32 + work * 0.34, 0.1 + eve * 0.55, 0.7 + bump(7.5, 22.5) * 0.3, 0.25 + n * 0.35);
+  const on = THREE.MathUtils.smoothstep(n, 0.25, 0.7); LIGHT.uLampK.value = on * 6.4; LIGHT.uSkyT.value.copy(env.skyUniforms.uTop.value); LIGHT.uSkyH.value.copy(env.skyUniforms.uHorizon.value); return on;
 }

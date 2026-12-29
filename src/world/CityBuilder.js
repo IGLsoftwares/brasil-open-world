@@ -16,6 +16,8 @@ import { Trees } from './Trees.js';
 import { buildRegions } from './RegionMeshes.js';
 import { buildStations } from './StationMeshes.js';
 import { roadById } from './Regions.js';
+import { WorldCull, splitInstances } from './WorldCull.js';
+import { CityLights } from './CityLights.js';
 import { nextFrame } from '../core/MathUtils.js';
 import { layerArray, pbrSet, texturesReady } from '../render/assets.js';
 import { groundMaterial, wornPaint } from '../render/groundShader.js';
@@ -38,6 +40,8 @@ export class CityBuilder {
     this.chunks = new Map();
     this.animated = [];
     this.materials = this._createMaterials();
+    this.cull = new WorldCull();
+    this.cull.groups.push(this.root);
   }
 
   _createMaterials() {
@@ -62,7 +66,6 @@ export class CityBuilder {
       plain: std({ vertexColors: true, roughness: 0.85 }),
       painted: std({ vertexColors: true, roughness: 0.32, metalness: 0.05 }),
       metal: std({ vertexColors: true, roughness: 0.42, metalness: 0.65 }),
-      cloth: std({ roughness: 0.9 }),
       detail: std({ roughness: 0.8 }), // peças instanciadas: a cor vem de cada instância
       telha: std({ ...pbrSet('telha', [0.5, 0.5], 1.2), vertexColors: true, metalness: 0 }),
       telhaMetal: std({ ...pbrSet('telha_metal', [0.5, 0.5]), vertexColors: true }),
@@ -106,15 +109,17 @@ export class CityBuilder {
     await nextFrame();
     this._buildRoads();
     this._buildBlocks(layout);
-    this.skidFog = { value: new THREE.Vector2(100, 600) }; this.root.add((this.skids = buildSkidMarks(this.skidFog)));
+    this.skidFog = { value: new THREE.Vector2(100, 600) };
+    // Fica para depois do menu (ver `later`): regiões fora da cidade e marcas de pneu
+    this.jobs = [() => { this.regions = buildRegions(this.root, layout.regions, this.materials); }, () => { this.root.add((this.skids = buildSkidMarks(this.skidFog))); }];
     onProgress(0.4, 'Erguendo prédios de Nova Aurora…');
     await nextFrame();
     this.buildings = new Buildings(this.root, this.settings);
     this.buildings.build(layout.buildings, fc, fn, this.materials.detail);
+    this.cull.occ.set(layout.buildings.filter((b) => !b.rotY && b.h > 3 && Math.max(b.w, b.d) > 4).map((b) => ({ x0: b.x - b.w / 2, x1: b.x + b.w / 2, z0: b.z - b.d / 2, z1: b.z + b.d / 2, y1: b.y0 + (b.style <= 2 && b.h > 34 ? b.h * 0.5 : b.h) }))); // torre com recuo tapa só até a metade
     for (const b of layout.buildings) if (b.roof === 'gable') this._gable(b);
-    onProgress(0.58, 'Abrindo autódromo, aeroporto e ponte…');
+    onProgress(0.58, 'Abrindo postos e oficinas…');
     await nextFrame();
-    this.regions = buildRegions(this.root, layout.regions, this.materials);
     this.stations = buildStations(this.root, layout, this.materials);
     onProgress(0.7, 'Instalando placas e mobiliário urbano…');
     await nextFrame();
@@ -131,9 +136,14 @@ export class CityBuilder {
     onProgress(0.92, 'Acendendo as luzes…');
     await nextFrame();
     this._finalizeChunks();
-    this._lightMap(layout);
+    this._lightMap(layout); this.lights = new CityLights(this.root, layout, this.settings);
     onProgress(1, 'Pronto!');
   }
+
+  /** Monta um pedaço que ficou para depois. Devolve false quando não falta nada. */
+  later() { const job = this.jobs.shift(); if (!job) return false; job(); this.root.updateMatrixWorld(true); this.cull.reset(); return this.jobs.length > 0; }
+  /** Antes de começar a dirigir, tudo precisa existir. */
+  finishNow() { while (this.jobs.length) this.later(); }
 
   /** Luz de cada poste, dos postos e do túnel gravada em um mapa visto de cima. */
   _lightMap(L) {
@@ -262,8 +272,8 @@ export class CityBuilder {
   }
 
   /** Recria as árvores (usado ao mudar a qualidade gráfica). */
-  rebuildTrees() { this.trees.rebuild(this.layout.trees); this._far = null; }
-  applyQuality() { this.buildings.applyQuality(); this._far = null; }
+  rebuildTrees() { this.trees.rebuild(this.layout.trees); this.cull.reset(); }
+  applyQuality() { this.buildings.applyQuality(); this.cull.reset(); }
 
   // ------------------------------------------------------------------- postes
   _buildLamps(lamps) {
@@ -291,14 +301,12 @@ export class CityBuilder {
       m.compose(p.set(l.x + fx, y + h - 0.18, l.z + fz), q, s.set(1, 1, 1));
       heads.setMatrixAt(i, m);
     });
-    for (const im of [poles, arms, heads]) {
+    for (const im of [poles, arms, heads]) { // em setores; a luminária acesa continua visível de longe
       im.castShadow = im !== heads;
-      im.instanceMatrix.needsUpdate = true;
-      im.computeBoundingSphere();
-      this.root.add(im);
+      for (const s of splitInstances(im, 190, { far: im === heads ? 6 : 2.2 })) this.root.add(s);
     }
     // Luz volumétrica: cone aditivo sob cada luminária (visível à noite, mais forte com neblina/chuva)
-    const coneG = new THREE.CylinderGeometry(0.25, 3.2, 1, 16, 1, true);
+    const coneG = new THREE.CylinderGeometry(0.25, 3.2, 1, 8, 1, true);
     coneG.translate(0, -0.5, 0);
     this.coneUniforms = { uIntensity: { value: 0 }, uColor: { value: new THREE.Color(0xffd9a0) } };
     const coneM = new THREE.ShaderMaterial({
@@ -397,20 +405,14 @@ export class CityBuilder {
     }
   }
 
-  /** Esconde o que está longe durante um passe secundário (espelho da rua, sonda). Devolve quem foi escondido. */
-  cullFar(p, dist, extra = []) {
-    if (!this._far) { const add = (o) => { if (!o.isMesh) return; const s = o.isInstancedMesh ? o.boundingSphere || (o.computeBoundingSphere(), o.boundingSphere) : o.geometry.boundingSphere || (o.geometry.computeBoundingSphere(), o.geometry.boundingSphere); if (!s || s.radius > 420) return; const c = s.center.clone().applyMatrix4(o.matrixWorld); this._far.push({ o, x: c.x, z: c.z, r: s.radius }); }; this._far = []; this.root.updateMatrixWorld(true); this.root.traverse(add); for (const g of extra) g.traverse(add); }
-    const out = []; for (const f of this._far) if (f.o.visible && Math.hypot(f.x - p.x, f.z - p.z) - f.r > dist) { f.o.visible = false; out.push(f.o); } return out;
-  }
-
   /** Atualização por quadro: LOD de detalhes, iluminação noturna, rua molhada e animações. */
   update(dt, camera, env) {
-    const detailDist = this.settings.preset.detailDistance, cx = camera.position.x, cz = camera.position.z, look = this.settings.data.streets;
+    const detailDist = this.settings.detailDistance, cx = camera.position.x, cz = camera.position.z, look = this.settings.data.streets;
     for (const c of this.chunks.values()) { const dx = c.center.x - cx, dz = c.center.z - cz; c.detail.visible = dx * dx + dz * dz < (detailDist + CHUNK * 0.7) ** 2; }
     const n = env.night, M = this.materials, on = updateWorldLight(env, dt);
     this.skidFog.value.set(Math.min(60, env.fog.far * 0.15), env.fog.far);
     STREET.value.set(Math.max(env.wetness, look === 'molhado' ? 0.85 : 0), look === 'espelhado' && PLANAR.reflEnabled.value ? 0.13 + 0.77 * n : 0); // de dia, asfalto seco com leve reflexo; à noite, espelho
-    M.signs.emissiveIntensity = 0.05 + n * 0.85;
+    M.signs.emissiveIntensity = 0.05 + n * 1.5;
     M.lampHead.emissiveIntensity = on * 7;
     if (this.lampCones) {
       const vol = on * (0.05 + env.w.fog * 0.26 + env.w.rain * 0.1) * (this.settings.effect('volumetric') && !this.settings.preset.volSteps ? 1 : 0); // com o ar volumétrico, o cone é calculado de verdade
@@ -419,8 +421,7 @@ export class CityBuilder {
     }
     this.buildings.update(camera.position, n, env.time);
     this.trees.update(camera.position);
-    this.regions.update(dt);
-    this.stations.update(on);
+    this.stations.update(on); this.lights.update(on, env.fog.far);
     this.tex.waterNormal.offset.x += dt * 0.004;
     this.tex.waterNormal.offset.y += dt * 0.0025;
     for (const a of this.animated) a.update(dt, n);

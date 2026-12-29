@@ -8,16 +8,15 @@
  *  - escolhe seguir em frente ou virar em cada cruzamento, sem sair da grade;
  *  - respeita semáforos (para na linha de retenção no vermelho/amarelo);
  *  - reduz nas curvas e mantém distância do veículo da frente (modelo IDM simplificado);
- *  - para para pedestres e para o jogador; buzina se ficar bloqueado;
+ *  - para para o jogador e para outros carros; buzina se ficar bloqueado;
  *  - conduz por "perseguição pura" (pure pursuit) com as mesmas entradas de um jogador.
  * Os carros nascem e somem num raio ao redor do jogador (carregamento por região);
  * a quantidade segue a configuração "Trânsito" (desligado a muito).
  */
-import * as THREE from 'three';
 import { CITY, roadCenter } from '../world/CityLayout.js';
 import { clamp, mulberry32 } from '../core/MathUtils.js';
 
-export const TRAFFIC_LEVELS = { desligado: 0, baixo: 10, medio: 22, alto: 36, muito: 52 };
+export const TRAFFIC_LEVELS = { desligado: 0, baixo: 4, medio: 8, alto: 14, muito: 22 };
 const LANE = 2.4;
 const STOP = 12.6; // distância do centro do cruzamento até a linha de retenção
 const SPAWN_MIN = 70, SPAWN_MAX = 230, DESPAWN = 290;
@@ -49,7 +48,7 @@ export class TrafficManager {
   get target() {
     if (this.off) return 0;
     const lvl = TRAFFIC_LEVELS[this.settings.data.traffic] ?? TRAFFIC_LEVELS.medio;
-    return lvl;
+    return lvl ? Math.max(2, Math.round(lvl * this.settings.live.density)) : 0; // o ajuste automático pode reduzir
   }
 
   _pickType() {
@@ -167,7 +166,12 @@ export class TrafficManager {
       }
       if (this.cars.length < want) this._spawn(focus);
     }
-    for (const v of this.cars) this._drive(v, dt, obstacles, onHonk);
+    // Quem está longe decide menos vezes por segundo (a física continua a cada quadro)
+    this._n = (this._n || 0) + 1;
+    for (let i = 0; i < this.cars.length; i++) {
+      const v = this.cars[i], ai = v.ai, d2 = (v.pos.x - focus.x) ** 2 + (v.pos.z - focus.z) ** 2, every = d2 > 25600 ? 6 : d2 > 6400 ? 3 : 1; ai.dt = (ai.dt || 0) + dt;
+      if ((this._n + i) % every === 0) { this._drive(v, ai.dt, obstacles, onHonk); ai.dt = 0; }
+    }
   }
 
   _drive(v, dt, obstacles, onHonk) {
@@ -250,7 +254,7 @@ export class TrafficManager {
         break;
       }
     }
-    // veículo/pedestre/jogador à frente (na faixa)
+    // veículo ou jogador à frente (na faixa)
     let gapMin = Infinity, blockedByPlayer = false;
     for (const o of obstacles) {
       if (o.self === v) continue;

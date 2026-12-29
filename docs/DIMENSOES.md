@@ -141,6 +141,18 @@ O modelo vem de arquivo e foi escalado para as medidas reais.
 
 O autor pediu as dimensões do repositório `Vivekkk-1/3D-Models`. O README de lá não traz números, então as medidas saíram dos próprios modelos, contadas sem barras, antenas e peças soltas. O carro real entra só como conferência.
 
+### Dodge Challenger R/T
+
+| | Modelo do repositório | No jogo | Carro real |
+|---|---|---|---|
+| Comprimento | 5.025 (sem as barras) | 5.037 | 5.017 a 5.027 |
+| Largura | 1.922 | 1.937 | 1.989 (carroceria larga) |
+| Altura | 1.472 | 1.472 | 1.461 a 1.466 |
+| Entre-eixos | 2.955 | 2.955 | 2.951 |
+| Raio da roda | 378 na frente, 402 atrás | 390 | |
+
+Real: [Cars.com](https://www.cars.com/research/dodge-challenger-2020/specs/413213), [Edmunds](https://www.edmunds.com/dodge/challenger/2021/rt-scat-pack-widebody/features-specs), [CarSpecs](https://www.carspecs.us/cars/2020/dodge/challenger/82384); aceleração: [Autoblog](https://www.autoblog.com/2019/11/14/2020-dodge-challenger-scat-pack-widebody-review).
+
 ### Toyota Supra A80
 
 | | Modelo do repositório | No jogo | Carro real |

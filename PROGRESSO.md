@@ -3,7 +3,7 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.10.2 · **Última atualização:** 29/12/2026
+**Versão:** 0.10.3 · **Última atualização:** 29/12/2026
 **Situação:** série 0.10, com os carros do repositório 3D-Models entrando um a um, em teste pelo autor. Uno, Montana e L200 saíram da fila a pedido do autor.
 
 ## Regras do trabalho (pedidas pelo autor)
@@ -47,13 +47,21 @@ O README do repositório não traz números; as medidas foram tiradas dos própr
 |---|---|
 | Concept 037 | pronto (0.10.0) |
 | Toyota Supra A80 | pronto (0.10.2) |
-| Dodge Challenger R/T | em andamento |
+| Dodge Challenger R/T | pronto (0.10.3) |
 | BMW M8, BMW M5, BMW X6M | na fila |
 | Ford GT40, Lancia 037 Stradale | na fila |
 | Bugatti Bolide, Tesla Roadster | na fila |
 
 **Como chegam ao jogador.** Guardados em "Sua garagem" (`STORED_GIFTS`, em `Dealership.js`), inclusive em partidas antigas, uma única vez e com aviso. Não ocupam rua, então a cidade custa o mesmo que antes.
 A garagem passou de 16 para 26 vagas: as 16 do jogador continuam livres.
+
+**Dodge Challenger R/T (0.10.3)**
+- Mesmo tamanho e mesmo visual do modelo do repositório: 5,03 × 1,92 × 1,47 m, verde com capô, teto, tampa e faixa lateral pretos, quatro faróis redondos na faixa preta, tomada de ar no capô, lanternas de ponta a ponta com dois contornos vermelhos.
+- Ficaram de fora as barras de batida e o aerofólio alto, que são peças do arquivo e não do carro; no lugar, o defletor baixo de fábrica. A oficina continua vendendo barra e aerofólios.
+- Rodas pretas de cinco raios, em pé. Sem logotipo da Dodge: só o nome escrito atrás.
+- V8 6.4 de 492 cv, automático de oito marchas, tração traseira, 1.950 kg: 0 a 100 km/h em 5,1 s, 276 km/h. As duas cores trocam na oficina.
+- Peças novas do construtor, todas opcionais: `topK` (capô, teto e tampa em outra cor), `archLip`, `hood.fit` (o cofre segue a borda curva do capô), `inW` e `barrel`. Quem não usa fica igual.
+- Impressão digital: os 34 carros antigos não mudaram.
 
 **Toyota Supra A80 (0.10.2)**, a pedido do autor: "faz o supra igual ao link", com "as rodas normais"
 - Mesmo tamanho e mesmo visual do modelo do repositório: 4,50 × 1,85 × 1,24 m, para-choque aberto com intercooler, lâmina e abas pretas, janela escura no capô, quatro lanternas redondas por lado, aerofólio curto com terceira luz, cor roxa.

@@ -53,7 +53,7 @@ export function buildHeroWheel(R, width, D = {}, inc = 0, q = 2, mark = 0) {
   }
   // ---- aro: aba, tambor e fundo
   const face = hw * 0.80, lip = [[hw * 0.80, rr * 1.0], [hw * 0.885, rr * 1.012], [hw * 0.905, rr * 0.996], [hw * 0.885, rr * 0.972], [hw * 0.80, rr * 0.955], [hw * 0.62, rr * 0.925], [-hw * 0.5, rr * 0.885], [-hw * 0.82, rr * 0.955]];
-  G.lathe(0, 0, 0, q ? lip : [lip[1], lip[3], lip[7]], seg, K.rim); if (q) G.lathe(0, 0, 0, [[-hw * 0.60, rr * 0.9], [-hw * 0.62, 0.02]], hi ? 32 : 14, K.trim);
+  G.lathe(0, 0, 0, q ? lip : [lip[1], lip[3], lip[7]], seg, K.rim, D.barrel ? { col: D.barrel } : {}); if (q) G.lathe(0, 0, 0, [[-hw * 0.60, rr * 0.9], [-hw * 0.62, 0.02]], hi ? 32 : 14, K.trim);
   // ---- raios
   const hub = R * 0.155, N = D.spokes ?? 7, fork = D.fork ?? 0.13, x0 = face - (D.dish ?? 0.034), x1 = hw * 0.862, r0 = hub * 0.86, r1 = rr * 0.978, prof = (t) => lerp(x0, x1, t ** 1.7) - 0.014 * Math.sin(PI * t);
   const machined = D.face0 || [0.80, 0.81, 0.83, 0.17, 1], edge = D.edge0 || DARK;

@@ -46,7 +46,8 @@ export function visualOptions(spec, key, mods = {}) {
   const sh = SHAPES[spec.style] || {}, st = spec.style, hide = [], con = spec.model === 'concept', hero = !!spec.hero;
   if (key === 'rims' && !hero) hide.push(DEFAULT_RIM[st] || (spec.id === 'cobra1000' ? 3 : 1));
   if (key === 'spoiler') { if (con) hide.push(spec.id === 'zero' ? 4 : ['vortice'].includes(spec.id) ? -1 : 5); else if (!hero) { if (!sh.wing && !sh.roofSpoiler) hide.push(5); if (sh.wing === 1 || sh.roofSpoiler) hide.push(1); } }
-  if (key === 'roof' && hero && spec.style === 'f599') hide.push(3); // o teto já sai de fábrica na segunda cor
+  if (key === 'roof' && hero && ['f599', 'challenger'].includes(spec.style)) hide.push(3); // o teto já sai de fábrica na segunda cor
+  if (key === 'hood' && spec.style === 'challenger') hide.push(1); // o capô original já tem a tomada de ar
   if (key === 'skirts' && !con && !hero && (sh.seats === 2 || sh.stripe)) hide.push(1);
   if (key === 'hood' && !con && !hero) { if (sh.scoop) hide.push(1); if (sh.vents) hide.push(2); }
   if (key === 'exhaustTip' && !hero && DUAL.includes(spec.id)) hide.push(1);

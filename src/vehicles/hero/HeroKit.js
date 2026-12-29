@@ -29,8 +29,8 @@ export function blade(G, w, ch, th, ang, y, z, kind, n = 18, m = 10) {
 function mirrors(c) {
   const { D, G, B, hi, mid, spec } = c, M = D.mirror; if (!mid || !M) return; void spec; const n = hi ? 14 : 8, m = hi ? 9 : 5, { x, y, z, w, h, d } = M;
   for (const [T, s] of [[hi ? G.door : B, 1], [B, -1]]) {
-    // casca: superelipse achatada atrás (espelho) e arredondada na frente
-    const pt = (i, j) => { const a = (i / n) * PI * 2, t = j / m, r = Math.sqrt(Math.max(0, 1 - t ** 2.4)), ca = Math.cos(a), sa = Math.sin(a), k = (v, p) => Math.sign(v) * Math.abs(v) ** p; return [s * (x + k(ca, 0.72) * (w / 2) * r - 0.025 * t), y + k(sa, 0.72) * (h / 2) * r * (1 + 0.12 * ca) + 0.012 * t, z + t * d]; };
+    // casca: superelipse achatada atrás (espelho) e arredondada na frente; k menor = cantos mais vivos
+    const pt = (i, j) => { const a = (i / n) * PI * 2, t = j / m, r = Math.sqrt(Math.max(0, 1 - t ** 2.4)), ca = Math.cos(a), sa = Math.sin(a), k = (v, p) => Math.sign(v) * Math.abs(v) ** p; return [s * (x + k(ca, M.k ?? 0.72) * (w / 2) * r - 0.025 * t), y + k(sa, M.k ?? 0.72) * (h / 2) * r * (1 + 0.12 * ca) + 0.012 * t, z + t * d]; };
     T.grid(n, m, pt, M.kind ?? K.paint, { ref: [s * x, y, z + d * 0.3] }); T.grid(n, 1, (i, j) => { const p = pt(i, 0); return j ? [s * x + (p[0] - s * x) * 0.9, y + (p[1] - y) * 0.88, z - 0.004] : p; }, K.gloss, { ref: [s * x, y, z + 0.2] }); T.grid(n, 1, (i, j) => { const p = pt(i, 0); return j ? [s * x, y, z + 0.006] : [s * x + (p[0] - s * x) * 0.9, y + (p[1] - y) * 0.88, z + 0.004]; }, K.mirror, { ref: [s * x, y, z + 0.2] });
     T.grid(3, 6, (i, j) => { const a = (j / 6) * PI * 2, t = i / 3; return [s * lerp(x - w * 0.36, M.fx, t), lerp(y - h * 0.28, M.fy, t) + Math.sin(a) * 0.014, lerp(z + d * 0.35, M.fz, t) + Math.cos(a) * 0.034]; }, M.kind ?? K.gloss, { ref: [s * lerp(x, M.fx, 0.5), y - h * 0.3, z + d * 0.35] });
     if (hi) T.grid(5, 1, (i, j) => { const u = lerp(-0.1, 0.9, i / 5), r = Math.sqrt(1 - 0.62 ** 2.4) + 0.012; return [s * (x + u * (w / 2) * r), y + 0.004 + 0.012 * j, z + d * 0.62 + 0.004]; }, K.signal, { ref: [s * x, y, z] });

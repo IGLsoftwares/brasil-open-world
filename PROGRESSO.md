@@ -3,7 +3,7 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.10.0 · **Última atualização:** 29/12/2026
+**Versão:** 0.10.1 · **Última atualização:** 29/12/2026
 **Situação:** série 0.10, com os carros do repositório 3D-Models entrando um a um, em teste pelo autor. Uno, Montana e L200 saíram da fila a pedido do autor.
 
 ## Regras do trabalho (pedidas pelo autor)
@@ -52,6 +52,15 @@ Esses são desenhados do zero em código, pelas medidas publicadas, sem copiar a
 
 **Como chegam ao jogador.** Guardados em "Sua garagem" (`STORED_GIFTS`, em `Dealership.js`), inclusive em partidas antigas, uma única vez e com aviso. Não ocupam rua, então a cidade custa o mesmo que antes.
 A garagem passou de 16 para 26 vagas: as 16 do jogador continuam livres.
+
+**Lamborghini Huracán refeita (0.10.1)**, a pedido do autor ("mais parecida com uma Huracán de verdade")
+- Cunha única do bico ao teto; aresta viva no bico com a boca preta de lado a lado embaixo e as duas lâminas da cor do carro.
+- Farol em trapézio deitado, capô com recorte em volta do emblema, espelho de cantos vivos na cor do carro.
+- Porta em dois planos, entrada de ar baixa no fim da soleira e vão preto do motor atrás do vidro lateral.
+- Traseira com faixa preta, lanterna fina que vira para a lateral, para-choque em trapézio, escapes nos cantos, tampa do motor preta em lâminas.
+- Comprimento e largura agora batem com o carro real (antes sobravam 29 e 27 mm). Física, porta, tampa do motor e as 260 opções da oficina: iguais, conferidas.
+- Impressão digital: só a Huracán mudou; os outros 32 carros são os mesmos.
+- Referência visual: quatro fotos do Wikimedia Commons, só consultadas, nenhuma no projeto. O site recusou o restante por política de robôs, então não se baixa mais nada de lá.
 
 **Concept 037 (0.10.0)**
 - V12 biturbo de 800 cv, tração traseira, 0 a 100 km/h em 3,5 s, 341 km/h. Potência e desempenho são invenção do jogo: o carro só existe como desenho.

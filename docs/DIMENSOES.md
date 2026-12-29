@@ -86,8 +86,8 @@ Medido no próprio modelo 3D, dentro do jogo:
 
 | | Real | Modelo | Diferença |
 |---|---|---|---|
-| Comprimento | 4.459 | 4.488 | +29 |
-| Largura | 1.924 | 1.951 | +27 |
+| Comprimento | 4.459 | 4.460 | +1 |
+| Largura | 1.924 | 1.924 | 0 |
 | Altura | 1.165 | 1.165 | 0 |
 | Entre-eixos | 2.620 | 2.620 | 0 |
 | Bitola | 1.668 / 1.620 | 1.626 / 1.626 | -42 / +6 |
@@ -95,7 +95,7 @@ Medido no próprio modelo 3D, dentro do jogo:
 | 0 a 100 km/h | não pesquisado | 2,8 s | |
 | Velocidade máxima | não pesquisado | 321 km/h | |
 
-O jogo usa a mesma bitola na frente e atrás.
+O jogo usa a mesma bitola na frente e atrás. Comprimento e largura são da carroceria refeita na 0.10.1, sem os espelhos.
 
 ## Conferência do 911 Carrera que já está no jogo
 

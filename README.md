@@ -3,7 +3,7 @@
 Jogo 3D de carros para navegador, na **Cidade WiseTech**, uma cidade brasileira fictícia: corridas de rua, arrancadas, drift e personalização. A cidade é o cenário. HTML5, CSS3, JavaScript em módulos ES e
 Three.js (WebGL 2). Roda em computador e celular.
 
-**Versão 0.14.4.** O andamento das etapas de realismo está em [PROGRESSO.md](PROGRESSO.md). A seção "O que ainda não existe" diz o que falta do plano.
+**Versão 0.14.5.** O andamento das etapas de realismo está em [PROGRESSO.md](PROGRESSO.md). A seção "O que ainda não existe" diz o que falta do plano.
 
 ## Como executar
 

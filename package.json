@@ -1,6 +1,6 @@
 {
   "name": "brasil-open-world",
-  "version": "0.14.4",
+  "version": "0.14.5",
   "description": "Brasil Racing World — jogo 3D de mundo aberto na fictícia Cidade WiseTech (Three.js)",
   "main": "src/main.js",
   "scripts": {

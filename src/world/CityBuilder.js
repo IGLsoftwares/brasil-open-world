@@ -30,6 +30,12 @@ const chunkKey = (x, z) => `${Math.floor((x + CITY.WORLD) / CHUNK)},${Math.floor
 /** Materiais que projetam sombra quando usados em volumes. */
 const CASTERS = new Set(['plain', 'telha', 'telhaMetal']);
 
+/** Junta duas geometrias com índice em uma. */
+function join(a, b) {
+  const g = new THREE.BufferGeometry(), n = a.attributes.position.count; for (const k of ['position', 'normal', 'uv']) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array([...a.attributes[k].array, ...b.attributes[k].array]), a.attributes[k].itemSize));
+  g.setIndex([...a.index.array, ...[...b.index.array].map((i) => i + n)]); a.dispose(); b.dispose(); return g;
+}
+
 export class CityBuilder {
   constructor(scene, textures, settings) {
     this.scene = scene;
@@ -154,7 +160,7 @@ export class CityBuilder {
   /** Luz de cada poste, dos postos e do túnel gravada em um mapa visto de cima. */
   _lightMap(L) {
     const src = L.lamps.map((l) => { const a = l.tall ? 2.6 : 1.8, n = Math.hypot(...l.dir) || 1; return { x: l.x + (l.dir[0] / n) * a, z: l.z + (l.dir[1] / n) * a, y: l.y ?? groundHeight(l.x, l.z), r: l.tall ? 27 : 21, k: l.k ?? (l.tall ? 0.9 : 0.72) }; });
-    for (const f of L.floods || []) src.push({ x: f.tx, z: f.tz, y: 0, r: f.r, k: f.k, flood: true }); for (const l of L.lamps) if (l.white) src.push({ x: l.x, z: l.z + l.dir[1] * 6, y: 0, r: 40, k: l.white, flood: true });
+    for (const f of L.floods || []) src.push({ x: f.tx, z: f.tz, y: 0, r: f.r, k: f.k, flood: true }); for (const l of L.lamps) if (l.white) src.push({ x: l.x + l.dir[0] * 6, z: l.z + l.dir[1] * 6, y: 0, r: 40, k: l.white, flood: true });
     for (const s of L.stations) for (let i = -1; i <= 1; i++) src.push({ x: s.x, z: s.z + i * s.d * 0.33, y: s.y, r: 17, k: 0.85, always: true });
     for (const s of L.shops) if (s.kind === 'oficina') for (const i of [-1, 1]) src.push({ x: s.front === 'S' ? s.x + i * 7 : s.x - s.w / 2 - 3.5, z: s.front === 'S' ? s.z + s.d / 2 + 3.5 : s.z + i * 7, y: 0, r: 11, k: 0.55, always: true });
     for (const p of L.pois) if (p.type === 'policia') for (const [dx, dz] of [[-28, -3], [-9, -8.5], [9, -3]]) src.push({ x: p.x + dx, z: p.z + dz, y: 0, r: 15, k: 0.5, always: true });
@@ -285,31 +291,23 @@ export class CityBuilder {
 
   // ------------------------------------------------------------------- postes
   _buildLamps(lamps) {
-    const poleG = new THREE.CylinderGeometry(0.07, 0.1, 1, 6);
-    poleG.translate(0, 0.5, 0);
-    const armG = new THREE.BoxGeometry(0.08, 0.08, 1);
-    armG.translate(0, 0, 0.5);
+    // haste e braço em uma malha só (poste de 10 m com braço de 2,6 m); o poste baixo é a mesma malha reduzida
+    const H = 10, A = 2.6, poleG = join(new THREE.CylinderGeometry(0.07, 0.1, H, 6).translate(0, H / 2, 0), new THREE.BoxGeometry(0.08, 0.08, A).translate(0, H - 0.1, A / 2));
     const headG = new THREE.BoxGeometry(0.35, 0.12, 0.7);
     const n = lamps.length;
     const poles = new THREE.InstancedMesh(poleG, this.materials.pole, n);
-    const arms = new THREE.InstancedMesh(armG, this.materials.pole, n);
     const heads = new THREE.InstancedMesh(headG, this.materials.lampHead, n);
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
     lamps.forEach((l, i) => {
-      const h = l.tall ? 10 : 7;
+      const h = l.tall ? H : 7, armLen = l.tall ? A : 1.8;
       const y = l.y ?? groundHeight(l.x, l.z);
       const yaw = Math.atan2(l.dir[0], l.dir[1]); // braço aponta para a rua
       q.setFromAxisAngle(up, yaw);
-      m.compose(p.set(l.x, y, l.z), q, s.set(1, h, 1));
-      poles.setMatrixAt(i, m);
-      const armLen = l.tall ? 2.6 : 1.8;
-      m.compose(p.set(l.x, y + h - 0.1, l.z), q, s.set(1, 1, armLen));
-      arms.setMatrixAt(i, m);
+      poles.setMatrixAt(i, m.compose(p.set(l.x, y, l.z), q, s.set(1, h / H, armLen / A)));
       const fx = Math.sin(yaw) * armLen, fz = Math.cos(yaw) * armLen;
-      m.compose(p.set(l.x + fx, y + h - 0.18, l.z + fz), q, s.set(1, 1, 1));
-      heads.setMatrixAt(i, m);
+      heads.setMatrixAt(i, m.compose(p.set(l.x + fx, y + h - 0.18, l.z + fz), q, s.set(1, 1, 1)));
     });
-    for (const im of [poles, arms, heads]) { // em setores; a luminária acesa continua visível de longe
+    for (const im of [poles, heads]) { // em setores; a luminária acesa continua visível de longe
       im.castShadow = im !== heads;
       for (const s of splitInstances(im, 190, { far: im === heads ? 6 : 2.2 })) this.root.add(s);
     }

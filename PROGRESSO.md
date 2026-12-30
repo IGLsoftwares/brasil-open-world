@@ -5,8 +5,8 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.14.4 · **Última atualização:** 30/12/2026
-**Situação:** 0.14.4 publicada, esperando o teste do autor. Fila, na ordem: autódromo mais iluminado, com mais retas e mais curvas (0.14.5); mapa maior, com rodovia, prefeitura, hospital, praça, rotatória e a Mansão da WiseTech, no desenho da foto que o autor mandou: casa de telha no fundo, caminho central com rotatória, portão, garagem à esquerda, poucas árvores (0.15; as referências "Guris da WiseTech" e "Guris da FBN" ficam só na mansão). Os carros de arquivo do repositório 3D-Models aguardam o autor baixar os modelos. Montana e L200 saíram da fila a pedido do autor; o Uno voltou, também a pedido, no lugar do Pópi Turbo.
+**Versão:** 0.14.5 · **Última atualização:** 30/12/2026
+**Situação:** 0.14.5 publicada, esperando o teste do autor. Fila, na ordem: melhoria básica no Deserto das Dunas, sem aumentar muito (0.14.6); mapa maior, com rodovia, prefeitura, hospital, praça, rotatória e a Mansão da WiseTech, no desenho da foto que o autor mandou: casa de telha no fundo, caminho central com rotatória, portão, garagem à esquerda, poucas árvores (0.15; as referências "Guris da WiseTech" e "Guris da FBN" ficam só na mansão). Os carros de arquivo do repositório 3D-Models aguardam o autor baixar os modelos. Montana e L200 saíram da fila a pedido do autor; o Uno voltou, também a pedido, no lugar do Pópi Turbo.
 
 ## Regras do trabalho (pedidas pelo autor)
 
@@ -36,6 +36,24 @@
 
 O código fica em `IGLsoftwares/brasil-open-world` (GitHub) e o projeto `brasil-open-world` da Vercel está ligado a ele: cada envio à `main` atualiza o site.
 O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `public`.
+
+## O que mudou na 0.14.5 — autódromo
+
+Pedido: "deixar mais iluminado, colocar uma reta e algumas curvas a mais". Skills usadas: `level-design` (ritmo entre retas e curvas, luz como guia), `game-ai` e `performance-optimization`.
+
+**Traçado** (`src/world/Regions.js`): 3.704 m, contra 2.527 m. A reta dos boxes passou de cerca de 430 para 575 m. Retas novas: a do norte (335 m), a do leste (270 m) e a do meio (175 m). Curvas novas: um grampo com arquibancada, dois esses e uma ferradura. Boxes, largada, acesso, posto e pátio de drift estão onde estavam. O traçado foi desenhado com retas e arcos de raio fixo (menor raio da parte nova: cerca de 35 m), por isso as curvas são regulares.
+
+**Luz:** postes em toda a volta, a 8 m da beira para não virarem armadilha, e torres de luz fraca nas freadas, na reta dos boxes e nos cantos do pátio de drift. Antes 91% da pista não recebia luz nenhuma de poste; agora é 0%. A média continua abaixo da do dragódromo (1,06 contra 1,73).
+
+**Também:** placas de 150, 100 e 50 m antes das seis freadas que vêm depois de reta; arquibancadas na reta do norte, no grampo e na reta final.
+
+**Provas:**
+- GP WiseTech com duas voltas em vez de três: a volta é 47% maior, e assim a prova dura o mesmo (por volta de 4 minutos) e o prêmio não muda. O recorde do traçado antigo sai da lista, porque não dá para comparar; ele fica guardado no salvamento como `gpAntigo`.
+- Endurance: o aviso de combustível e a parada dos rivais agora consideram o tamanho da volta. Com a pista maior, os rivais passavam da entrada dos boxes sem combustível para mais uma volta.
+
+**Desempenho:** haste e braço dos postes viraram uma malha só. Chamadas de desenho, qualidade média, antes → agora: Centro 182 → 171, avenida 154 → 143, dragódromo 141 → 134, Anel 184 → 183; no autódromo sobe, porque ele não tinha luz: reta dos boxes 96 → 109, grampo 79 → 103, pátio de drift 140 → 146.
+
+**Conferido:** rivais sozinhos na pista, três sorteios: fora do asfalto 0,2, 1,2 e 1,2 s por km (na antiga, 1,0, 1,2 e 1,2). GP até o fim com Huracán (238 s), GT-R (259 s) e Uno Turbo (304 s); Endurance 6 Horas com parada do jogador e uma parada de cada um dos sete rivais; Circuito do Centro, Rali das Dunas e Arena de Drift até o fim. Não testado em aparelhos reais.
 
 ## O que mudou na 0.14.4 — controles
 
@@ -151,7 +169,7 @@ Pedido do autor: organizar as opções da oficina, colocar postes onde falta e u
 **Postes.** 231 novos (1.424 → 1.655), em `src/world/StreetLamps.js`, com a mesma força dos antigos.
 - As dez ligações entre a cidade e o Anel não tinham nenhum e estavam 97 a 100% escuras: agora 0%.
 - O meio dos cruzamentos, o lado de fora das ruas da borda, a Alameda dos Boxes e a Estrada do Deserto.
-- Escuros de propósito, fora do pedido: circuito do autódromo, serra, dunas e pista de pouso.
+- Escuros de propósito, fora do pedido: circuito do autódromo (iluminado na 0.14.5), serra, dunas e pista de pouso.
 
 **Posto do Dragódromo.** Na Estrada do Dragódromo, colado ao pátio da arrancada: duas ilhas de bombas, cobertura, loja e totem. Aparece no mapa, no GPS, e o guincho leva até ele.
 

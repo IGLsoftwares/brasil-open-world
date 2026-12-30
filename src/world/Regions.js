@@ -10,7 +10,7 @@ import { smoothstep, fbm, clamp, hash2, mulberry32 } from '../core/MathUtils.js'
 const STEP = 5;
 /** Traçados: pontos [x, z, altura?]. kind: normal | ponte | tunel (por trecho, em metros). */
 const DEFS = [
-  { id: 'circuito', name: 'Autódromo da WiseTech', w: 14, surf: 'pista', closed: true, kerb: true, pts: [[760, 6], [760, -80], [760, -200], [760, -320], [761, -420], [782, -486], [846, -520], [916, -500], [944, -434], [938, -362], [966, -300], [1032, -282], [1086, -326], [1108, -410], [1154, -464], [1206, -434], [1212, -340], [1190, -232], [1130, -166], [1044, -152], [972, -176], [908, -156], [900, -98], [956, -62], [1056, -66], [1134, -32], [1124, 26], [1036, 44], [910, 40], [812, 48], [774, 38]] },
+  { id: 'circuito', name: 'Autódromo da WiseTech', w: 14, surf: 'pista', closed: true, kerb: true, pts: [[760, 6], [760, -80], [760, -200], [760, -320], [760, -420], [760, -438], [760, -494.5], [760, -551], [760, -569], [762.9, -591], [771.4, -611.5], [784.9, -629.1], [802.5, -642.6], [823, -651.1], [845, -654], [863, -654], [937.8, -654], [1012.5, -654], [1087.3, -654], [1162, -654], [1180, -654], [1203, -649.4], [1222.4, -636.4], [1235.4, -617], [1240, -594], [1240, -576], [1240, -551], [1240, -533], [1235.8, -512], [1223.9, -494.1], [1206, -482.2], [1185, -478], [1167, -478], [1143.9, -478], [1125.9, -478], [1107.2, -481], [1090.3, -489.6], [1077.1, -503.1], [1065, -520], [1052.9, -536.9], [1039.7, -550.4], [1022.8, -559], [1004.1, -562], [992.1, -562], [980, -562], [959, -557.8], [941.1, -545.9], [929.2, -528], [925, -507], [925, -491.5], [925, -476], [929, -456.1], [940.2, -439.2], [957.1, -428], [977, -424], [995, -424], [1064.5, -424], [1134, -424], [1152, -424], [1175.3, -420.9], [1197, -411.9], [1215.6, -397.6], [1229.9, -379], [1238.9, -357.3], [1242, -334], [1242, -316], [1242, -238.7], [1242, -161.3], [1242, -84], [1242, -66], [1237.9, -45.3], [1226.2, -27.8], [1208.7, -16.1], [1188, -12], [1184, -12], [1163.3, -16.1], [1145.8, -27.8], [1134.1, -45.3], [1130, -66], [1130, -84], [1130, -159], [1130, -234], [1130, -252], [1126.6, -273.6], [1116.6, -293.1], [1101.1, -308.6], [1081.6, -318.6], [1060, -322], [1044, -322], [1028, -322], [1005, -317.4], [985.6, -304.4], [972.6, -285], [968, -262], [968, -242], [968, -222.1], [964.3, -201.4], [953.7, -183.2], [942.1, -169.5], [925.9, -150.5], [914.3, -136.8], [903.7, -118.6], [900, -97.9], [900, -92], [905.1, -73], [919, -59.1], [938, -54], [956, -54], [1019, -54], [1037, -54], [1061, -47.6], [1078.6, -30], [1085, -6], [1085, -5.1], [1078.4, 19.2], [1060.4, 36.8], [1035.9, 42.9], [973, 41.4], [910, 40], [812, 48], [774, 38]] },
   { id: 'acessoAutodromo', name: 'Alameda dos Boxes', w: 11, surf: 'asfalto', pts: [[628, 0], [664, 0], [700, 0], [734, 0], [756, -4]] },
   { id: 'acessoDrift', name: 'Pátio de Drift', w: 11, surf: 'asfalto', pts: [[762, -262], [784, -270], [812, -274]] },
   { id: 'acessoAero', name: 'Estrada do Aeroporto', w: 12, surf: 'asfalto', lamps: true, pts: [[0, -628], [0, -700], [0, -790], [-6, -880], [-26, -948], [-60, -972]] },
@@ -49,7 +49,7 @@ export const EAST = { x1: 1700, z0: -1100, z1: -500 };
 /** Boxes do autódromo: pista de serviço paralela à reta e as oito vagas das equipes. */
 export const PIT = { x0: 721, x1: 748.4, z0: -300, z1: -8, box: (i) => ({ x: 729, z: -50 - i * 25 }), path: [[784, 41], [768, 24], [757, 6], [747, -14], [742, -36], [741, -60], [741, -232], [743, -246], [749, -262], [756, -284], [760, -312], [760, -340]] };
 const padById = (id) => PADS.find((p) => p.id === id);
-const FLAT = [[90, 1672, -808, -704, 60], [-660, 500, -1210, -940, 70], [666, 1246, -560, 84, 60], [-60, 60, -960, -640, 60]];
+const FLAT = [[90, 1672, -808, -704, 60], [-660, 500, -1210, -940, 70], [666, 1256, -676, 84, 60], [-60, 60, -960, -640, 60]];
 
 // ------------------------------------------------------------------ índice espacial das estradas
 const CELL = 40, index = new Map(), key = (i, j) => i * 4096 + j;
@@ -92,10 +92,10 @@ export function regionGround(x, z, grid) {
 /** Piso acrescentado depois (late): quem sorteia plantas pula só o que cairia nele, sem mudar o resto do sorteio. */
 export const onLatePad = (x, z, m = 1.5) => PADS.some((p) => p.late && x > p.x0 - m && x < p.x1 + m && z > p.z0 - m && z < p.z1 + m);
 /** Livre para árvores e objetos soltos? */
-export function regionFree(x, z, m = 5) { if (x > -600 && x < 600 && z > -600) return true; const r = roadAt(x, z, 26); if (r && r.d < r.road.w / 2 + m) return false; for (const p of PADS) if (!p.late && x > p.x0 - m && x < p.x1 + m && z > p.z0 - m && z < p.z1 + m) return false; if (x > 676 && z > -545 && z < 74) { const k = roadAt(x, z, 34); if (k && k.d < 16) return false; } if (x > 100 && x < 1664 && z > -800 && z < -706) return false; return !(x > -620 && x < 470 && z > -1160 && z < -880) && !(x > 668 && x < 756 && z > -340 && z < 70); }
+export function regionFree(x, z, m = 5) { if (x > -600 && x < 600 && z > -600) return true; const r = roadAt(x, z, 26); if (r && r.d < r.road.w / 2 + m) return false; for (const p of PADS) if (!p.late && x > p.x0 - m && x < p.x1 + m && z > p.z0 - m && z < p.z1 + m) return false; if (x > 676 && z > -690 && z < 74) { const k = roadAt(x, z, 34); if (k && k.d < 16) return false; } if (x > 100 && x < 1664 && z > -800 && z < -706) return false; return !(x > -620 && x < 470 && z > -1160 && z < -880) && !(x > 668 && x < 756 && z > -340 && z < 70); }
 
-const ZONES = [['Dragódromo da WiseTech', 44, 1690, -806, -686], ['Autódromo da WiseTech', 660, 1250, -570, 90], ['Aeroporto da Baía', -640, 480, -1200, -870], ['Serra Azul', -1300, -690, -1300, -440], ['Deserto das Dunas', 690, 1300, 100, 487], ['Ponte da Baía', 610, 1200, 487, 740]];
-export const LABELS = [['Dragódromo da WiseTech', 640, -690], ['Autódromo da WiseTech', 985, -230], ['Aeroporto da Baía', -60, -1150], ['Serra Azul', -960, -990], ['Deserto das Dunas', 990, 300], ['Ponte da Baía', 880, 740]];
+const ZONES = [['Dragódromo da WiseTech', 44, 1690, -806, -686], ['Autódromo da WiseTech', 660, 1270, -680, 90], ['Aeroporto da Baía', -640, 480, -1200, -870], ['Serra Azul', -1300, -690, -1300, -440], ['Deserto das Dunas', 690, 1300, 100, 487], ['Ponte da Baía', 610, 1200, 487, 740]];
+export const LABELS = [['Dragódromo da WiseTech', 640, -690], ['Autódromo da WiseTech', 1020, -128], ['Aeroporto da Baía', -60, -1150], ['Serra Azul', -960, -990], ['Deserto das Dunas', 990, 300], ['Ponte da Baía', 880, 740]];
 /** Nome do lugar: região e, se estiver numa estrada, o nome dela. */
 export function placeAt(x, z) { const r = roadAt(x, z, 10); let zone = null; for (const [n, x0, x1, z0, z1] of ZONES) if (x > x0 && x < x1 && z > z0 && z < z1) { zone = n; break; } if (!r && !zone) return null; return { zone, road: r && r.d < r.road.w / 2 + 1 ? r.road.name : null }; }
 export function inTunnel(x, z) { const r = roadAt(x, z, 7); return !!r && r.p.tunnel; }
@@ -132,11 +132,33 @@ function dragLights(L, h, sign) {
   for (const [r, c, type, color] of cars) L.parking.push({ ...at(r, c), type, color, id: `vaga-drag-${type}`, once: 'dragPark' }); sign(110.6, 4.6, -722, 9, -Math.PI / 2, 'ESTACIONA', 1);
 }
 
+/** Luz do autódromo: postes em toda a volta, no lado de dentro das curvas e alternados nas retas, e torres baixas de brilho nas freadas. */
+function trackLights(L) {
+  const C = roadById('circuito'), D = padById('drift'), at = (p, s, off) => { const o = s * (C.w / 2 + off); return [p.x + p.dz * o, p.z - p.dx * o, [-p.dz * s, p.dx * s]]; }, free = (x, z, m = 1.5) => { const r = roadAt(x, z, 20); return (!r || r.d > r.road.w / 2 + m) && !padAt(x, z); };
+  for (let i = 0, n = 0; i < C.pts.length - 2; i += 8) {
+    const p = C.pts[i]; if (p.s < 420) continue; const side = Math.abs(p.k) > 0.006 ? -Math.sign(p.k) : n++ % 2 ? 1 : -1, [x, z, dir] = at(p, side, 8); // longe o bastante para não virar armadilha de quem passa reto
+    if (free(x, z)) L.lamps.push({ x, z, dir, tall: true, white: 0.5 });
+  }
+  for (let i = 0; i < 6; i++) L.lamps.push({ x: D.x1 + 1.5, z: -396 + i * 34, dir: [-1, 0], tall: true }); // o outro lado do pátio de drift
+  const tower = (x, z, tx, tz) => { if (!free(x, z)) return; L.floods.push({ x, z, y: 17, tx, tz, r: 46, k: 0.42 }); L.colliders.push({ type: 'circle', x, z, r: 0.45, h: 18 }); };
+  for (const z of [-20, -75, -130, -185, -240, -298, -350, -404]) tower(z < -30 && z > -200 ? 797.5 : 779, z, 762, z); // reta dos boxes: o outro lado já tem postes; estas ficam atrás da arquibancada, fora do alcance dos carros
+  for (const a of [0, 1]) for (const b of [0, 1]) tower(a ? D.x1 + 4 : D.x0 - 4, b ? D.z1 + 4 : D.z0 - 4, a ? D.x1 - 27 : D.x0 + 27, b ? D.z1 - 42 : D.z0 + 42); // cantos do pátio de drift
+  for (const m of brakeMarks()) { const p = C.pts.find((q) => q.s >= m.s + 46), [x, z] = at(p, p.k > 0 ? 1 : -1, 15.5); tower(x, z, p.x, p.z); }
+}
+
+/** Entradas de curva depois de uma reta: é onde ficam as placas de 150, 100 e 50 m e a torre de luz. */
+let marks = null;
+export function brakeMarks() {
+  if (marks) return marks; const C = roadById('circuito'), n = C.pts.length, k = (i) => Math.abs(C.pts[(i + n) % n].k); marks = [];
+  for (let i = 0; i < n; i++) { if (k(i) < 0.011 || k(i - 1) >= 0.011) continue; let r = 1; while (r < 60 && k(i - r) < 0.011) r++; if (r < 30) continue; const p = C.pts[i], side = p.k > 0 ? 1 : -1; marks.push({ s: p.s, side, boards: [150, 100, 50].map((d) => { const q = C.pts[(i - Math.round(d / 5) + n) % n], o = side * (C.w / 2 + 3.2); return { d, x: q.x + q.dz * o, z: q.z - q.dx * o, ry: Math.atan2(-q.dx, -q.dz) }; }) }); }
+  return marks;
+}
+
 /** Preenche o mundo com o conteúdo das regiões. L = dados da cidade; h = funções de CityLayout. */
 export function populateRegions(L, h) {
   const { addBuilding, addBox, sample } = h, rng = mulberry32(77), B = barriers(); L.colliders.push(...B.cols); const sign = (x, y, z, w, ry, k, posts = 0) => { L.signs.push({ x, y: y + (posts ? 0 : 0), z, w, h: w / 8, rotY: ry, key: k, double: true }); if (posts) for (const s of [-1, 1]) addBox({ x: x + Math.cos(ry) * s * (w * 0.5 + 0.14), z: z - Math.sin(ry) * s * (w * 0.5 + 0.14), y0: sample(x, z), w: 0.28, h: y - sample(x, z) + w / 16, d: 0.28, color: 0x6d7378 }); };
   // --- autódromo: boxes, arquibancadas, torre e pórtico de largada
-  addBuilding({ x: 712, z: -170, w: 16, d: 280, h: 8, y0: 0, facade: 'office', color: 0xe6e9ec, front: 'E', tag: 'boxes' }); addBuilding({ x: 712, z: -318, w: 12, d: 12, h: 21, y0: 0, facade: 'office', color: 0xdfe5ea, front: 'E' }); const stands = []; stands.push({ x: 786, z: -120, len: 150, ry: -Math.PI / 2 }, { x: 1080, z: 72, len: 120, ry: Math.PI }, { x: 862, z: -548, len: 90, ry: 0 }); for (const s of stands) { const along = Math.abs(Math.sin(s.ry)) > 0.5; L.colliders.push({ type: 'box', minX: s.x - (along ? 9 : s.len / 2), maxX: s.x + (along ? 9 : s.len / 2), minZ: s.z - (along ? s.len / 2 : 9), maxZ: s.z + (along ? s.len / 2 : 9), h: 10 }); }
+  addBuilding({ x: 712, z: -170, w: 16, d: 280, h: 8, y0: 0, facade: 'office', color: 0xe6e9ec, front: 'E', tag: 'boxes' }); addBuilding({ x: 712, z: -318, w: 12, d: 12, h: 21, y0: 0, facade: 'office', color: 0xdfe5ea, front: 'E' }); const stands = []; stands.push({ x: 786, z: -120, len: 150, ry: -Math.PI / 2 }, { x: 930, z: 68, len: 120, ry: Math.PI }, { x: 960, z: -620, len: 120, ry: Math.PI }, { x: 1184, z: 22, len: 80, ry: Math.PI }); for (const s of stands) { const along = Math.abs(Math.sin(s.ry)) > 0.5; L.colliders.push({ type: 'box', minX: s.x - (along ? 9 : s.len / 2), maxX: s.x + (along ? 9 : s.len / 2), minZ: s.z - (along ? s.len / 2 : 9), maxZ: s.z + (along ? s.len / 2 : 9), h: 10 }); }
   sign(700, 6.2, 14, 12, -Math.PI / 2, 'AUTODROMO', 1); L.pois.push({ type: 'posto', x: 716, z: 48, r: 11, name: 'Posto dos Boxes' }); h.gasStation(716, 48, 16, 20); for (let i = 0; i < 5; i++) L.parking.push({ x: 682, z: 16 + i * 7, heading: Math.PI / 2, type: ['popi', 'faisca', 'kaze', 'serra', 'aurora'][i], color: [0xd8dadc, 0x1f3f77, 0x9d1f1f, 0x2b2e33, 0x6b7d62][i] });
   // --- dragódromo: arquibancadas dos dois lados da largada, torre de cronometragem e placa de entrada
   for (const s of [{ x: 318, z: -784, len: 120, ry: 0, g: 1 }, { x: 318, z: -722, len: 120, ry: Math.PI, g: 1 }]) { stands.push(s); L.colliders.push({ type: 'box', minX: s.x - s.len / 2, maxX: s.x + s.len / 2, minZ: s.z - 9, maxZ: s.z + 9, h: 10 }); } addBuilding({ x: 222, z: -782, w: 12, d: 10, h: 12, y0: 0, facade: 'office', color: 0xe4e8eb, front: 'S', tag: 'torreDrag' }); sign(116, 6.4, -760, 14, -Math.PI / 2, 'DRAGODROMO', 1); sign(116, 4.95, -760, 9, -Math.PI / 2, 'DEV'); // assinatura embaixo da placa de entrada
@@ -155,6 +177,7 @@ export function populateRegions(L, h) {
   const rocks = []; for (let k = 0; k < 260; k++) { const a = k % 2, x = a === 0 ? 700 + rng() * 580 : -1290 + rng() * 620, z = a === 0 ? 110 + rng() * 350 : -1280 + rng() * 800, s = 0.6 + rng() ** 3 * 4.2; if (!regionFree(x, z, 4 + s)) continue; rocks.push({ x, z, y: sample(x, z) - s * 0.25, s, r: rng() * 6.28, desert: a === 0 }); if (s > 1) L.colliders.push({ type: 'circle', x, z, r: s * 0.85, h: 400 }); }
   // --- luminárias das estradas novas
   for (const r of ROADS) if (r.lamps) for (let i = 4; i < r.pts.length; i += 7) { const p = r.pts[i], s = (i / 7) % 2 < 1 ? 1 : -1, o = s * (r.w / 2 + 0.6); L.lamps.push({ x: p.x + p.dz * o, z: p.z - p.dx * o, dir: [-p.dz * s, p.dx * s], tall: true, y: p.y }); } for (let i = 0; i < 6; i++) L.lamps.push({ x: 803, z: -396 + i * 34, dir: [1, 0], tall: true }, { x: 752.5, z: -40 - i * 56, dir: [1, 0], tall: true });
-  return { roads: ROADS.map((r) => ({ pts: (r.closed ? [...r.pts, r.pts[0]] : r.pts).filter((p, i, a) => i % 4 === 0 || i === a.length - 1).map((p) => [p.x, p.z]), weight: r.surf === 'terra' ? 1.35 : r.id === 'circuito' ? 1.6 : 1 })), pads: PADS, rails: B.rails, floods: L.floods, stands, cacti, rocks, pois: [], labels: LABELS, placeAt, inTunnel, roadAt, drawMap };
+  trackLights(L);
+  return { roads: ROADS.map((r) => ({ pts: (r.closed ? [...r.pts, r.pts[0]] : r.pts).filter((p, i, a) => i % 4 === 0 || i === a.length - 1).map((p) => [p.x, p.z]), weight: r.surf === 'terra' ? 1.35 : r.id === 'circuito' ? 1.6 : 1 })), pads: PADS, rails: B.rails, floods: L.floods, stands, brakes: brakeMarks(), cacti, rocks, pois: [], labels: LABELS, placeAt, inTunnel, roadAt, drawMap };
 }
 export { hash2 };

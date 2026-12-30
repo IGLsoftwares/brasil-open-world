@@ -22,7 +22,9 @@ export class RaceManager {
   constructor(game) { this.g = game; this.events = buildEvents(); this.records = {}; this.state = 'off'; this.rivals = []; this._markers(); this.tree = new DragTree(game.scene); }
   get active() { return this.state !== 'off'; }
   serialize() { return this.records; }
-  restore(r) { this.records = r || {}; }
+  restore(r) {
+    this.records = r || {}; const G = this.records.gp; if (G && G.len !== Math.round(this.events.find((e) => e.id === 'gp').track().length)) { this.records.gpAntigo = G; delete this.records.gp; } // o traçado do autódromo mudou: o tempo da pista antiga não vale para a nova
+  }
   fmtRecord(e, r) { return e.kind === 'drift' ? `${Math.round(r.score).toLocaleString(locale())} pontos` : e.kind === 'endurance' ? `${dec(r.dist / 1000, 1)} km` : e.tree ? `${dec(r.time, 3)} s` : fmtTime(r.time); }
 
   _markers() { // portal luminoso no próximo ponto de passagem
@@ -116,7 +118,7 @@ export class RaceManager {
     if (e.kind === 'drift') { const med = e.goals.findIndex((x) => this.score >= x); prize = med < 0 ? 0 : Math.round(e.prize * [1, 0.6, 0.3][med]); text = med < 0 ? 'Faltaram pontos para o pódio' : ['Ouro', 'Prata', 'Bronze'][med]; record = this.score > 0 && (!old || this.score > old.score); if (record) this.records[e.id] = { score: this.score }; }
     else if (e.kind === 'endurance') { this._place(); prize = this._prize(e); text = `${this.pos}º lugar`; record = !old || this.prog > old.dist; if (record) this.records[e.id] = { dist: this.prog }; }
     else if (e.kind === 'tempo') { const med = e.goals.findIndex((x) => this.time <= x); prize = med < 0 ? 0 : Math.round(e.prize * [1, 0.6, 0.3][med]); text = med < 0 ? 'Acima do tempo do bronze' : ['Ouro', 'Prata', 'Bronze'][med]; record = !old || this.time < old.time; if (record) this.records[e.id] = { time: this.time }; }
-    else { const X = this.rules?.finish ? this.rules.finish({ table: [] }) : null, t = X ? X.time : this.time; if (X?.foul) this.pos = this.rivals.length + 1; prize = X?.foul ? 0 : this._prize(e); text = X?.foul ? 'Queimou a largada' : `${this.pos}º lugar`; record = !X?.foul && (!old || t < old.time); if (record) this.records[e.id] = { time: t }; }
+    else { const X = this.rules?.finish ? this.rules.finish({ table: [] }) : null, t = X ? X.time : this.time; if (X?.foul) this.pos = this.rivals.length + 1; prize = X?.foul ? 0 : this._prize(e); text = X?.foul ? 'Queimou a largada' : `${this.pos}º lugar`; record = !X?.foul && (!old || t < old.time); if (record) this.records[e.id] = e.id === 'gp' ? { time: t, len: Math.round(this.T.length) } : { time: t }; }
     if (prize) g.wallet.receive(prize, `Prêmio: ${e.name}`); const table = [{ name: 'Você', time: this.time, me: true, car: this.v.spec.name }, ...this.rivals.map((r) => ({ name: r.racer.name, car: r.spec.name, time: r.racer.done ? r.racer.time : null, prog: r.racer.prog }))].sort((a, b) => (a.time ?? 1e9) - (b.time ?? 1e9) || (b.prog || 0) - (a.prog || 0));
     const out = { type: 'finish', event: e, prize, record, text, time: this.time, best: this.bestLap, score: this.score, table }; if (this.rules) this.rules.finish(out); if (this.shifts.n) (out.rows ||= []).push(['Trocas perfeitas', `${this.shifts.ok}/${this.shifts.n}`]); if (out.foul) table.sort((a, b) => (a.me ? 1 : 0) - (b.me ? 1 : 0)); return out;
   }

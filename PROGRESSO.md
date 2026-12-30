@@ -3,7 +3,7 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.12.4 · **Última atualização:** 30/12/2026
+**Versão:** 0.12.5 · **Última atualização:** 30/12/2026
 **Situação:** 0.12 em andamento, uma parte por versão (ver "O que mudou na 0.12"). Os carros do repositório 3D-Models continuam entrando um a um. Uno, Montana e L200 saíram da fila a pedido do autor.
 
 ## Regras do trabalho (pedidas pelo autor)
@@ -46,7 +46,18 @@ Pedido do autor em 30/12/2026: mais tunagem, motores e câmbios; concessionária
 | 0.12.2 | Pista de arrancada: alongar, iluminar, estacionamento, prova de 804 m | pronta, em teste pelo autor |
 | 0.12.3 | Porsche 911 GT3 RS | pronta, em teste pelo autor |
 | 0.12.4 | McLaren P1 | pronta, em teste pelo autor |
-| 0.12.5 em diante | Bugatti Chiron Super Sport, carro de arrancada, Mercedes-AMG GT3 e Mercedes-AMG One, um por versão, modelados em código com as medidas reais | a fazer |
+| 0.12.5 | Bugatti Chiron Super Sport | pronta, em teste pelo autor |
+| 0.12.6 em diante | Carro de arrancada, Mercedes-AMG GT3 e Mercedes-AMG One, um por versão, modelados em código com as medidas reais | a fazer |
+
+### 0.12.5
+
+**Bugatti Chiron Super Sport** (`hero/chiron.js`), desenhado do zero em curvas. O pedido dizia "Bugatti Super Sport"; foi feito o Chiron Super Sport, o de cauda longa.
+**O que tem de próprio:** grade em ferradura, farol de quatro blocos, nove furos em cima de cada para-lama, linha em C de alumínio que contorna janela e porta e vira a entrada do motor, espinha central do capô à tampa, fio de luz de ponta a ponta atrás, dois escapes empilhados de cada lado, difusor e asa em dois braços.
+**Como anda:** W16 8.0 com quatro turbos, 1.600 cv, tração integral, 7 marchas. 0 a 100 em 2,3 s (real: 2,4), 0 a 200 em 5,2 s (real: 5,8), máxima de 435 km/h (real: 440). O som usa a voz de W16 que já existia na oficina.
+**Onde está:** guardado na garagem (partida nova e partida antiga, uma vez só) e na concessionária, em Superesportivos. Marca nova na loja: Bugatti.
+
+**Conferido:** 192 montagens da oficina sem erro de desenho; robô da aba Visual; loja, garagem e oficina sem travar; comprar, dirigir, salvar e voltar; provas de 402 e 804 m; física (0 suspeitos); celular deitado. Carros já prontos com as mesmas malhas da versão anterior.
+**Não testado:** aparelhos reais.
 
 ### 0.12.4
 

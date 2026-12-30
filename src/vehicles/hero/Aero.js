@@ -39,7 +39,7 @@ export function outlet(c, g, z0, z1, x0, x1, { n = 4, lip = 0.012, slat = K.glos
 }
 
 /** (s, t) do ponto da chapa que fica em (x, z) visto de cima. Vale para a frente e para a traseira. */
-function over(net, x, z) { let s = net.sz(z, net.T(6)), t = net.T(6); for (let k = 0; k < 40; k++) { const e = 1e-3, p = net.p(s, t), a = net.p(s + e, t), b = net.p(s, t + e), xs = (a[0] - p[0]) / e, zs = (a[2] - p[2]) / e, xt = (b[0] - p[0]) / e, zt = (b[2] - p[2]) / e, D = xs * zt - xt * zs || 1e-9, dx = x - p[0], dz = z - p[2]; s = clamp(s + clamp((dx * zt - dz * xt) / D, -0.8, 0.8), 0, net.I); t = clamp(t + clamp((dz * xs - dx * zs) / D, -0.8, 0.8), net.T(4), net.J); } return [s, t]; }
+export function over(net, x, z) { let s = net.sz(z, net.T(6)), t = net.T(6); for (let k = 0; k < 40; k++) { const e = 1e-3, p = net.p(s, t), a = net.p(s + e, t), b = net.p(s, t + e), xs = (a[0] - p[0]) / e, zs = (a[2] - p[2]) / e, xt = (b[0] - p[0]) / e, zt = (b[2] - p[2]) / e, D = xs * zt - xt * zs || 1e-9, dx = x - p[0], dz = z - p[2]; s = clamp(s + clamp((dx * zt - dz * xt) / D, -0.8, 0.8), 0, net.I); t = clamp(t + clamp((dz * xs - dx * zs) / D, -0.8, 0.8), net.T(4), net.J); } return [s, t]; }
 
 /** Guelras no alto do para-lama, em cima da roda: vão com lâminas atravessadas. (x0, z0) canto de dentro da frente; (x1, z1) canto de fora de trás. */
 export function gills(c, x0, x1, z0, z1, n = 5, { depth = 0.03, slat = K.paint } = {}) {
@@ -71,3 +71,9 @@ export function scoop(c, g, z0, z1, w, h, { k = K.gloss, w1 = w * 0.55, G = c.B 
   G.grid(n, m, (i, j) => P((i / n) ** 1.2, j / m), k, { ref: [0, base(0, (z0 + z1) / 2) - 0.1, (z0 + z1) / 2] });
   G.grid(1, m, (i, j) => { const p = P(0, j / m, i ? 0.86 : 1); return [p[0], p[1], p[2] - (i ? 0.004 : 0)]; }, k, { ref: [0, 0, z0 - 1] }); G.grid(1, m, (i, j) => { const p = P(0, j / m, 0.86); return i ? [0, base(0, z0) + 0.004, z0 - 0.07] : [p[0], p[1], p[2] - 0.004]; }, K.trim, { ref: [0, 0, z0 - 2] });
 }
+
+/** Furos redondos rasos na lataria, vistos de cima: list = [[x, z], …]; r: raio. */
+export function dots(c, list, r, k = K.trim) { const { net, L, hi, mid } = c; if (!mid) return; const m = hi ? 12 : 6; for (const [x, z] of list) { const [s, t] = over(net, x, z), p = net.p(s, t), n = net.n(s, t), a = net.p(s + 0.05, t), u = [a[0] - p[0], a[1] - p[1], a[2] - p[2]], l = Math.hypot(...u), e = u.map((q) => q / l), f = [n[1] * e[2] - n[2] * e[1], n[2] * e[0] - n[0] * e[2], n[0] * e[1] - n[1] * e[0]]; L.grid(m, 1, (i, j) => { const g = (i / m) * Math.PI * 2, q = j ? r : 0; return [0, 1, 2].map((d) => p[d] + n[d] * 0.0018 + (e[d] * Math.cos(g) + f[d] * Math.sin(g)) * q); }, k, { ref: [p[0] - n[0], p[1] - n[1], p[2] - n[2]] }); } }
+
+/** Espinha: filete saltado no eixo do carro, por cima do capô, do teto ou da tampa, de v0 a v1. */
+export function spine(c, g, v0, v1, w, h, k = K.gloss) { const { L, hi, mid } = c; if (!mid) return; const n = hi ? 14 : 6; L.grid(n, 2, (i, j) => { const v = lerp(v0, v1, i / n), p = g(0, v), q = g(0.05, v); return [[0, w * 0.3, w / 2][j], p[1] + (q[1] - p[1]) * 0.1 + [h, h, -0.003][j], p[2]]; }, k, { ref: [0, -1, 0] }); }

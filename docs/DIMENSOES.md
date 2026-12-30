@@ -203,3 +203,15 @@ Real: [configurador da Porsche](https://configurator.porsche.com/en-WW/model/992
 | Peso | 1.490 kg | 1.490 kg em ordem de marcha, 1.395 kg seco |
 
 Real: [McLaren](https://cars.mclaren.com/ultimate-series/p1/specification), [Supercars.net](https://supercars.net/blog/all-brands/mclaren/mclaren-p1-guide/) e [Wikipedia](https://en.wikipedia.com/wiki/McLaren_P1).
+
+### Bugatti Chiron Super Sport
+
+| | No jogo | Carro real |
+|---|---|---|
+| Comprimento | 4.783 | cerca de 4.794 (Chiron: 4.544, mais uma cauda uns 250 maior; o total não foi achado em fonte direta) |
+| Largura | 2.038 | 2.038 |
+| Altura | 1.207 | 1.212 (Chiron) |
+| Entre-eixos | 2.711 | 2.711 |
+| Peso | 1.995 kg | 1.995 kg (Chiron) |
+
+Real: [Bugatti](https://newsroom.bugatti.com/press-releases/the-bugatti-chiron-super-sport-the-quintessence-of-luxury-and-speed), [Wikipedia](https://en.wikipedia.com/wiki/Bugatti_Chiron) e [carwow](https://www.carwow.co.uk/news/5343/bugatti-chiron-super-sport-price-specs-release-date).

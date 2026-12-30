@@ -28,7 +28,7 @@ import { MODEL_FILES } from '../vehicles/VehicleModel.js';
 import { Instruments } from '../vehicles/Instruments.js';
 import { Wallet } from '../economy/Wallet.js';
 import { Workshop } from '../economy/Workshop.js';
-import { Dealership, GARAGE_SLOTS, GIFTS, STORED_GIFTS, PARKED_LATER, storedCar, dropRetired } from '../economy/Dealership.js';
+import { Dealership, MAIN_CAR, GARAGE_SLOTS, GIFTS, STORED_GIFTS, PARKED_LATER, storedCar, dropRetired } from '../economy/Dealership.js';
 import { AudioManager } from '../audio/AudioManager.js';
 import { Radio } from '../audio/Radio.js';
 import { MODES } from '../sim/CarPhysics.js';
@@ -63,7 +63,7 @@ import { TrafficSignals } from '../traffic/TrafficSignals.js';
 import { TrafficManager } from '../traffic/TrafficManager.js';
 import { RaceManager } from '../race/RaceManager.js';
 
-const AUTOSAVE = 90, BIG = ['truck', 'bus'], LIGHTS = { auto: 'automáticos', on: 'ligados', high: 'altos', off: 'desligados' };
+const UP = new THREE.Vector3(0, 1, 0), AUTOSAVE = 90, BIG = ['truck', 'bus'], LIGHTS = { auto: 'automáticos', on: 'ligados', high: 'altos', off: 'desligados' };
 
 export class Game {
   constructor(canvas, uiRoot) { this.canvas = canvas; this.uiRoot = uiRoot; this.state = 'loading'; this.clock = new THREE.Clock(); this.autosave = AUTOSAVE; this.settings = Settings; this.garage = []; this.quick = false; this.time = 0; this._size = new THREE.Vector2(); }
@@ -84,7 +84,7 @@ export class Game {
     this.player = new Player(); const sp = this.layout.spawn; this.player.place(sp.x, sp.z, sp.heading); this.cam = new CameraController(this.camera, this.world, Settings); this.wallet = new Wallet(); this.fines = new Fines(); this.dealer = new Dealership(this); this.workshop = new Workshop(this);
     this.map = new MapRenderer(this.layout, isMobile() ? 0.5 : 0.75); this.race = new RaceManager(this); this.builder.cull.groups.push(this.race.tree.group); this.hud = new HUD(this.uiRoot, this.map, this); this.touch = new TouchControls(this.uiRoot, this.input, Settings); this.showroom = new Showroom(this); this.stage = new StageBar(this); this.panel = new PerfPanel(this); this.radio = new Radio(this.audio, Settings);
     this.dealerUI = new DealerUI(this); this.garageUI = new GarageUI(this); this.workshopUI = new WorkshopUI(this); this.phoneUI = new PhoneUI(this); this.policeUI = new PoliceUI(this); this.trap = new SpeedTrap(this); this.bigMap = new BigMap(this); this.audio.onCaption = (t) => this.hud.caption(t); this._listen(); this._applyEffects(); this._resize();
-    await Promise.all([texturesReady(9000), document.fonts?.ready]); this.env.update(0.016, this.player.pos, this.camera); load.set(0.93, 'Acendendo as luzes da cidade…'); for (let i = 0; i < 6; i++) this.traffic.prepare(); await this._warm(); await this.showMainMenu(); this._frame(); load.set(1, 'Pronto'); load.done(); this.renderer.setAnimationLoop((t) => this._frame(t)); this.ready = true; this._loadRest();
+    await Promise.all([texturesReady(9000), document.fonts?.ready]); this.env.update(0.016, this.player.pos, this.camera); load.set(0.93, 'Acendendo as luzes da cidade…'); for (let i = 0; i < 6; i++) this.traffic.prepare(); this.vehicles.spawnFromLayout(this.layout.parking.filter((p) => p.id === MAIN_CAR)); /* o carro da tela inicial; a partida refaz a lista e reaproveita a malha */ await this._warm(); await this.showMainMenu(); this._frame(); load.set(1, 'Pronto'); load.done(); this.renderer.setAnimationLoop((t) => this._frame(t)); this.ready = true; this._loadRest();
   }
   /** Prepara os shaders ainda na tela de carregamento, sem travar a página (o navegador compila em paralelo quando sabe fazer isso). */
   async _warm() {
@@ -223,9 +223,11 @@ export class Game {
     C.occlude(this.camera, this.vehicles.vehicles, cur, Settings.shadowSize && !dark ? 100 : 0); if (half && !dark) SM.needsUpdate = this._odd; this.post.updateGrading(this.env); this.post.glow = Settings.light(1, 0.14); this.post.setMotion(this.camera, st === 'playing' && !this.cam.orbit ? cur : null, cur ? 0.0145 * Settings.data.camera.blur * clamp((cur.speed - 9) / 30, 0, 1) : 0, this.vehicles.vehicles); this.post.render(this.scene, this.camera, this.env, dt); C.reveal();
   }
   _glowOpts(st) { const e = this.env, o = this._go || (this._go = {}); o.dark = Math.max(e.night, e.shade * 0.9, e.w.rain * 0.35, e.w.fog * 0.6); o.soft = Math.min(1, e.w.fog + e.w.rain * 0.7); o.bloom = this.post.enabled && this.post.bloom; o.k = Settings.light(1, 0.22); o.far = Math.min(700, this.scene.fog.far * 0.9); o.inside = st === 'playing' && this.cam.carCam === 'cockpit' ? this.vehicles.current : null; return o; }
+  /** Carro que abre a tela inicial: o principal, na vaga da avenida; se saiu de lá, o primeiro da fila; se não há nenhum, só a cidade. */
+  _menuCar() { let a = null; for (const v of this.vehicles.vehicles) { if (!v.owned || v.pos.x < -86 || v.pos.x > -46 || Math.abs(v.pos.z - 5.2) > 0.8) continue; if (v.id === MAIN_CAR) return v; if (!a || v.pos.x > a.pos.x) a = v; } return a; }
   _menuCamera(dt) {
-    // passeio lento: orla, centro e anel, sempre com algo em primeiro plano
-    const t = (this._mt = (this._mt || 0) + dt), S = [[[-300, 13, 512], [120, 10, 505], [-60, 24, 380]], [[-20, 26, -150], [60, 20, 60], [40, 12, 200]], [[-250, 95, -230], [240, 110, -210], [0, 8, 60]]], D = 17, k = Math.floor(t / D) % S.length, u = (t % D) / D, [a, b, c] = S[k]; this.camera.position.set(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u); this.camera.up.set(0, 1, 0); this.camera.lookAt(...c); if (this.camera.fov !== 55) { this.camera.fov = 55; this.camera.updateProjectionMatrix(); } this.signals.update(dt); this.traffic.update(dt, { x: c[0], z: c[2] }, this._obstacles(null), null); this.vehicles.update(dt, { x: c[0], z: c[2] }, this.env);
+    // passeio lento: o carro do jogador na avenida, depois orla, centro e anel, sempre com algo em primeiro plano
+    const car = this._menuCar(), wide = this.camera.aspect > 1, q = wide ? 1 : 1.42, cx = car?.pos.x, cz = car?.pos.z, t = (this._mt = (this._mt || 0) + dt), S = [...(car ? [[[cx + 7.6 * q, 1.5, 0.1], [cx + 5.4 * q, 1.15, -0.1], [cx, 0.75, cz]]] : []), [[-300, 13, 512], [120, 10, 505], [-60, 24, 380]], [[-20, 26, -150], [60, 20, 60], [40, 12, 200]], [[-250, 95, -230], [240, 110, -210], [0, 8, 60]]], D = 17, k = Math.floor(t / D) % S.length, u = (t % D) / D, [a, b, c] = S[k]; this.camera.position.set(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u); this.camera.up.set(0, 1, 0); this.camera.lookAt(...c); if (car && !k) { const f = Math.tan(27.5 * Math.PI / 180); if (wide) this.camera.rotateOnWorldAxis(UP, Math.atan(Math.min(0.62, innerHeight > 480 ? 500 / innerWidth : Math.min(480 / innerWidth, 0.66)) * f * this.camera.aspect)); else this.camera.rotateX(-Math.atan(0.3 * f)); } /* o carro fica fora dos botões: à direita na tela deitada, em cima na tela em pé */ if (this.camera.fov !== 55) { this.camera.fov = 55; this.camera.updateProjectionMatrix(); } this.signals.update(dt); this.traffic.update(dt, { x: c[0], z: c[2] }, this._obstacles(null), null); this.vehicles.update(dt, { x: c[0], z: c[2] }, this.env);
   }
   /** O que o trânsito precisa enxergar. Os objetos são reaproveitados de um quadro para o outro. */
   _obstacles(me) { const L = this._ob || (this._ob = []), P = this._obP || (this._obP = []), V = this.vehicles.vehicles; L.length = V.length; for (let i = 0; i < V.length; i++) { const o = V[i], q = P[i] || (P[i] = {}); q.x = o.pos.x; q.z = o.pos.z; q.r = o.spec.W / 2; q.len = o.spec.L; q.self = o; q.player = o === me; L[i] = q; } return L; }

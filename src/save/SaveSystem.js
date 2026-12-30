@@ -1,7 +1,7 @@
 /**
  * SaveSystem — salvamento local em IndexedDB com versionamento e tratamento de erros.
  *
- * Banco: "brasil-open-world"
+ * Banco: "brasil-open-world" (nome antigo do jogo; não mudar, senão as partidas salvas somem)
  *   - store "saves":    partidas (chave = slot)
  *   - store "settings": configurações do jogador (chave = "user")
  *

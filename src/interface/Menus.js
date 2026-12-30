@@ -4,6 +4,7 @@
  * Todos os botões executam ações reais; o Game fornece as operações.
  */
 import { esc, money, num, seg, range, field } from './ui.js';
+import { svg } from './icons.js';
 import { T, LANGUAGES } from '../core/I18n.js';
 import { QUALITY_PRESETS, STREET_LOOKS, DIFFICULTIES, Settings } from '../core/Settings.js';
 import { ACTIONS, keyName } from '../core/Input.js';
@@ -14,7 +15,7 @@ import { fits } from '../economy/Workshop.js';
 import { FUEL_PRICE } from '../economy/Services.js';
 import { CREDITS } from './credits.js';
 
-export const LOGO = '<h1 class="logo" data-raw><span>Brasil</span><span class="y">Open</span><span>World</span></h1>';
+export const LOGO = '<h1 class="logo" data-raw><span>Brasil</span><span class="y">Racing</span><span>World</span></h1>';
 export const X = '<button class="x" data-act="close" aria-label="Fechar">✕</button>';
 export const sign = (t, sub = '', extra = '') => `<header class="sign"><h2>${t}${sub ? `<small>${sub}</small>` : ''}</h2>${extra}${X}</header>`;
 const YN = [[true, 'Sim'], [false, 'Não']], AUTO = [['auto', 'Auto'], [true, 'Sim'], [false, 'Não']];
@@ -45,11 +46,13 @@ export class Menus {
   }
 
   // -------------------------------------------------------- menu principal
-  main(hasSave) {
-    const g = this.g, it = (act, label, sub, off, first) => `<button data-act="${act}" ${off ? 'disabled' : ''} ${first ? 'data-first' : ''}>${label}<small>${sub}</small></button>`;
+  /** `last`: resumo da partida salva ({ free, money, car }) ou null. O botão grande é sempre o próximo passo natural. */
+  main(hasSave, last = null) {
+    const g = this.g, it = (act, icon, label, sub, big) => `<button class="${big ? 'hm' : ''}" data-act="${act}" ${big ? 'data-first' : ''}>${svg(icon)}<span><b>${label}</b><small>${sub}</small></span></button>`;
+    const novo = (big) => it('novo', big ? 'jogar' : 'novo', 'Novo jogo', 'Carreira com dinheiro contado ou modo Livre', big), was = last ? `<i>${last.free ? 'Livre' : 'Carreira'}</i><i data-raw>${esc(last.car)}</i>${last.free ? '' : `<i data-raw>${money(last.money)}</i>`}` : 'De onde você parou';
     return this.ui.open({
       cls: 'home', locked: true,
-      html: () => `${LOGO}<nav>${it('cont', 'Continuar', hasSave ? 'De onde você parou' : 'Nenhuma partida salva neste navegador', !hasSave, hasSave)}${it('novo', 'Novo jogo', 'Carreira com dinheiro contado ou modo Livre', false, !hasSave)}${it('corrida', 'Corrida rápida', 'Escolha o carro e a pista e largue agora')}${it('expo', 'Exposição de carros', 'Veja cada modelo em 360° e abra o capô')}${it('config', 'Configurações', 'Gráficos, direção, controles, idioma')}${it('creditos', 'Créditos', 'Quem fez as texturas, sons e modelos livres')}</nav><div class="foot">Versão 0.14.0. O progresso fica salvo neste navegador.</div>`,
+      html: () => `${LOGO}<nav>${hasSave ? it('cont', 'jogar', 'Continuar', was, true) : novo(true)}<div class="hg">${hasSave ? novo() : ''}${it('corrida', 'corrida', 'Corrida rápida', 'Escolha o carro e a pista e largue agora')}${it('expo', 'concessionaria', 'Exposição de carros', 'Veja cada modelo em 360° e abra o capô')}</div><div class="hs">${it('config', 'ajustes', 'Configurações', 'Gráficos, direção, controles, idioma')}${it('creditos', 'info', 'Créditos', 'Quem fez as texturas, sons e modelos livres')}</div></nav><div class="foot">Versão 0.14.1. O progresso fica salvo neste navegador.</div>`,
       on: {
         cont: () => g.continueGame(), expo: () => g.openExpo(), corrida: () => g.openQuickRace(),
         novo: () => this.newGame(hasSave), config: () => this.settings(), creditos: () => this.credits(),
@@ -58,7 +61,7 @@ export class Menus {
   }
   newGame(hasSave) {
     this.ui.open({
-      cls: 'dialog', html: () => `${sign('Novo jogo')}<div class="pad"><p>${hasSave ? 'A partida salva neste navegador será substituída quando a nova for salva.' : 'Escolha como quer jogar. Dá para mudar as ajudas de direção depois.'}</p><div class="cards" style="grid-template-columns:1fr"><button class="card" data-act="go:carreira" data-first><h4>Carreira</h4><small>R$ 2.500, três carros e a cidade inteira. Ganhe dinheiro em corridas, drift e vendas.</small></button><button class="card" data-act="go:livre"><h4>Livre</h4><small>Tudo de graça: compre qualquer carro, monte qualquer motor.</small></button></div></div>`,
+      cls: 'dialog', html: () => `${sign('Novo jogo')}<div class="pad"><p>${hasSave ? 'A partida salva neste navegador será substituída quando a nova for salva.' : 'Escolha como quer jogar. Dá para mudar as ajudas de direção depois.'}</p><div class="cards" style="grid-template-columns:1fr"><button class="card" data-act="go:carreira" data-first><h4>Carreira</h4><small>R$ 2.500, a garagem já com carros e a cidade inteira. Ganhe dinheiro em corridas, drift e vendas.</small></button><button class="card" data-act="go:livre"><h4>Livre</h4><small>Tudo de graça: compre qualquer carro, monte qualquer motor.</small></button></div></div>`,
       on: { go: (m, p) => { p.destroy(); this.g.startGame(m); } },
     });
   }

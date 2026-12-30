@@ -1,10 +1,12 @@
-# Progresso — Brasil Open World
+# Progresso — Brasil Racing World
+
+> O jogo se chamava Brasil Open World até a 0.14.0. O repositório, o endereço do site e o banco das partidas salvas continuam com o nome antigo de propósito: trocar quebraria os links e apagaria o progresso dos jogadores.
 
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.14.0 · **Última atualização:** 30/12/2026
-**Situação:** 0.14.0 publicada, esperando o teste do autor (ver "O que mudou na 0.14"). Próximo pedido: organizar o layout da tela inicial. Os carros de arquivo do repositório 3D-Models aguardam o autor baixar os modelos. Montana e L200 saíram da fila a pedido do autor; o Uno voltou, também a pedido, no lugar do Pópi Turbo.
+**Versão:** 0.14.1 · **Última atualização:** 30/12/2026
+**Situação:** 0.14.1 publicada, esperando o teste do autor. Fila, na ordem: referências ao desenvolvedor em placas e pôsteres (0.14.2); controles de acelerador, freio, marcha, launch e freio de mão (0.14.3); autódromo mais iluminado, com mais uma reta e mais curvas (0.14.4); mapa maior, com rodovia, prefeitura, hospital, praça e rotatória (0.15). Os carros de arquivo do repositório 3D-Models aguardam o autor baixar os modelos. Montana e L200 saíram da fila a pedido do autor; o Uno voltou, também a pedido, no lugar do Pópi Turbo.
 
 ## Regras do trabalho (pedidas pelo autor)
 
@@ -34,6 +36,20 @@
 
 O código fica em `IGLsoftwares/brasil-open-world` (GitHub) e o projeto `brasil-open-world` da Vercel está ligado a ele: cada envio à `main` atualiza o site.
 O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `public`.
+
+## O que mudou na 0.14.1 — nome novo e tela inicial organizada
+
+**Nome:** o jogo passou a se chamar **Brasil Racing World** (tela inicial, carregamento, título da página, README).
+
+**Tela inicial**, em três níveis em vez de seis botões iguais:
+
+- **Continuar**, grande e amarelo, com o resumo da partida salva (modo, carro e dinheiro). Sem partida salva, o botão grande é **Novo jogo** e "Continuar" não aparece.
+- **Novo jogo, Corrida rápida e Exposição de carros**, com ícone e uma linha de explicação.
+- **Configurações e Créditos**, menores, lado a lado.
+
+O fundo começa no carro principal parado na avenida, sempre fora dos botões: à direita na tela deitada, em cima na tela em pé (`_menuCar` e `_menuCamera` em `Game.js`). Todos os botões têm 44 px ou mais de altura; antes, no celular deitado, tinham 34 px e em tela pequena "Créditos" ficava escondido. Os comandos (`data-act`) são os mesmos de antes.
+**Peso:** o cenário do menu ficou com menos chamadas no Alto (374 → 232) e quase igual no celular (112 → 109). O tempo para abrir a partida não aumentou.
+**Texto corrigido:** o diálogo "Novo jogo" falava em três carros; a garagem começa com mais.
 
 ## O que mudou na 0.14 — nove carros de verdade e minimapa menor
 

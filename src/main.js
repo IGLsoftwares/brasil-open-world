@@ -1,5 +1,5 @@
 /**
- * Ponto de entrada do Brasil Open World.
+ * Ponto de entrada do Brasil Racing World.
  */
 import { Game } from './core/Game.js';
 
@@ -11,7 +11,7 @@ const game = new Game(canvas, ui);
 window.game = game;
 
 game.init().catch((err) => {
-  console.error('[Brasil Open World] falha ao iniciar', err);
+  console.error('[Brasil Racing World] falha ao iniciar', err);
   const msg = document.createElement('div');
   msg.style.cssText = 'position:fixed;left:50%;bottom:30px;transform:translateX(-50%);color:#ff8080;font:14px sans-serif;z-index:99;text-align:center';
   msg.textContent = `Erro ao iniciar o jogo: ${err?.message || err}`;

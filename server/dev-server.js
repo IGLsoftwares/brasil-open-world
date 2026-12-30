@@ -42,7 +42,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`\n  Brasil Open World rodando em:\n  → http://localhost:${PORT}`);
+  console.log(`\n  Brasil Racing World rodando em:\n  → http://localhost:${PORT}`);
   for (const list of Object.values(networkInterfaces())) {
     for (const n of list || []) if (n.family === 'IPv4' && !n.internal) console.log(`  → http://${n.address}:${PORT}  (celular na mesma rede Wi-Fi)`);
   }

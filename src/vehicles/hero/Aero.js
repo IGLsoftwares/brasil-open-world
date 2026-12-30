@@ -29,10 +29,19 @@ export function swan(c, o) {
   ribbon(B, x, S, 0.016, o.strutK ?? K.gloss);
 }
 
+/** Altura, em (x, z), da chapa simplificada dos níveis médio e longe: a mesma grade de quadros que HeroBody desenha para o capô e a tampa. */
+function coarse(c, g) {
+  const [nu, nv] = g === c.deck ? [[2, 5][c.q], [2, 4][c.q]] : [[3, 7][c.q], [3, 8][c.q]], A = g(0, 0)[2], E = g(0, 1)[2], w = (v) => Math.max(1e-6, g(1, v)[0]);
+  return (x, z) => {
+    let v = clamp((A - z) / (A - E), 0, 1); for (let k = 0; k < 6; k++) v = clamp(v + (g(clamp(x / w(v), 0, 1), v)[2] - z) / (A - E), 0, 1);
+    const a = clamp(x / w(v), 0, 1) * nu, b = v * nv, i = Math.min(nu - 1, Math.floor(a)), j = Math.min(nv - 1, Math.floor(b)), y = (m, n) => g(m / nu, n / nv)[1]; return lerp(lerp(y(i, j), y(i + 1, j), a - i), lerp(y(i, j + 1), y(i + 1, j + 1), a - i), b - j);
+  };
+}
+
 /** Saída de ar em cima do capô ou da tampa: vão preto com lâminas atravessadas e borda da cor do carro. z0 é a ponta da frente. */
 export function outlet(c, g, z0, z1, x0, x1, { n = 4, lip = 0.012, slat = K.gloss, G = c.L, rim = K.paint } = {}) {
-  const { hi, mid } = c, d = region(g, z0, z1, x0, x1); if (!mid) { sheet(G, d, 1, 1, K.trim, { off: 0.006 }); return; }
-  sheet(G, d, hi ? 6 : 3, hi ? 8 : 4, K.trim, { off: 0.0025 }); for (let k = 0; k < (hi ? n : Math.min(2, n)); k++) { const v = (k + 0.55) / (hi ? n : Math.min(2, n)), h = 0.16 / n; G.grid(hi ? 5 : 2, 1, (i, j) => { const p = d(lerp(0.02, 0.98, i / (hi ? 5 : 2)), clamp(v + (j ? h : -h), 0, 1)); return [p[0], p[1] + (j ? 0.006 : 0.017), p[2]]; }, slat, { ref: [0, 0, z0] }); }
+  const { hi, mid } = c, d0 = region(g, z0, z1, x0, x1), low = hi ? null : coarse(c, g), d = hi ? d0 : (u, v) => { const p = d0(u, v); return [p[0], Math.max(p[1], low(p[0], p[2])), p[2]]; }; d.n = d0.n; if (!mid) { sheet(G, d, 3, 3, K.trim, { off: 0.008 }); return; } // de longe e de perto, o vão fica por cima da chapa do próprio nível
+  sheet(G, d, 6, hi ? 8 : 6, K.trim, { off: hi ? 0.0025 : 0.005 }); for (let k = 0; k < (hi ? n : Math.min(2, n)); k++) { const v = (k + 0.55) / (hi ? n : Math.min(2, n)), h = 0.16 / n; G.grid(hi ? 5 : 2, 1, (i, j) => { const p = d(lerp(0.02, 0.98, i / (hi ? 5 : 2)), clamp(v + (j ? h : -h), 0, 1)); return [p[0], p[1] + (j ? 0.006 : 0.017), p[2]]; }, slat, { ref: [0, 0, z0] }); }
   if (!hi || !lip) return; // borda levantada na frente e fina nos lados
   const edge = (f, m, h, w) => G.grid(m, 2, (i, j) => { const [p, q] = f(i / m); return [lerp(p[0], q[0], j * w), lerp(p[1], q[1], j * w) + [0.001, h, 0.003][j], lerp(p[2], q[2], j * w)]; }, rim, { ref: [0, 0, (z0 + z1) / 2] });
   edge((u) => [d(u, 0), d(u, 0.12)], 6, lip, 0.5); edge((v) => [d(0, v), d(0.12, v)], 8, lip * 0.5, 0.35); edge((v) => [d(1, v), d(0.88, v)], 8, lip * 0.5, 0.35);

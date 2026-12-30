@@ -1,6 +1,6 @@
 {
   "name": "brasil-open-world",
-  "version": "0.12.8",
+  "version": "0.12.9",
   "description": "Brasil Open World — jogo 3D de mundo aberto na cidade fictícia de Nova Aurora (Three.js)",
   "main": "src/main.js",
   "scripts": {

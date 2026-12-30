@@ -3,7 +3,7 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.12.8 · **Última atualização:** 30/12/2026
+**Versão:** 0.12.9 · **Última atualização:** 30/12/2026
 **Situação:** 0.12 em andamento, uma parte por versão (ver "O que mudou na 0.12"). Os carros do repositório 3D-Models continuam entrando um a um. Uno, Montana e L200 saíram da fila a pedido do autor.
 
 ## Regras do trabalho (pedidas pelo autor)
@@ -50,7 +50,13 @@ Pedido do autor em 30/12/2026: mais tunagem, motores e câmbios; concessionária
 | 0.12.6 | Bisão Arrancada, o carro de arrancada | pronta, em teste pelo autor |
 | 0.12.7 | Mercedes-AMG GT3 | pronta, em teste pelo autor |
 | 0.12.8 | Mercedes-AMG One e acertos no P1 e no Chiron | pronta, em teste pelo autor |
-| 0.12.9 em diante | Carros de arquivo (GT40, BMW M8, BMW M5, Supra e Challenger) | aguardam o autor baixar os modelos |
+| 0.12.9 | Aberturas do capô inteiras nos gráficos médios | pronta, em teste pelo autor |
+| 0.13 em diante | Carros de arquivo (GT40, BMW M8, BMW M5, Supra e Challenger) | aguardam o autor baixar os modelos |
+
+### 0.12.9
+
+**Correção:** nos gráficos médios, a pintura atravessava as aberturas do capô do AMG GT3, do AMG One, do 911 GT3 RS e do P1. A abertura era apoiada na forma exata do carro, e a chapa desse nível de detalhe é mais simples; agora ela se apoia na chapa do próprio nível (`coarse` em `hero/Aero.js`). O nível alto não mudou.
+**Conferido:** 771 montagens da oficina nos quatro carros sem erro de desenho; 600 malhas de outros oito carros iguais às da versão anterior; fotos dos quatro capôs no nível médio.
 
 ### 0.12.8
 

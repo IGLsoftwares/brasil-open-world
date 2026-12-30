@@ -1,6 +1,6 @@
 /**
  * Services — pontos de serviço do mundo com regras de negócio:
- *  - Posto Aurora: abastecimento (R$ por litro) pago pela carteira/conta.
+ *  - Posto WiseTech: abastecimento (R$ por litro) pago pela carteira/conta.
  *  - Oficina do Jorge: repintura do veículo.
  *
  * Este módulo não conhece a interface: apenas valida e executa as operações.
@@ -27,7 +27,7 @@ export function refuel(wallet, vehicle, liters, method) {
   const l = Math.min(liters, space);
   if (l < 0.1) return { ok: false, reason: vehicle.spec.electric ? 'A bateria já está cheia' : 'O tanque já está cheio' };
   const cost = Math.round(l * (vehicle.spec.electric ? KWH_PRICE : FUEL_PRICE) * 100) / 100;
-  const r = wallet.pay(cost, `Posto Aurora — ${l.toFixed(1)} L`, method);
+  const r = wallet.pay(cost, `Posto WiseTech — ${l.toFixed(1)} L`, method);
   if (!r.ok) return r;
   vehicle.fuel += l;
   return { ok: true, liters: l, cost, method: r.method };

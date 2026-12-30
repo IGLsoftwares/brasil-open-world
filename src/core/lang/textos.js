@@ -75,12 +75,12 @@ Asfaltando ruas e avenidas…|Paving streets and avenues…|Asfaltando calles y 
 Abrindo autódromo, aeroporto e ponte…|Opening the speedway, airport and bridge…|Abriendo el autódromo, el aeropuerto y el puente…
 Acendendo as luzes…|Turning on the lights…|Encendiendo las luces…
 Aspirado|Naturally aspirated|Atmosférico
-Aurora Modas & Barbearia|Aurora Fashion & Barbershop|Aurora Modas y Barbería
-Aurora Modas e Barbearia|Aurora Fashion & Barbershop|Aurora Modas y Barbería
+WiseTech Modas & Barbearia|WiseTech Fashion & Barbershop|WiseTech Modas y Barbería
+WiseTech Modas e Barbearia|WiseTech Fashion & Barbershop|WiseTech Modas y Barbería
 Auto segue a qualidade escolhida. A suavização de bordas muda ao recarregar a página.|Auto follows the chosen quality. Edge smoothing changes when you reload the page.|Auto sigue la calidad elegida. El suavizado de bordes cambia al recargar la página.
 Automáticas|Automatic|Automáticos
 Automático|Automatic|Automático
-Autódromo Nova Aurora|Nova Aurora Speedway|Autódromo Nova Aurora
+Autódromo da WiseTech|WiseTech Speedway|Autódromo de WiseTech
 AutoPeças|AutoParts|AutoPiezas
 AutoPeças Online|AutoParts Online|AutoPiezas Online
 Azul|Blue|Azul
@@ -95,7 +95,7 @@ Bateria|Battery|Batería
 Batidas, velocidade e terreno|Crashes, speed and terrain|Golpes, velocidad y terreno
 Batida de pino forte: vai quebrar o motor em poucos minutos.|Heavy knock: it will break the engine in a few minutes.|Detonación fuerte: romperá el motor en pocos minutos.
 Batida de pino leve: perde potência e desgasta o motor.|Light knock: it loses power and wears the engine.|Detonación leve: pierde potencia y desgasta el motor.
-Bem-vindo a Nova Aurora|Welcome to Nova Aurora|Bienvenido a Nova Aurora
+Bem-vindo à Cidade WiseTech|Welcome to WiseTech City|Bienvenido a la Ciudad WiseTech
 Bicos e flauta|Injectors and rail|Inyectores y rampa
 Bicos maiores|Bigger injectors|Inyectores más grandes
 Bielas e parafusos de biela|Connecting rods and bolts|Bielas y tornillos de biela
@@ -156,7 +156,7 @@ Carreira|Career|Carrera profesional
 Carreira com dinheiro contado ou modo Livre|Career with limited money, or Free mode|Carrera con dinero limitado o modo Libre
 Carrinho|Cart|Carrito
 Carro|Car|Coche
-Carro de exposição. Compre ou faça test-drive no balcão da Aurora Motors.|Display car. Buy it or take a test drive at the Aurora Motors desk.|Coche de exposición. Cómpralo o pruébalo en el mostrador de Aurora Motors.
+Carro de exposição. Compre ou faça test-drive no balcão da WiseTech Motors.|Display car. Buy it or take a test drive at the WiseTech Motors desk.|Coche de exposición. Cómpralo o pruébalo en el mostrador de WiseTech Motors.
 Carroceria deforma menos nas batidas|The body deforms less in crashes|La carrocería se deforma menos en los golpes
 Cartão|Card|Tarjeta
 Caveira|Skull|Calavera
@@ -199,7 +199,7 @@ Com trocas automáticas, Q e R assumem o câmbio por alguns segundos|With automa
 com o acelerador para o launch control|with the throttle for launch control|con el acelerador para el launch control
 Comando de válvulas|Camshaft|Árbol de levas
 Combustível|Fuel|Combustible
-Começar em Nova Aurora|Start in Nova Aurora|Empezar en Nova Aurora
+Começar na Cidade WiseTech|Start in WiseTech City|Empezar en la Ciudad WiseTech
 Comparar|Compare|Comparar
 Competição|Race|Competición
 competição|race|competición
@@ -266,7 +266,7 @@ Danos|Damage|Daños
 De cima|From above|Desde arriba
 De fábrica|Stock|De fábrica
 De onde você parou|Where you left off|Donde lo dejaste
-De volta a Nova Aurora|Back in Nova Aurora|De vuelta en Nova Aurora
+De volta à Cidade WiseTech|Back in WiseTech City|De vuelta en la Ciudad WiseTech
 Define o caráter: torcudo ou girador.|Sets the character: torquey or high-revving.|Define el carácter: con par o de altas vueltas.
 Degradê|Fade|Degradado
 Depositar|Deposit|Ingresar
@@ -328,7 +328,7 @@ Entrar / sair do veículo|Enter / leave the vehicle|Entrar / salir del vehículo
 Entre aqui com um veículo|Drive a vehicle in here|Entra aquí con un vehículo
 Entrega Relâmpago|Lightning Delivery|Entrega Relámpago
 Envelopamento|Wrap|Vinilado
-Erguendo prédios de Nova Aurora…|Raising the buildings of Nova Aurora…|Levantando los edificios de Nova Aurora…
+Erguendo prédios da Cidade WiseTech…|Raising the buildings of WiseTech City…|Levantando los edificios de la Ciudad WiseTech…
 Escapamento|Exhaust|Escape
 Esfria o ar comprimido.|Cools the compressed air.|Enfría el aire comprimido.
 Escolha como quer jogar. Dá para mudar as ajudas de direção depois.|Choose how you want to play. You can change the driving assists later.|Elige cómo quieres jugar. Puedes cambiar las ayudas de conducción después.
@@ -632,16 +632,16 @@ Popular|Economy car|Utilitario
 Populares|Economy|Utilitarios
 Porta|Door|Puerta
 Posição|Position|Posición
-Posto Aurora|Aurora Gas Station|Gasolinera Aurora
-Posto Aurora 2|Aurora Gas Station 2|Gasolinera Aurora 2
-Posto Aurora — nitro|Aurora Gas Station: nitro|Gasolinera Aurora: nitro
+Posto WiseTech|WiseTech Gas Station|Gasolinera WiseTech
+Posto WiseTech 2|WiseTech Gas Station 2|Gasolinera WiseTech 2
+Posto WiseTech — nitro|WiseTech Gas Station: nitro|Gasolinera WiseTech: nitro
 Posto dos Boxes|Pit Lane Gas Station|Gasolinera de los Boxes
 Potência|Power|Potencia
 Potência (cv)|Power (PS)|Potencia (CV)
 cv|PS|CV
 Pouco|Low|Poco
 Poucos|Few|Pocos
-Praia da Aurora|Aurora Beach|Playa de la Aurora
+Praia WiseTech|WiseTech Beach|Playa WiseTech
 Prata|Silver|Plata
 Prata Lunar|Lunar Silver|Plata Lunar
 Precisa de conserto|Needs repair|Necesita reparación
@@ -728,7 +728,7 @@ Sair|Leave|Salir
 Sair com este|Take this one|Salir con este
 Sair da bancada|Leave the bench|Salir del banco
 Saldo bancário insuficiente|Not enough bank balance|Saldo bancario insuficiente
-Saldo inicial — bem-vindo a Nova Aurora|Opening balance: welcome to Nova Aurora|Saldo inicial: bienvenido a Nova Aurora
+Saldo inicial — bem-vindo à Cidade WiseTech|Opening balance: welcome to WiseTech City|Saldo inicial: bienvenido a la Ciudad WiseTech
 Salvar e voltar ao menu|Save and return to menu|Guardar y volver al menú
 Salvar jogo|Save game|Guardar partida
 Santo-antônio|Roll bar|Barra antivuelco
@@ -902,11 +902,11 @@ desenhos|designs|diseños
 Ônibus|Bus|Autobús
 na rua|on the street|en la calle
 , com instalação|, installation included|, con instalación
-Zona Rural de Aurora|Aurora Countryside|Zona Rural de Aurora
+Zona Rural|Countryside|Zona Rural
 Centro Comercial|Downtown|Centro Comercial
 Distrito Industrial|Industrial District|Distrito Industrial
 Polo Empresarial|Business Hub|Polo Empresarial
-Porto de Nova Aurora|Port of Nova Aurora|Puerto de Nova Aurora
+Porto WiseTech|WiseTech Port|Puerto WiseTech
 Orla e Lazer|Seafront|Costa y Ocio
 Prêmio|Prize|Premio
 compra de roupa|clothing purchase|compra de ropa
@@ -920,7 +920,7 @@ buzina|horn|claxon
 O carro do povo|The people's car|El coche del pueblo
 Brasil sobre rodas|Brazil on wheels|Brasil sobre ruedas
 Onde a estrada acaba|Where the road ends|Donde acaba el camino
-Feito à mão em Nova Aurora|Handmade in Nova Aurora|Hecho a mano en Nova Aurora
+Feito à mão na Cidade WiseTech|Handmade in WiseTech City|Hecho a mano en la Ciudad WiseTech
 Oito cilindros, zero desculpas|Eight cylinders, zero excuses|Ocho cilindros, cero excusas
 Voo rasante|Low flight|Vuelo rasante
 Vento em forma de aço|Wind shaped in steel|Viento en forma de acero
@@ -954,8 +954,8 @@ Quatro motores elétricos: torque instantâneo e uma marcha só.|Four electric m
 3.0 seis em linha biturbo|3.0 twin-turbo inline six|3.0 seis en línea biturbo
 0 a 100 (s)|0 to 100 (s)|0 a 100 (s)
 R$ 2.500, um VW Gol G4 e a cidade inteira. Ganhe dinheiro em corridas, drift e vendas.|R$ 2,500, a VW Gol G4 and the whole city. Earn money with races, drifts and sales.|R$ 2.500, un VW Gol G4 y toda la ciudad. Gana dinero con carreras, drift y ventas.
-Versão 0.14.2. O progresso fica salvo neste navegador.|Version 0.14.2. Your progress is saved in this browser.|Versión 0.14.2. Tu progreso se guarda en este navegador.
-Lojas, ruas, a cidade de Nova Aurora e a maioria das marcas dos carros são fictícias. Os carros com nome real, como Nissan GT-R, Ford Mustang e Toyota Supra, citam marcas das respectivas empresas só para dizer qual é o carro. Este jogo não tem ligação com elas nem usa os logotipos delas.|Stores, streets, the city of Nova Aurora and most car brands are fictional. Cars with real names, such as the Nissan GT-R, Ford Mustang and Toyota Supra, mention trademarks of their respective companies only to say which car it is. This game is not affiliated with them and does not use their logos.|Las tiendas, las calles, la ciudad de Nova Aurora y la mayoría de las marcas de los coches son ficticias. Los coches con nombre real, como Nissan GT-R, Ford Mustang y Toyota Supra, citan marcas de sus respectivas empresas solo para decir qué coche es. Este juego no tiene relación con ellas ni usa sus logotipos.
+Versão 0.14.3. O progresso fica salvo neste navegador.|Version 0.14.3. Your progress is saved in this browser.|Versión 0.14.3. Tu progreso se guarda en este navegador.
+Lojas, ruas, a Cidade WiseTech e a maioria das marcas dos carros são fictícias. Os carros com nome real, como Nissan GT-R, Ford Mustang e Toyota Supra, citam marcas das respectivas empresas só para dizer qual é o carro. Este jogo não tem ligação com elas nem usa os logotipos delas.|Stores, streets, WiseTech City and most car brands are fictional. Cars with real names, such as the Nissan GT-R, Ford Mustang and Toyota Supra, mention trademarks of their respective companies only to say which car it is. This game is not affiliated with them and does not use their logos.|Las tiendas, las calles, la Ciudad WiseTech y la mayoría de las marcas de los coches son ficticias. Los coches con nombre real, como Nissan GT-R, Ford Mustang y Toyota Supra, citan marcas de sus respectivas empresas solo para decir qué coche es. Este juego no tiene relación con ellas ni usa sus logotipos.
 Demais sons de motor, turbo, buzina, vento, mar e as músicas do rádio são gerados pelo próprio jogo.|All other engine, turbo, horn, wind and sea sounds, and the radio music, are generated by the game itself.|Los demás sonidos de motor, turbo, claxon, viento y mar, y la música de la radio, los genera el propio juego.
 ~{0}º lugar|Place: {0}|{0}.º lugar
 ~{0} em linha {1}|{0} inline {1}|{0} en línea {1}
@@ -1005,12 +1005,12 @@ Demais sons de motor, turbo, buzina, vento, mar e as músicas do rádio são ger
 ~AutoPeças — bloco {0}|AutoParts: block {0}|AutoPiezas: bloque {0}
 ~AutoPeças Online — {0} itens|AutoParts Online: {0} items|AutoPiezas Online: {0} artículos
 ~AutoPeças Online — {0} item|AutoParts Online: {0} item|AutoPiezas Online: {0} artículo
-~Aurora Modas — {0}|Aurora Fashion: {0}|Aurora Modas: {0}
+~WiseTech Modas — {0}|WiseTech Fashion: {0}|WiseTech Modas: {0}
 ~Oficina do Jorge — pintura {0}|Jorge's Workshop: paint, {0}|Taller de Jorge: pintura, {0}
 ~Oficina do Jorge — reparo ({0})|Jorge's Workshop: repair ({0})|Taller de Jorge: reparación ({0})
 ~Oficina do Jorge — troca de motor: {0}|Jorge's Workshop: engine swap: {0}|Taller de Jorge: cambio de motor: {0}
 ~Oficina do Jorge — {0}|Jorge's Workshop: {0}|Taller de Jorge: {0}
-~Posto Aurora — {0}|Aurora Gas Station: {0}|Gasolinera Aurora: {0}
+~Posto WiseTech — {0}|WiseTech Gas Station: {0}|Gasolinera WiseTech: {0}
 ~Volta {0}|Lap {0}|Vuelta {0}
 ~Esquerda em {0}|Left in {0}|Izquierda en {0}
 ~Direita em {0}|Right in {0}|Derecha en {0}
@@ -1035,7 +1035,7 @@ Reação|Reaction|Reacción
 REAÇÃO|REACTION|REACCIÓN
 Queimou a largada|Jump start|Salida en falso
 Dragódromo|Drag strip|Pista de arrancones
-Dragódromo Nova Aurora|Nova Aurora Drag Strip|Dragódromo Nova Aurora
+Dragódromo da WiseTech|WiseTech Drag Strip|Dragódromo de WiseTech
 Estrada do Dragódromo|Drag Strip Road|Carretera del Dragódromo
 Bateria no fim: entre nos boxes nesta volta|Battery low: pit this lap|Batería baja: entra a boxes en esta vuelta
 Combustível no fim: entre nos boxes nesta volta|Fuel low: pit this lap|Combustible bajo: entra a boxes en esta vuelta
@@ -1319,10 +1319,10 @@ Trocar de carro|Switch car|Cambiar de coche
 Embr.|Clutch|Embr.
 Motor apagado.|Engine off.|Motor apagado.
 e acelere|and accelerate|y acelera
-Carro de exposição. Compre ou faça test-drive na Aurora Motors.|Display car. Buy it or take a test drive at Aurora Motors.|Coche de exposición. Cómpralo o pruébalo en Aurora Motors.
+Carro de exposição. Compre ou faça test-drive na WiseTech Motors.|Display car. Buy it or take a test drive at WiseTech Motors.|Coche de exposición. Cómpralo o pruébalo en WiseTech Motors.
 Reduza para trocar de carro|Slow down to switch cars|Reduce para cambiar de coche
 Câmbio automático. Para trocar as marchas você mesmo, abra Tração e câmbio|Automatic gearbox. To shift by yourself, open Drivetrain and gearbox|Cambio automático. Para cambiar tú mismo, abre Tracción y cambio
-Bem-vindo a Nova Aurora. O GT-R é seu.|Welcome to Nova Aurora. The GT-R is yours.|Bienvenido a Nova Aurora. El GT-R es tuyo.
+Bem-vindo à Cidade WiseTech. O GT-R é seu.|Welcome to WiseTech City. The GT-R is yours.|Bienvenido a la Ciudad WiseTech. El GT-R es tuyo.
 O guincho deixou você no posto|The tow truck left you at the gas station|La grúa te dejó en la gasolinera
 Instalar e sair|Install and leave|Instalar y salir
 Escolhido na tela Tração e câmbio, sem custo|Chosen on the Drivetrain and gearbox screen, at no cost|Se elige en la pantalla Tracción y cambio, sin costo
@@ -1495,7 +1495,7 @@ Força total desde parado, uma marcha só e sem barulho.|Full power from a stand
 Mais força e mais bateria, com mais peso.|More power and more battery, with more weight.|Más fuerza y más batería, con más peso.
 Acelera como poucos carros no mundo. Escolha tração integral para aproveitar.|Accelerates like few cars in the world. Pick all-wheel drive to make the most of it.|Acelera como pocos coches en el mundo. Elige tracción total para aprovecharlo.
 O mais leve de todos. Gira muito e não gosta de pressão demais.|The lightest of all. Revs high and dislikes too much boost.|El más ligero de todos. Gira mucho y no le gusta demasiada presión.
-Concessionária Aurora Motors|Aurora Motors dealership|Concesionario Aurora Motors
+Concessionária WiseTech Motors|WiseTech Motors dealership|Concesionario WiseTech Motors
 Veja, compare, teste, compre e venda sem sair da garagem. O carro novo já chega guardado aqui.|Browse, compare, test, buy and sell without leaving the garage. New cars are delivered straight here.|Mira, compara, prueba, compra y vende sin salir del garaje. El coche nuevo llega guardado aquí.
 Abrir a loja|Open the store|Abrir la tienda
 Na sua garagem|In your garage|En tu garaje
@@ -1557,7 +1557,7 @@ Lilás|Lilac|Lila
 Rosa Choque|Hot Pink|Rosa Fuerte
 Rosa Claro|Light Pink|Rosa Claro
 As motos saíram do jogo. O valor voltou para a sua conta|Motorcycles have left the game. Their value is back in your account|Las motos salieron del juego. El valor volvió a tu cuenta
-Aurora Motors: devolução da moto|Aurora Motors: motorcycle refund|Aurora Motors: devolución de la moto
+WiseTech Motors: devolução da moto|WiseTech Motors: motorcycle refund|WiseTech Motors: devolución de la moto
 Dianteira, traseira ou 4x4; automático, sequencial ou manual. Sem custo.|Front, rear or all-wheel drive; automatic, sequential or manual. Free.|Delantera, trasera o 4x4; automático, secuencial o manual. Sin costo.
 6 marchas de rali, curtas|6-speed rally, short gears|6 marchas de rally, cortas
 Cascalho, de rali|Gravel, rally|Grava, de rally

@@ -117,7 +117,7 @@ export class CityBuilder {
     this.skidFog = { value: new THREE.Vector2(100, 600) };
     // Fica para depois do menu (ver `later`): regiões fora da cidade e marcas de pneu
     this.jobs = [() => { this.regions = buildRegions(this.root, layout.regions, this.materials); }, () => { this.root.add((this.skids = buildSkidMarks(this.skidFog, textureScale() < 1))); }];
-    onProgress(0.4, 'Erguendo prédios de Nova Aurora…');
+    onProgress(0.4, 'Erguendo prédios da Cidade WiseTech…');
     await nextFrame();
     this.buildings = new Buildings(this.root, this.settings);
     this.buildings.build(layout.buildings, this.materials.detail);

@@ -1,5 +1,5 @@
 /**
- * CityLayout — estrutura urbana de NOVA AURORA, gerada de forma determinística.
+ * CityLayout — estrutura urbana da CIDADE WISETECH, gerada de forma determinística.
  *
  * Este módulo produz apenas DADOS (sem Three.js): distritos, vias, relevo,
  * edifícios, props, colisores, vagas de estacionamento e pontos de interesse.
@@ -44,12 +44,12 @@ export const DISTRICTS = {
   ALTO: { name: 'Jardim das Palmeiras', color: '#81b29a', lot: 0x6f9a4c },
   INDUSTRIAL: { name: 'Distrito Industrial', color: '#8d8d8d', lot: 0x77736c },
   EMPRESARIAL: { name: 'Polo Empresarial', color: '#5b8bd6', lot: 0xa3a6aa },
-  PORTO: { name: 'Porto de Nova Aurora', color: '#3d7ea6', lot: 0x7d7a74 },
+  PORTO: { name: 'Porto WiseTech', color: '#3d7ea6', lot: 0x7d7a74 },
   POSTOS: { name: 'Setor de Postos e Oficinas', color: '#c9724b', lot: 0x86827a },
   LAZER: { name: 'Orla e Lazer', color: '#58b368', lot: 0x6aa84f },
   RODOVIA: { name: 'Anel Rodoviário AU-101', color: '#e9c46a' },
-  RURAL: { name: 'Zona Rural de Aurora', color: '#7aa95c' },
-  PRAIA: { name: 'Praia da Aurora', color: '#f2d49b' },
+  RURAL: { name: 'Zona Rural', color: '#7aa95c' },
+  PRAIA: { name: 'Praia WiseTech', color: '#f2d49b' },
 };
 
 /** Distrito de cada quarteirão da grade (i = coluna leste, j = linha sul). */
@@ -67,7 +67,7 @@ export function districtOfCell(i, j) {
 // Nomes de ruas (fictícios). V = ruas norte-sul (x constante); H = leste-oeste (z constante).
 export const STREETS_V = [
   'Rua dos Ipês', 'Rua do Sabiá', 'Rua Carnaúba', 'Rua Jequitibá', 'Rua da Jangada',
-  'Avenida Aurora', 'Rua Maracatu', 'Rua do Farol', 'Rua das Rendeiras', 'Rua Caiçara', 'Avenida do Porto',
+  'Avenida WiseTech', 'Rua Maracatu', 'Rua do Farol', 'Rua das Rendeiras', 'Rua Caiçara', 'Avenida do Porto',
 ];
 export const STREETS_H = [
   'Av. Serra Azul', 'Rua Tupã', 'Rua Cajueiro', 'Rua das Bromélias', 'Rua Ypiranga',
@@ -78,26 +78,26 @@ export const STREETS_H = [
 export const SHOP_NAMES = [
   'PADARIA PÃO DOURADO', 'FARMÁCIA VIDA', 'MERCADINHO BOM PREÇO', 'LANCHONETE DO ZÉ',
   'AÇAÍ TROPICAL', 'BAR DO GERALDO', 'PASTELARIA SOL', 'ÓTICA VISÃO', 'PET SHOP AMIGO',
-  'SORVETERIA GELATO', 'ELETRO NOVA', 'CALÇADOS PASSO', 'PIZZARIA FORNO', 'BANCO AURORA',
+  'SORVETERIA GELATO', 'ELETRO NOVA', 'CALÇADOS PASSO', 'PIZZARIA FORNO', 'BANCO WISETECH',
   'CHURRASCARIA BRASA', 'PAPELARIA ARCO', 'SALÃO BELEZA PURA', 'CAFÉ DA PRAÇA', 'HORTIFRUTI VERDE',
   'LOTÉRICA DA SORTE',
 ];
 export const SPECIAL_SIGNS = {
-  LOJA: 'AURORA MODAS & BARBEARIA',
-  POSTO: 'POSTO AURORA 24H',
+  LOJA: 'WISETECH MODAS & BARBEARIA',
+  POSTO: 'POSTO WISETECH 24H',
   OFICINA: 'OFICINA DO JORGE • TUNING',
-  CONCESSIONARIA: 'AURORA MOTORS • CONCESSIONÁRIA',
+  CONCESSIONARIA: 'WISETECH MOTORS • CONCESSIONÁRIA',
   GARAGEM: 'SUA GARAGEM',
-  ARENA: 'ARENA AURORA',
-  BEMVINDO: 'BEM-VINDO A NOVA AURORA',
-  PORTO: 'PORTO DE NOVA AURORA',
+  ARENA: 'ARENA WISETECH',
+  BEMVINDO: 'BEM-VINDO À CIDADE WISETECH',
+  PORTO: 'PORTO WISETECH',
   RODOVIA: 'RODOVIA AU-101',
   FAZENDA: 'FAZENDA BOA VISTA',
   IGREJA: 'IGREJA MATRIZ',
   TERMINAL: 'TERMINAL CIRCULAR',
-  TRANSPORTADORA: 'TRANSAURORA LOGÍSTICA',
-  AUTODROMO: 'AUTÓDROMO NOVA AURORA', AEROPORTO: 'AEROPORTO DA BAÍA', SERRA: 'SERRA AZUL • MIRANTE', DESERTO: 'DESERTO DAS DUNAS', DRIFT: 'PÁTIO DE DRIFT', DRAGODROMO: 'DRAGÓDROMO NOVA AURORA', ESTACIONA: 'ESTACIONAMENTO',
-  POLICIA: 'POLÍCIA DE NOVA AURORA',
+  TRANSPORTADORA: 'WISETECH LOGÍSTICA',
+  AUTODROMO: 'AUTÓDROMO DA WISETECH', AEROPORTO: 'AEROPORTO DA BAÍA', SERRA: 'SERRA AZUL • MIRANTE', DESERTO: 'DESERTO DAS DUNAS', DRIFT: 'PÁTIO DE DRIFT', DRAGODROMO: 'DRAGÓDROMO DA WISETECH', ESTACIONA: 'ESTACIONAMENTO',
+  POLICIA: 'POLÍCIA DA CIDADE WISETECH',
 };
 
 /** Lista única de textos do atlas (ordem = índice). Usada pelo TextureFactory. */
@@ -391,7 +391,7 @@ export function generateCity(seed = 2025) {
 
       // ----- Casos especiais -----
       if (special === '4,4') {
-        // Praça da Aurora com igreja matriz e chafariz
+        // Praça da Matriz com igreja matriz e chafariz
         L.patches.push({ x0: lx0, z0: lz0, x1: lx1, z1: lz1, y: CITY.CURB + 0.02, color: 0x7fae5a, mat: 'grass' });
         L.patches.push({ x0: r.cx - 3, z0: lz0, x1: r.cx + 3, z1: lz1, y: CITY.CURB + 0.03, color: 0xd9cfbf, mat: 'calcadao' });
         L.patches.push({ x0: lx0, z0: r.cz - 3, x1: lx1, z1: r.cz + 3, y: CITY.CURB + 0.03, color: 0xd9cfbf, mat: 'calcadao' });
@@ -570,7 +570,7 @@ export function generateCity(seed = 2025) {
       if (dist === 'POSTOS') {
         const kind = special === '7,5' || special === '8,3' ? 'posto' : special === '8,5' || special === '9,6' ? 'oficina' : special === '8,4' ? 'concessionaria' : 'comercio';
         if (kind === 'concessionaria') {
-          // Aurora Motors: showroom envidraçado ao fundo e pátio de exposição de frente para a rua
+          // WiseTech Motors: showroom envidraçado ao fundo e pátio de exposição de frente para a rua
           const show = { x: lx1 - 14, z: r.cz, w: 26, d: 56, h: 8, facade: 'office', color: 0xdfe6ec };
           addBuilding({ ...show, front: 'W', tag: 'showroom' });
           L.shops.push({ kind: 'concessionaria', ...show });
@@ -579,7 +579,7 @@ export function generateCity(seed = 2025) {
           L.signs.push({ x: lx0 + 1.5, y: CITY.CURB + 5.2, z: r.cz, w: 6, h: 0.75, rotY: -Math.PI / 2, key: 'CONCESSIONARIA', double: true });
           addBox({ x: lx0 + 1.5, z: r.cz - 2.6, w: 0.3, h: 5.2, d: 0.3, color: 0x555555 });
           addBox({ x: lx0 + 1.5, z: r.cz + 2.6, w: 0.3, h: 5.2, d: 0.3, color: 0x555555 });
-          L.pois.push({ type: 'concessionaria', x: lx0 + 3, z: r.cz + 6, r: 4.5, name: 'Aurora Motors', spawn: { x: roadCenter(8) + 5.2, z: r.cz - 20, heading: Math.PI } });
+          L.pois.push({ type: 'concessionaria', x: lx0 + 3, z: r.cz + 6, r: 4.5, name: 'WiseTech Motors', spawn: { x: roadCenter(8) + 5.2, z: r.cz - 20, heading: Math.PI } });
           // Carros em exposição (trancados: compre ou faça test-drive no balcão)
           const show2 = [['vortice', 0xff9f1c], ['saetta', 0xc1121f], ['falke', 0xe9ecef], ['bisao', 0x1d3557], ['aguia', 0xffd60a], ['kaze', 0x6c757d]];
           show2.forEach(([type, color], k) => {
@@ -592,7 +592,7 @@ export function generateCity(seed = 2025) {
           const px = lx0 + 13, pz = r.cz;
           gasStation(px, pz, 20, 26, CITY.CURB);
           L.patches.push({ x0: lx0, z0: lz0 + 8, x1: lx1 - 21, z1: lz1 - 8, y: CITY.CURB + 0.02, color: 0xffffff, mat: 'posto' });
-          L.pois.push({ type: 'posto', x: px, z: pz, r: 13, name: L.pois.some((p) => p.type === 'posto') ? 'Posto Aurora 2' : 'Posto Aurora' });
+          L.pois.push({ type: 'posto', x: px, z: pz, r: 13, name: L.pois.some((p) => p.type === 'posto') ? 'Posto WiseTech 2' : 'Posto WiseTech' });
           const loja = { x: lx1 - 12, z: pz, w: 16, d: 22, h: 4.5, facade: 'apartment', color: 0xf4f1ea };
           addBuilding(loja);
           signOnFace(loja, 'W', 'POSTO');
@@ -612,7 +612,7 @@ export function generateCity(seed = 2025) {
 
       if (dist === 'LAZER') {
         if (special === '4,8') {
-          // Arena Aurora (estádio)
+          // Arena WiseTech (estádio)
           L.patches.push({ x0: r.cx - 22, z0: r.cz - 14, x1: r.cx + 22, z1: r.cz + 14, y: CITY.CURB + 0.03, color: 0x3f8f3a, mat: 'grass' });
           L.cylinders.push({ x: r.cx, y0: CITY.CURB, z: r.cz, r: 35, h: 17, color: 0xe9ecef, seg: 40, open: true });
           L.cylinders.push({ x: r.cx, y0: CITY.CURB, z: r.cz, r: 34.4, h: 16.8, color: 0x5d6d7e, seg: 40, open: true, inward: true });
@@ -707,8 +707,8 @@ export function generateCity(seed = 2025) {
   addBox({ x: 11, z: -R + 30, y0: 0, w: 0.6, h: 7, d: 0.6, color: 0x777777 });
   L.signs.push({ x: 0, y: 7.5, z: -R + 30, w: 16, h: 2, rotY: Math.PI, key: 'RODOVIA', double: true });
   L.signs.push({ x: -14, y: 4.2, z: -R + 40, w: 9, h: 1.125, rotY: Math.PI, key: 'BEMVINDO', double: true });
-  addBox({ x: -14 - 4.2, z: -R + 40, y0: 0, w: 0.3, h: 4.2, d: 0.3, color: 0x777777 });
-  addBox({ x: -14 + 4.2, z: -R + 40, y0: 0, w: 0.3, h: 4.2, d: 0.3, color: 0x777777 });
+  addBox({ x: -14 - 4.64, z: -R + 40, y0: 0, w: 0.28, h: 4.76, d: 0.3, color: 0x777777 });
+  addBox({ x: -14 + 4.64, z: -R + 40, y0: 0, w: 0.28, h: 4.76, d: 0.3, color: 0x777777 });
 
   // ----- Zona rural: fazenda, plantações e matas -----
   const fx = -760, fz = -320;

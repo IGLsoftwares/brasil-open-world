@@ -53,7 +53,7 @@ export class Dealership {
 
   buy(type, color, method, spot, mods) {
     const spec = VEHICLE_SPECS[type]; if (!spec) return { ok: false, reason: 'Modelo indisponível' };
-    const r = this.wallet.pay(spec.price, `Aurora Motors — ${spec.name}`, method); if (!r.ok) return r;
+    const r = this.wallet.pay(spec.price, `WiseTech Motors — ${spec.name}`, method); if (!r.ok) return r;
     const v = this.game.vehicles.spawn(type, { ...this.freeSpot(spot), color, mods, owned: true, id: `meu-${type}-${Date.now().toString(36)}`, plate: randomPlate(), fuel: spec.fuelCap, dirt: 0 });
     return { ok: true, vehicle: v, method: r.method };
   }
@@ -62,7 +62,7 @@ export class Dealership {
   buyStored(type, color, method) {
     const spec = VEHICLE_SPECS[type]; if (!spec) return { ok: false, reason: 'Modelo indisponível' };
     if (this.game.garage.length >= GARAGE_SLOTS) return { ok: false, reason: `Garagem cheia (${GARAGE_SLOTS} vagas)` };
-    const r = this.wallet.pay(spec.price, `Aurora Motors — ${spec.name}`, method); if (!r.ok) return r;
+    const r = this.wallet.pay(spec.price, `WiseTech Motors — ${spec.name}`, method); if (!r.ok) return r;
     const d = storedCar([, `meu-${type}-${Date.now().toString(36)}`, type, color]); this.game.garage.push(d);
     return { ok: true, data: d, method: r.method };
   }

@@ -16,8 +16,9 @@ export class Wallet {
     this.cash = data?.cash ?? START_CASH;
     this.bank = data?.bank ?? START_BANK;
     this.free = !!data?.free; // modo Livre: dinheiro ilimitado
-    this.history = data?.history ?? [
-      { t: Date.now(), desc: 'Saldo inicial — bem-vindo a Nova Aurora', amount: START_BANK, account: 'banco' },
+    // extrato de partidas antigas: os nomes "Aurora" viraram WiseTech na 0.14.3
+    this.history = data?.history?.map((h) => (/Aurora/.test(h.desc) ? { ...h, desc: h.desc.replace('a Nova Aurora', 'à Cidade WiseTech').replace('Aurora', 'WiseTech') } : h)) ?? [
+      { t: Date.now(), desc: 'Saldo inicial — bem-vindo à Cidade WiseTech', amount: START_BANK, account: 'banco' },
     ];
   }
 

@@ -18,7 +18,7 @@ o jogo não simula jogadores falsos. O modo offline continuará funcionando sem 
 |---|---|
 | Gateway WebSocket (`ws`) | conexões, autenticação por token, limite de taxa |
 | Serviço de contas | cadastro/login, identidade do jogador, sessões (JWT curto + refresh) |
-| Salas (instâncias) | até N jogadores por instância de Nova Aurora; matchmaking por região |
+| Salas (instâncias) | até N jogadores por instância da Cidade WiseTech; matchmaking por região |
 | Simulação | laço a 20–30 Hz por sala: aplica entradas, física simplificada, interesse por área |
 | Persistência | PostgreSQL (contas, economia, veículos, propriedades) + Redis (estado quente das salas) |
 

@@ -1,5 +1,5 @@
 /**
- * CityLights — a noite de Nova Aurora em poucas chamadas de desenho:
+ * CityLights — a noite da Cidade WiseTech em poucas chamadas de desenho:
  *  - halo de luz em cada poste e letreiro (faz o papel do bloom nos aparelhos simples);
  *  - risco de luz no asfalto, no ponto exato em que a rua refletiria aquela lâmpada (quando não há reflexo planar);
  *  - letreiros de neon verticais nas fachadas e contorno iluminado no topo das torres.

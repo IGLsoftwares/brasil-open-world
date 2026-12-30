@@ -1,5 +1,5 @@
 /**
- * DealerUI — salão da Aurora Motors: cada modelo gira em 360° no salão, com ficha medida na física
+ * DealerUI — salão da WiseTech Motors: cada modelo gira em 360° no salão, com ficha medida na física
  * do jogo, comparação de até três carros, test-drive, compra e venda. Também serve à Exposição do
  * menu principal (sem compra).
  */
@@ -32,11 +32,11 @@ export class DealerUI {
       input: { color: (x, a, f) => { this.st.color = parseInt(x.slice(1), 16); this.st.tint = true; g.showroom.v.setColor(this.st.color); if (f) this.p.refresh(); } },
     }); g.fitStage(this.p); return this.p;
   }
-  _make() { const v = new Vehicle(VEHICLE_SPECS[this.st.id], { x: 0, z: 0, heading: 0, color: this.st.color, plate: 'AURORA', dirt: 0 }); v.isExpo = true; this.temp = v; return v; }
+  _make() { const v = new Vehicle(VEHICLE_SPECS[this.st.id], { x: 0, z: 0, heading: 0, color: this.st.color, plate: 'WISETECH', dirt: 0 }); v.isExpo = true; this.temp = v; return v; }
   pick(id) { this.st.id = id; if (!this.st.tint) this.st.color = VEHICLE_SPECS[id].color ?? this.st.color; /* cor de fábrica até o jogador escolher outra */ const g = this.g; g.showroom.setVehicle(this._make(), true); g.showroom.view('geral'); g.syncStage(); this.p.refresh(); }
 
   html() {
-    const s = this.st, g = this.g, o = this.o, w = g.wallet; const top = sign(o.expo ? 'Exposição' : 'Aurora Motors', o.garage ? 'Na sua garagem' : '', o.expo ? '' : `<span class="money" data-raw>${w.free ? T('Livre') : money(w.total)}</span>`), tabs = [['comprar', o.expo ? 'Modelos' : 'Comprar'], ['comparar', `Comparar (${s.cmp.length})`], ...(o.expo ? [] : [['vender', 'Vender']])];
+    const s = this.st, g = this.g, o = this.o, w = g.wallet; const top = sign(o.expo ? 'Exposição' : 'WiseTech Motors', o.garage ? 'Na sua garagem' : '', o.expo ? '' : `<span class="money" data-raw>${w.free ? T('Livre') : money(w.total)}</span>`), tabs = [['comprar', o.expo ? 'Modelos' : 'Comprar'], ['comparar', `Comparar (${s.cmp.length})`], ...(o.expo ? [] : [['vender', 'Vender']])];
     return `${top}<div class="tabs">${o.garage ? '<button data-act="back">‹ Garagem</button>' : ''}${tabs.map(([k, l]) => `<button data-act="tab:${k}" class="${s.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div><div class="pad">${this[`t_${s.tab}`]()}</div>`;
   }
   t_comprar() {

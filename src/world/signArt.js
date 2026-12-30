@@ -35,7 +35,7 @@ export const ART = {
     line(g, 'EM PARCERIA COM A', 128, 332, 22, WHITE, { weight: 700 }); line(g, 'WISETECH', 128, 370, 42, YEL, { max: 226 });
   } },
   DRAG_POSTER: { x: 768, y: 2048, w: 256, h: 384, glow: 0.22, draw(g) {
-    g.fillStyle = INK; g.fillRect(0, 0, 256, 384); line(g, 'DRAGÓDROMO', 128, 52, 48, WHITE, { max: 226 }); line(g, 'NOVA AURORA', 128, 82, 28, YEL, { weight: 700 });
+    g.fillStyle = INK; g.fillRect(0, 0, 256, 384); line(g, 'DRAGÓDROMO', 128, 52, 48, WHITE, { max: 226 }); line(g, 'WISETECH', 128, 82, 28, YEL, { weight: 700 });
     ['#ffb52b', '#ffb52b', '#ffb52b', '#3ddc6a'].forEach((c, i) => { for (const s of [-1, 1]) { g.fillStyle = c; g.beginPath(); g.arc(128 + s * 26, 112 + i * 34, 13, 0, 7); g.fill(); } }); g.fillStyle = '#5a6165'; g.fillRect(126, 96, 4, 136);
     line(g, '402 m', 128, 286, 58, WHITE); g.fillStyle = YEL; g.fillRect(0, 306, 256, 78); line(g, 'UMA CRIAÇÃO DE', 128, 330, 22, INK, { weight: 700 }); line(g, 'LUAN + WISETECH', 128, 366, 38, INK, { max: 230 });
   } },

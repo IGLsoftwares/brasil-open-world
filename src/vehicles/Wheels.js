@@ -10,13 +10,13 @@ function spoke(G, a, r0, r1, w0, w1, x0, x1, dep, col, twist = 0, n = 4) {
 }
 
 const MARK = [null, [0.72, 0.72, 0.7, 0.6, 0], [0.8, 0.52, 0.015, 0.6, 0], [0.55, 0.012, 0.012, 0.6, 0], [0.72, 0.72, 0.7, 0.6, 0]];
-const FONT = { A: '69F99', U: '99996', R: 'E9E99', O: '69996', S: '7861E', P: 'E9E88', T: 'F6666', C: '78887' }; // letras 4×5, uma linha por dígito hexadecimal
+const FONT = { A: '69F99', U: '99996', R: 'E9E99', O: '69996', S: '7861E', P: 'E9E88', T: 'F6666', C: '78887', W: '99FF9', I: 'E444E', E: 'F8E8F', H: '99F99' }; // letras 4×5, uma linha por dígito hexadecimal
 /** Faixa colorida ou letras em relevo no flanco do pneu (lado de fora). */
 export function tireMark(G, id, hw, r0, r1, rT, xT, q) {
   const col = MARK[id]; if (!col) return; const X = (r) => lerp(hw, xT, (r - lerp(r0, r1, 0.45)) / (rT - lerp(r0, r1, 0.45))) + 0.0022;
   if (id < 4) { const a = lerp(r0, r1, 0.62), b = lerp(r0, r1, 0.76); G.lathe(0, 0, 0, [[X(b), b], [X(a), a]], q === 2 ? 40 : 24, K.tire, { col }); return; }
   const a = lerp(r0, r1, 0.5), b = lerp(r0, r1, 0.8), px = (b - a) / 5, da = (px * 1.05) / ((a + b) / 2);
-  [['AURORA', 0], ['SPORT', PI]].forEach(([w, off]) => [...w].forEach((ch, k) => { const c0 = off - ((k - w.length / 2) * 5 + 0.5) * da; [...FONT[ch]].forEach((h, row) => { const v = parseInt(h, 16); for (let c = 0; c < 4; c++) { if (!(v & (8 >> c))) continue; let e = c; if (q < 2) while (e < 3 && v & (4 >> e)) e++; const t0 = c0 - c * da, t1 = c0 - (e + 1) * da, ra = b - row * px, rb = ra - px; G.grid(1, 1, (i, j) => { const t = i ? t1 : t0, r = j ? rb : ra; return [X(r), r * Math.cos(t), r * Math.sin(t)]; }, K.tire, { col, ref: [0, 0, 0] }); c = e; } }); }));
+  [['WISETECH', 0], ['SPORT', PI]].forEach(([w, off]) => [...w].forEach((ch, k) => { const c0 = off - ((k - w.length / 2) * 5 + 0.5) * da; [...FONT[ch]].forEach((h, row) => { const v = parseInt(h, 16); for (let c = 0; c < 4; c++) { if (!(v & (8 >> c))) continue; let e = c; if (q < 2) while (e < 3 && v & (4 >> e)) e++; const t0 = c0 - c * da, t1 = c0 - (e + 1) * da, ra = b - row * px, rb = ra - px; G.grid(1, 1, (i, j) => { const t = i ? t1 : t0, r = j ? rb : ra; return [X(r), r * Math.cos(t), r * Math.sin(t)]; }, K.tire, { col, ref: [0, 0, 0] }); c = e; } }); }));
 }
 
 export function buildWheel(R, width, style, inc = 0, q = 2, concept = null, mark = 0) {

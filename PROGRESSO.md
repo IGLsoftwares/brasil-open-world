@@ -5,8 +5,8 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.14.2 · **Última atualização:** 30/12/2026
-**Situação:** 0.14.2 publicada, esperando o teste do autor. Fila, na ordem: controles de acelerador, freio, marcha, launch e freio de mão (0.14.3); autódromo mais iluminado, com mais uma reta e mais curvas (0.14.4); mapa maior, com rodovia, prefeitura, hospital, praça e rotatória (0.15). Os carros de arquivo do repositório 3D-Models aguardam o autor baixar os modelos. Montana e L200 saíram da fila a pedido do autor; o Uno voltou, também a pedido, no lugar do Pópi Turbo.
+**Versão:** 0.14.3 · **Última atualização:** 30/12/2026
+**Situação:** 0.14.3 publicada, esperando o teste do autor. Fila, na ordem: controles de acelerador, freio, marcha, launch e freio de mão (0.14.4); autódromo mais iluminado, com mais retas e mais curvas (0.14.5); mapa maior, com rodovia, prefeitura, hospital, praça, rotatória e a Mansão da WiseTech (0.15; as referências "Guris da WiseTech" e "Guris da FBN" ficam só na mansão). Os carros de arquivo do repositório 3D-Models aguardam o autor baixar os modelos. Montana e L200 saíram da fila a pedido do autor; o Uno voltou, também a pedido, no lugar do Pópi Turbo.
 
 ## Regras do trabalho (pedidas pelo autor)
 
@@ -36,6 +36,22 @@
 
 O código fica em `IGLsoftwares/brasil-open-world` (GitHub) e o projeto `brasil-open-world` da Vercel está ligado a ele: cada envio à `main` atualiza o site.
 O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `public`.
+
+## O que mudou na 0.14.3 — "Aurora" virou WiseTech
+
+O autor pediu o nome **Autódromo da WiseTech** e liberou a troca dos outros nomes "Aurora".
+
+| Antes | Agora |
+|---|---|
+| Nova Aurora (a cidade) | Cidade WiseTech |
+| Autódromo e Dragódromo Nova Aurora | Autódromo e Dragódromo da WiseTech |
+| Aurora Motors, Posto Aurora, Aurora Modas, Banco Aurora, Arena Aurora | WiseTech Motors, Posto WiseTech, WiseTech Modas, Banco WiseTech, Arena WiseTech |
+| Avenida Aurora, Praia da Aurora, Porto de Nova Aurora | Avenida WiseTech, Praia WiseTech, Porto WiseTech |
+| Aurora FM, TransAurora | WiseTech FM, WiseTech Logística |
+| Aurora Sedã 2.0 e Aurora Presidente V6 | WiseTech Sedã 2.0 e WiseTech Presidente V6 |
+
+A faixa azul da placa dos carros traz "BRASIL". Os textos estão nas três línguas. Os ids internos (`aurora`, `presidente` e outros) não mudaram, então as partidas salvas abrem normalmente, e o extrato antigo aparece com os nomes novos.
+**Corrigido junto:** os postes das placas de entrada (autódromo, dragódromo, serra, deserto, aeroporto) cobriam a primeira e a última letra.
 
 ## O que mudou na 0.14.2 — assinatura do autor no jogo
 

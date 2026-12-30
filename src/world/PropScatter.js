@@ -151,7 +151,7 @@ export class PropScatter {
             L.bush.push(bush);
           }
         }
-        // pontos de ônibus nas avenidas principais (Av. Aurora e Av. Brasil Novo)
+        // pontos de ônibus nas avenidas principais (Av. WiseTech e Av. Brasil Novo)
         if (i === 4 || i === 5) {
           if (j % 3 === 1) L.shelter.push({ x: i === 4 ? r.x1 - 1.9 : r.x0 + 1.9, y, z: r.cz, rot: i === 4 ? -Math.PI / 2 : Math.PI / 2 });
         }

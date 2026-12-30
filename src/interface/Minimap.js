@@ -36,7 +36,7 @@ export class MapRenderer {
   drawLabels(g, toC, scale) {
     g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; const put = (t, x, y, size, col, w = 700) => { g.font = `${w} ${size}px ${F}`; g.lineWidth = Math.max(3, size * 0.24); g.strokeStyle = 'rgba(12,14,15,.78)'; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); }, k = Math.max(0.75, Math.min(1.5, scale * 0.9)), cells = {};
     for (let i = 0; i < CITY.N; i++) for (let j = 0; j < CITY.N; j++) { const q = districtOfCell(i, j), r = cellRect(i, j), c = cells[q] || (cells[q] = [0, 0, 0]); c[0] += r.cx; c[1] += r.cz; c[2]++; } for (const q in cells) { const [x, y] = toC(cells[q][0] / cells[q][2], cells[q][1] / cells[q][2]); put(DISTRICTS[q].name, x, y, 19 * k, '#fff'); }
-    for (const [t, x, z] of [['Anel Rodoviário AU-101', 0, -CITY.RING - 26], ['Praia da Aurora', -250, CITY.COAST_Z + 42], ['Oceano Atlântico', -40, CITY.COAST_Z + 260], ...(this.layout.regions?.labels || [])]) { const [a, b] = toC(x, z); put(T(t), a, b, 16 * k, '#ffe08a', 600); }
+    for (const [t, x, z] of [['Anel Rodoviário AU-101', 0, -CITY.RING - 26], ['Praia WiseTech', -250, CITY.COAST_Z + 42], ['Oceano Atlântico', -40, CITY.COAST_Z + 260], ...(this.layout.regions?.labels || [])]) { const [a, b] = toC(x, z); put(T(t), a, b, 16 * k, '#ffe08a', 600); }
     if (scale > 1.05) for (let i = 0; i <= CITY.N; i++) { const [x, y] = toC(roadCenter(i), -CITY.MAX - 34); g.save(); g.translate(x, y); g.rotate(-Math.PI / 2); put(STREETS_V[i], 0, 0, 12.5, '#dfe2df', 600); g.restore(); const [u, w] = toC(-CITY.MAX - 66, roadCenter(i)); put(STREETS_H[i], u, w, 12.5, '#dfe2df', 600); }
   }
 }

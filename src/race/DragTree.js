@@ -25,5 +25,5 @@ export class DragTree {
   set(side, on) { let ch = false; for (let i = 0; i < 7; i++) { const k = side * 7 + i, v = !!on[i]; if (this.state[k] === v) continue; this.state[k] = v; ch = true; this.col.set(v ? ON[i] : OFF); if (v) this.col.multiplyScalar(2.6); this.lamps.setColorAt(k, this.col); } if (ch) this.lamps.instanceColor.needsUpdate = true; }
   /** Escreve no painel de uma raia: título, tempo e velocidade. */
   board(side, title, big, small = '', win = false) { const { g, t } = this.boards[side]; g.fillStyle = '#07090a'; g.fillRect(0, 0, 512, 192); g.fillStyle = win ? '#27ff6a' : '#ffb62e'; g.textAlign = 'center'; g.textBaseline = 'middle'; const f = '"Barlow Condensed", "Arial Narrow", sans-serif'; g.font = `600 34px ${f}`; g.fillText(title, 256, 26); g.font = `800 98px ${f}`; g.fillText(big, 256, 96, 490); g.font = `700 40px ${f}`; g.fillText(small, 256, 166, 490); t.needsUpdate = true; }
-  idle() { for (const s of [0, 1]) { this.set(s, []); this.board(s, 'NOVA AURORA', '-.---', '402 m'); } }
+  idle() { for (const s of [0, 1]) { this.set(s, []); this.board(s, 'WISETECH', '-.---', '402 m'); } }
 }

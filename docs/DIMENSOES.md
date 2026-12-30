@@ -241,3 +241,15 @@ Referência: [Competition Plus](https://competitionplus.com/pro-mod-drag-racing-
 | Peso | 1.285 kg | 1.285 kg |
 
 Real: medidas da [Wikidata](https://www.wikidata.org/wiki/Q24574668), que é escrita por voluntários (a ficha oficial de homologação não foi achada), e motor da [AMG Customer Racing](https://customerracing.mercedes-amg.com/en/vehicles/mercedes-amg-gt3.html). Não foi confirmado onde sai o escape; no jogo ele sai na soleira, antes da roda traseira.
+
+### Mercedes-AMG One
+
+| | No jogo | Carro real |
+|---|---|---|
+| Comprimento | 4.756 | 4.756 |
+| Largura | 2.010 | 2.010 |
+| Altura | 1.261 | 1.261 |
+| Entre-eixos | 2.720 | 2.720 |
+| Peso | 1.695 kg | 1.695 kg |
+
+Real: [Mercedes-AMG](https://www.mercedes-amg.com/en/amg-one) e [auto motor und sport](https://www.auto-motor-und-sport.de/fahrbericht/mercedes-amg-one-1-063-ps-treffen-auf-1-695-kg/technische-daten/).

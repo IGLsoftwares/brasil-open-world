@@ -290,10 +290,10 @@ export function interior(G, f, sh, spec, hi) {
     G.door.grid(8, 1, (i, j) => { const z = lerp(f.zDR, f.zDF, i / 8); return [j ? xi(z, yb) : f.xSide(z, yb) - 0.003, yb, z]; }, K.paint, { ref: [wI(mz), 5, mz] }); G.door.grid(8, 1, (i, j) => { const z = lerp(f.zDR, f.zDF, i / 8), y = f.top(z) - 0.012; return [j ? xi(z, y) - 0.004 : f.xSide(z, y) - 0.004, y + 0.003, z]; }, K.trim, { ref: [wI(mz), -5, mz] });
   }
   if (hi) { wall(G.door, 1, f.zDR, f.zDF); wall(B, -1, f.zDR, f.zDF); wall(B, 1, zB, f.zDR); wall(B, -1, zB, f.zDR); } else { wall(B, 1, zB, zF); wall(B, -1, zB, zF); }
-  B.grid(2, 1, (i, j) => [lerp(-1, 1, i / 2) * (f.halfW(zF) - 0.02), j ? cowl - 0.02 : y0, zF], K.trim, inn); B.grid(12, 1, (i, j) => { const x = lerp(-1, 1, i / 12) * wI(zB); return [x, j ? skin(x, zB) : y0, zB]; }, K.interior, inn);
+  B.grid(2, 1, (i, j) => [lerp(-1, 1, i / 2) * (f.wallW ?? f.halfW(zF) - 0.02), j ? cowl - 0.02 : y0, zF], K.trim, inn); B.grid(12, 1, (i, j) => { const x = lerp(-1, 1, i / 12) * wI(zB); return [x, j ? skin(x, zB) : y0, zB]; }, K.interior, inn);
   // painel: seção curva extrudada
   const dw = wI(f.zWS) - 0.01, dz = seatZ + 0.78, sec = [[0.3, 0.012], [0.1, 0.03], [0.0, 0.012], [-0.035, -0.045], [0.0, -0.11], [-0.01, -0.24], [0.12, -0.32]];
-  B.grid(8, sec.length - 1, (i, j) => { const x = lerp(-dw, dw, i / 8); return [x, cowl - 0.035 + sec[j][1] + (x > dx - 0.24 && x < dx + 0.24 ? 0.0 : -0.01), dz + sec[j][0] + 0.05 * (x / dw) ** 2]; }, K.interior, { ref: [0, cowl - 0.2, dz + 0.3] });
+  B.grid(8, sec.length - 1, (i, j) => { const x = lerp(-dw, dw, i / 8); return [x, cowl - 0.035 + sec[j][1] + (x > dx - 0.24 && x < dx + 0.24 ? 0.0 : -0.01), Math.min(dz + sec[j][0] + 0.05 * (x / dw) ** 2, f.dashZ ? f.dashZ(x) : 9)]; /* dashZ: o painel termina antes da base do para-brisa */ }, K.interior, { ref: [0, cowl - 0.2, dz + 0.3] });
   // quadro de instrumentos e tela central (em todos os níveis: são lidos em primeira pessoa)
   const cy = cowl - 0.035; B.rbox(dx, cy + 0.035, dz + 0.045, 0.36, 0.1, 0.13, 0.04, K.interior); f.cluster = [dx, cy + 0.034, dz - 0.034]; B.rbox(0, cy + 0.0, dz - 0.012, 0.25, 0.15, 0.025, 0.01, K.gloss, { seg: 1, rot: [-0.12, 0, 0] }); f.screen = [0, cy + 0.0, dz - 0.027];
   if (!hi) { for (const x of [dx, -dx]) { B.rbox(x, cush - 0.07, seatZ, 0.48, 0.15, 0.5, 0.05, K.interior, { seg: 1 }); B.rbox(x, cush + 0.27, seatZ - 0.3, 0.46, 0.62, 0.12, 0.05, K.interior, { seg: 1, rot: [-0.25, 0, 0] }); } return; }

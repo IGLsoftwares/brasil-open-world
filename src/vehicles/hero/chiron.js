@@ -38,7 +38,7 @@ const CLINE = [[-0.690, 0.900], [-0.752, 0.862], [-0.815, 0.780], [-0.848, 0.640
 export const chiron = {
   midEngine: true, glassBay: false,
   crease: { t: { 1: 0.5, 5: 0.30, 7: 0.30 }, s: { 3: 0.20, 20: 0.30 } },
-  arch: 0.392, cowlZ: 0.930, deckZ: -1.24, bayZ: -0.84, beltY: 0.866, sillY: 0.112, xF: 0.83, xR: 0.835, lowR: 0.27, tipR: 0.048, deckW: 0.62,
+  arch: 0.392, archTop: true, dashIn: true, cowlZ: 0.930, deckZ: -1.24, bayZ: -0.84, beltY: 0.866, sillY: 0.112, xF: 0.83, xR: 0.835, lowR: 0.27, tipR: 0.048, deckW: 0.62,
   side: { z0: 1.67, z1: -1.75 }, door: { z0: 0.80, z1: -0.525, y: 0.215 }, roofPeak: [0.42, 1.206],
   cabS: { A0: 2.62, A1: 3.22, B0: 6.5, C0: 7.32, C1: 9.32, roofA: 3.02, roofC: 9.02 },
   wheel: { id: 'chiron', rim: 0.762, spokes: 5, fork: 0.33, arm: 0.62, dish: 0.030, disc: 0.88, inset: 0.022, rear: [1.24, 1.046], face0: [0.42, 0.425, 0.44, 0.26, 1], edge0: [0.05, 0.052, 0.058, 0.38, 0.85] },

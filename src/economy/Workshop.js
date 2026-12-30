@@ -43,7 +43,7 @@ export function optionsFor(spec, key) {
   if (key === 'induction') o = o.filter((x) => x.id !== (spec.induction || 'na'));
   return o;
 }
-const REAR_ENGINE = ['midus', 'rearcoupe', 'carrera', 'gt3rs', 'p1', 'chiron', 'huracan'];
+const REAR_ENGINE = ['midus', 'rearcoupe', 'carrera', 'gt3rs', 'p1', 'chiron', 'amgone', 'huracan'];
 /** Opções visuais que mudam alguma coisa neste carro: tira as que repetem o que ele já traz de fábrica. */
 const DUAL = ['popit', 'trilha', 'faisca', 'bisao', 'bisao69', 'aguia', 'kazek', 'rotor', 'kaze', 'falke'];
 export function visualOptions(spec, key, mods = {}) {

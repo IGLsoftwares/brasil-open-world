@@ -34,7 +34,7 @@ const CABIN = cabin(F, [
 export const p1 = {
   midEngine: true, glassBay: false, roofK: K.gloss, pillarK: K.gloss, pillarC: K.gloss,
   crease: { t: { 1: 0.5, 4: 0.35, 7: 0.25 }, s: { 3: 0.25, 20: 0.35 } },
-  arch: 0.374, cowlZ: 1.000, deckZ: -1.20, bayZ: -0.80, beltY: 0.838, sillY: 0.100, xF: 0.80, xR: 0.82, lowR: 0.24, tipR: 0.075, deckW: 0.60,
+  arch: 0.374, archTop: true, dashIn: true, cowlZ: 1.000, deckZ: -1.20, bayZ: -0.80, beltY: 0.838, sillY: 0.100, xF: 0.80, xR: 0.82, lowR: 0.24, tipR: 0.075, deckW: 0.60,
   side: { z0: 1.65, z1: -1.65 }, door: { z0: 0.84, z1: -0.46, y: 0.200 }, roofPeak: [0.42, 1.176],
   cabS: { A0: 2.62, A1: 3.22, B0: 6.5, C0: 7.75, C1: 9.32, roofA: 3.02, roofC: 9.02 },
   wheel: { id: 'p1', rim: 0.752, spokes: 10, fork: 0.022, arm: 0.95, dish: 0.045, disc: 0.86, inset: 0.022, rear: [1.18, 1.060], face0: [0.30, 0.305, 0.32, 0.28, 1], edge0: [0.10, 0.102, 0.108, 0.38, 0.9] },

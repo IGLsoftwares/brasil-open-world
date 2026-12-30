@@ -3,7 +3,7 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.12.7 · **Última atualização:** 30/12/2026
+**Versão:** 0.12.8 · **Última atualização:** 30/12/2026
 **Situação:** 0.12 em andamento, uma parte por versão (ver "O que mudou na 0.12"). Os carros do repositório 3D-Models continuam entrando um a um. Uno, Montana e L200 saíram da fila a pedido do autor.
 
 ## Regras do trabalho (pedidas pelo autor)
@@ -49,7 +49,20 @@ Pedido do autor em 30/12/2026: mais tunagem, motores e câmbios; concessionária
 | 0.12.5 | Bugatti Chiron Super Sport | pronta, em teste pelo autor |
 | 0.12.6 | Bisão Arrancada, o carro de arrancada | pronta, em teste pelo autor |
 | 0.12.7 | Mercedes-AMG GT3 | pronta, em teste pelo autor |
-| 0.12.8 em diante | Mercedes-AMG One, modelado em código com as medidas reais | a fazer |
+| 0.12.8 | Mercedes-AMG One e acertos no P1 e no Chiron | pronta, em teste pelo autor |
+| 0.12.9 em diante | Carros de arquivo (GT40, BMW M8, BMW M5, Supra e Challenger) | aguardam o autor baixar os modelos |
+
+### 0.12.8
+
+**Mercedes-AMG One** (`hero/amgone.js`), hipercarro híbrido de motor central, desenhado do zero em curvas.
+**O que tem de próprio:** boca larga com lâmina atravessada, faróis finos, saídas de ar no capô e sobre as rodas, cintura estreita, entrada de ar grande antes da roda traseira, tomada de ar no teto, barbatana do teto à cauda, asa de dois estágios, três losangos de luz de cada lado, escape grande no centro com dois menores embaixo e difusor.
+**Como anda:** V6 1.6 turbo e quatro motores elétricos somando 1.063 cv, tração nas quatro, 7 marchas, giro até 11 mil. Máxima de 346 km/h na física do jogo. O 0 a 100 dá 2,4 s; o real faz em 2,9 s.
+**Onde está:** guardado na garagem (partida nova e partida antiga, uma vez só) e na concessionária, em Superesportivos.
+
+**Correção em carros já publicados (P1 e Chiron):** a borda pintada do arco da roda da frente passava por cima do capô e a ponta do painel interno saía para fora, na base do para-brisa. A forma dos carros não mudou. A correção vale só para as fichas com `archTop` e `dashIn`.
+
+**Conferido:** 192 montagens da oficina sem erro de desenho; robô da aba Visual; loja, garagem, oficina e menu principal sem travar; comprar, dirigir, salvar e voltar; provas de 402 m (9,41 s) e 804 m (14,48 s); física (0 suspeitos); celular deitado. 675 malhas de nove carros iguais às da versão anterior.
+**Não testado:** aparelhos reais.
 
 ### 0.12.7
 

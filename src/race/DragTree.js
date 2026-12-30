@@ -1,6 +1,6 @@
 /**
  * DragTree — objetos vivos do dragódromo: o semáforo de largada ("árvore de Natal") entre as raias e os
- * dois painéis de tempo depois da chegada. Quem decide o que acende é DragRace; aqui só se desenha.
+ * dois painéis de tempo depois da chegada dos 402 m, repetidos depois dos 804 m. Quem decide o que acende é DragRace; aqui só se desenha.
  */
 import * as THREE from 'three';
 import { DRAG } from '../world/Regions.js';
@@ -18,8 +18,8 @@ export class DragTree {
     this.lamps = new THREE.InstancedMesh(new THREE.SphereGeometry(0.105, 10, 7), new THREE.MeshBasicMaterial({ toneMapped: false }), 14); const M = new THREE.Matrix4(); this.col = new THREE.Color(); this.state = [];
     for (let s = 0; s < 2; s++) for (let i = 0; i < 7; i++) { const small = i < 2 ? 0.62 : 1; M.makeScale(0.5 * small, small, small); M.setPosition(-0.1, HEIGHTS[i], s ? 0.2 : -0.2); this.lamps.setMatrixAt(s * 7 + i, M); this.lamps.setColorAt(s * 7 + i, this.col.set(OFF)); } this.lamps.computeBoundingSphere(); this.lamps.userData.cull = { far: 40 }; /* as luzes da largada aparecem de longe */ G.add(this.lamps);
     // painéis de tempo num pórtico depois da chegada
-    const px = DRAG.board - DRAG.tree; for (const z of [-9.6, 9.6]) box(0.5, 8.4, 0.5, px, 4.2, z); box(0.6, 0.6, 19.7, px, 8.5, 0);
-    this.boards = [-1, 1].map((s) => { const c = document.createElement('canvas'); c.width = 512; c.height = 192; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const m = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 3.15), new THREE.MeshBasicMaterial({ map: t, toneMapped: false })); m.rotation.y = -Math.PI / 2; m.position.set(px - 0.34, 6.6, s * DRAG.lane * 1.12); G.add(m); box(0.3, 3.4, 8.7, px, 6.6, s * DRAG.lane * 1.12); return { c, t, g: c.getContext('2d') }; }); this.idle();
+    const PX = [DRAG.board, DRAG.board2].map((x) => x - DRAG.tree); for (const px of PX) { for (const z of [-9.6, 9.6]) box(0.5, 8.4, 0.5, px, 4.2, z); box(0.6, 0.6, 19.7, px, 8.5, 0); }
+    this.boards = [-1, 1].map((s) => { const c = document.createElement('canvas'); c.width = 512; c.height = 192; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; const mat = new THREE.MeshBasicMaterial({ map: t, toneMapped: false }); for (const px of PX) { const m = new THREE.Mesh(new THREE.PlaneGeometry(8.4, 3.15), mat); m.rotation.y = -Math.PI / 2; m.position.set(px - 0.34, 6.6, s * DRAG.lane * 1.12); G.add(m); box(0.3, 3.4, 8.7, px, 6.6, s * DRAG.lane * 1.12); } return { c, t, g: c.getContext('2d') }; }); this.idle();
   }
   /** Acende as lâmpadas de uma raia. side: 0 = esquerda, 1 = direita; on: 7 valores verdadeiros/falsos. */
   set(side, on) { let ch = false; for (let i = 0; i < 7; i++) { const k = side * 7 + i, v = !!on[i]; if (this.state[k] === v) continue; this.state[k] = v; ch = true; this.col.set(v ? ON[i] : OFF); if (v) this.col.multiplyScalar(2.6); this.lamps.setColorAt(k, this.col); } if (ch) this.lamps.instanceColor.needsUpdate = true; }

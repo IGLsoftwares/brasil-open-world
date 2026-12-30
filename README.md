@@ -3,7 +3,7 @@
 Jogo 3D de carros para navegador, em **Nova Aurora**, uma cidade brasileira fictícia: corridas de rua, arrancadas, drift e personalização. A cidade é o cenário. HTML5, CSS3, JavaScript em módulos ES e
 Three.js (WebGL 2). Roda em computador e celular.
 
-**Versão 0.12.1.** O andamento das etapas de realismo está em [PROGRESSO.md](PROGRESSO.md). A seção "O que ainda não existe" diz o que falta do plano.
+**Versão 0.12.2.** O andamento das etapas de realismo está em [PROGRESSO.md](PROGRESSO.md). A seção "O que ainda não existe" diz o que falta do plano.
 
 ## Como executar
 
@@ -80,7 +80,7 @@ na Base da Polícia, na Av. Brasil Novo, ela sai com 40% de desconto. No modo Li
 **Mundo.** Cidade de 10 × 10 quarteirões, à noite por padrão, com janelas acesas, letreiros, neon e postes; pouco trânsito e semáforos. Em volta: serra com túnel e mirante, deserto,
 praia, ponte, autódromo, pista de pouso, porto e zona rural. Chuva e neblina. Em Configurações → Mundo dá para voltar ao ciclo de dia e noite ou jogar sempre de dia. Não há pedestres.
 
-**17 provas:** circuito, sprint, arrancada de rua (até quatro carros lado a lado), contra o relógio, rali e drift, mais o **dragódromo** (402 m e 201 m, com semáforo, tempo de reação e
+**18 provas:** circuito, sprint, arrancada de rua (até quatro carros lado a lado), contra o relógio, rali e drift, mais o **dragódromo** (201, 402 e 804 m, com semáforo, tempo de reação e
 parciais) e o **endurance** (6 h e 12 h em 6 e 12 minutos, com combustível, desgaste e parada nos boxes), com adversários que dirigem carros de verdade na mesma física.
 Os rivais demoram a reagir na largada, escolhem o lado para passar e às vezes erram a freada. Atrás de outro carro há vácuo. Com câmbio manual ou sequencial, o jogo diz se a troca foi cedo, tarde ou perfeita.
 

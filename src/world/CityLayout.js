@@ -11,7 +11,7 @@
  * Ao sul fica o mar (orla e porto); ao redor, o Anel Rodoviário AU-101 e a zona rural.
  */
 import { mulberry32, fbm, smoothstep, range, pick, clamp } from '../core/MathUtils.js';
-import { shapedHeight, regionGround, regionSurface, regionFree, roadAt, populateRegions } from './Regions.js';
+import { shapedHeight, regionGround, regionSurface, regionFree, roadAt, populateRegions, EAST } from './Regions.js';
 import { SERVICE_BLOCKS, cityWorkshop, addServices } from './CityServices.js';
 
 export const CITY = {
@@ -96,7 +96,7 @@ export const SPECIAL_SIGNS = {
   IGREJA: 'IGREJA MATRIZ',
   TERMINAL: 'TERMINAL CIRCULAR',
   TRANSPORTADORA: 'TRANSAURORA LOGÍSTICA',
-  AUTODROMO: 'AUTÓDROMO NOVA AURORA', AEROPORTO: 'AEROPORTO DA BAÍA', SERRA: 'SERRA AZUL • MIRANTE', DESERTO: 'DESERTO DAS DUNAS', DRIFT: 'PÁTIO DE DRIFT', DRAGODROMO: 'DRAGÓDROMO NOVA AURORA',
+  AUTODROMO: 'AUTÓDROMO NOVA AURORA', AEROPORTO: 'AEROPORTO DA BAÍA', SERRA: 'SERRA AZUL • MIRANTE', DESERTO: 'DESERTO DAS DUNAS', DRIFT: 'PÁTIO DE DRIFT', DRAGODROMO: 'DRAGÓDROMO NOVA AURORA', ESTACIONA: 'ESTACIONAMENTO',
   POLICIA: 'POLÍCIA DE NOVA AURORA',
 };
 
@@ -177,10 +177,17 @@ export const HEIGHTFIELD = (() => {
     }
   }
   const at = (ix, iz) => data[clamp(iz, 0, n - 1) * n + clamp(ix, 0, n - 1)];
+  // faixa a leste, só na altura do dragódromo, na mesma grade
+  const nx = (EAST.x1 - CITY.WORLD) / step + 1, nz = (EAST.z1 - EAST.z0) / step + 1, ed = new Float32Array(nx * nz), i0 = n - 1, j0 = (EAST.z0 + CITY.WORLD) / step;
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const x = CITY.WORLD + i * step, z = EAST.z0 + j * step; ed[j * nx + i] = i ? shapedHeight(x, z, terrainHeight(x, z)) : at(i0, j0 + j); }
+  const eat = (ix, iz) => (ix <= i0 ? at(ix, iz) : ed[clamp(iz - j0, 0, nz - 1) * nx + clamp(ix - i0, 0, nx - 1)]);
+  const tri = (g, ix, iz, fx, fz) => { const hb = g(ix, iz + 1), hd = g(ix + 1, iz); if (fx + fz <= 1) { const ha = g(ix, iz); return ha + (hd - ha) * fx + (hb - ha) * fz; } const hc = g(ix + 1, iz + 1); return hc + (hb - hc) * (1 - fx) + (hd - hc) * (1 - fz); };
   return {
     step, n, data, origin: -CITY.WORLD,
     at,
+    east: { nx, nz, data: ed, i0, j0, at: eat },
     sample(x, z) {
+      if (x >= CITY.WORLD && z > EAST.z0 && z < EAST.z1) { const gx = (x + CITY.WORLD) / step, gz = (z + CITY.WORLD) / step, ix = Math.floor(gx), iz = Math.floor(gz); return tri(eat, ix, iz, gx - ix, gz - iz); }
       const gx = (x + CITY.WORLD) / step, gz = (z + CITY.WORLD) / step;
       const ix = Math.floor(gx), iz = Math.floor(gz);
       const fx = gx - ix, fz = gz - iz;

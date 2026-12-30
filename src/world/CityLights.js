@@ -32,7 +32,7 @@ function neonAtlas(aniso) {
 const HEAD = 'attribute vec4 aPos; attribute vec4 aCol; uniform float uK; uniform float uFar; varying vec3 vC; varying vec2 vQ;';
 
 export class CityLights {
-  constructor(root, layout, settings) { this.root = root; this.settings = settings; this.uK = { value: 0 }; this.uFar = { value: 600 }; this.uS = { value: 0 }; this.day = { value: 0.2 }; const src = this._lamps(layout.lamps); this._neon(layout.buildings, src); this._glow(src); this.update(0, 600); }
+  constructor(root, layout, settings) { this.root = root; this.settings = settings; this.uK = { value: 0 }; this.uFar = { value: 600 }; this.uS = { value: 0 }; this.day = { value: 0.2 }; const src = this._lamps(layout.lamps); for (const f of layout.floods || []) src.push({ x: f.x, y: f.y, z: f.z, g: 0.05, c: COOL, s: 1.5, soft: 0.6 }); this._neon(layout.buildings, src); this._glow(src); this.update(0, 600); }
 
   _lamps(lamps) {
     return lamps.map((l) => { const a = l.tall ? 2.6 : 1.8, n = Math.hypot(...l.dir) || 1, x = l.x + (l.dir[0] / n) * a, z = l.z + (l.dir[1] / n) * a, y = l.y ?? groundHeight(l.x, l.z), city = l.y == null && Math.abs(l.x) < 620 && Math.abs(l.z) < 620; return { x, y: y + (l.tall ? 9.7 : 6.7), z, g: city ? 0.05 : y + 0.05, c: l.tall ? COOL : WARM, s: l.tall ? 1.25 : 1 }; });

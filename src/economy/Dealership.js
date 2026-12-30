@@ -19,6 +19,8 @@ export function dropRetired(d) {
   let back = 0; const keep = (list) => (Array.isArray(list) ? list.filter((c) => { if (VEHICLE_SPECS[c?.type]) return true; if (c?.owned) back += RETIRED[c.type] || 0; return false; }) : list);
   d.vehicles = keep(d.vehicles); d.garage = keep(d.garage); return back;
 }
+/** Carros parados que chegaram com um lugar novo: uma partida salva antes recebe cada grupo uma única vez. */
+export const PARKED_LATER = [['dragPark']];
 const GIFT_IDS = new Set([...GIFTS, ...STORED_GIFTS].map(([, id]) => id));
 /** O carro guardado, no mesmo formato de um veículo salvo. */
 export const storedCar = ([, id, type, color]) => ({ id, type, color, x: 0, z: 0, heading: 0, plate: randomPlate(), owned: true, fuel: VEHICLE_SPECS[type].fuelCap, dirt: 0, odo: 0, mods: {}, setup: {} });

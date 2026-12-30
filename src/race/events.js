@@ -4,7 +4,7 @@ import { Track } from './Track.js';
 import { roadById, DRAG } from '../world/Regions.js';
 
 /** Reta do dragódromo: o carro alinha em DRAG.x e o fim da área de frenagem é o fim do traçado. */
-const strip = () => new Track([[DRAG.x - 24, DRAG.z], [1160, DRAG.z]], { width: 16, smooth: false });
+const strip = (end = 1160) => new Track([[DRAG.x - 24, DRAG.z], [end, DRAG.z]], { width: 16, smooth: false });
 
 /** Traçado que acompanha uma estrada das regiões. */
 const road = (id, step = 2) => { const r = roadById(id); return new Track(r.pts.filter((p, i) => i % step === 0 || (!r.closed && i === r.pts.length - 1)).map((p) => [p.x, p.z]), { closed: !!r.closed, width: r.w }); };
@@ -30,8 +30,9 @@ export function buildEvents() {
     { id: 'driftporto', name: 'Drift das Docas', kind: 'drift', desc: 'Um minuto e meio de derrapagem. Quanto maior o ângulo, mais pontos.', limit: 90, goals: [9000, 5000, 2200], prize: 3600, margin: 60, make: () => new Track(streets([[8, 8], [10, 8], [10, 10], [8, 10]], { closed: true }), { closed: true, width: 14, smooth: false }), laps: 99 },
     { id: 'gp', name: 'GP de Nova Aurora', kind: 'circuito', desc: 'Três voltas no autódromo contra sete adversários.', laps: 3, rivals: 7, prize: 7800, startS: 130, make: () => road('circuito') },
     { id: 'arrancada', name: 'Arrancada do Aeroporto', kind: 'arrancada', desc: 'Quatrocentos e dois metros na pista de pouso. Use o controle de largada.', rivals: 1, prize: 1800, startS: 20, finishS: 435, make: () => new Track([[-540, -1100], [400, -1100]], { width: 24, smooth: false }) },
-    { id: 'drag402', name: 'Dragódromo 402 m', kind: 'arrancada', tree: true, dist: DRAG.full, lane: DRAG.lane, desc: 'Quarto de milha com semáforo, tempo de reação e parciais. Saiu antes do verde, perdeu.', rivals: 1, prize: 2600, startS: 24, finishS: 24 + DRAG.full, make: strip },
-    { id: 'drag201', name: 'Dragódromo 201 m', kind: 'arrancada', tree: true, dist: DRAG.half, lane: DRAG.lane, desc: 'Oitavo de milha: quem erra a largada não tem tempo de recuperar.', rivals: 1, prize: 1900, startS: 24, finishS: 24 + DRAG.half, make: strip, mark: { x: 178, z: DRAG.z } },
+    { id: 'drag402', name: 'Dragódromo 402 m', kind: 'arrancada', tree: true, dist: DRAG.full, lane: DRAG.lane, desc: 'Quarto de milha com semáforo, tempo de reação e parciais. Saiu antes do verde, perdeu.', rivals: 1, prize: 2600, startS: 24, finishS: 24 + DRAG.full, make: () => strip() },
+    { id: 'drag201', name: 'Dragódromo 201 m', kind: 'arrancada', tree: true, dist: DRAG.half, lane: DRAG.lane, desc: 'Oitavo de milha: quem erra a largada não tem tempo de recuperar.', rivals: 1, prize: 1900, startS: 24, finishS: 24 + DRAG.half, make: () => strip(), mark: { x: 178, z: DRAG.z } },
+    { id: 'drag804', name: 'Dragódromo 804 m', kind: 'arrancada', tree: true, dist: DRAG.long, lane: DRAG.lane, desc: 'Meia milha na pista alongada: aqui vence quem tem velocidade final.', rivals: 1, prize: 3400, startS: 24, finishS: 24 + DRAG.long, make: () => strip(1560), mark: { x: 152, z: DRAG.z } },
     { id: 'endu6', name: 'Endurance 6 Horas', kind: 'endurance', dur: 360, margin: 32, desc: 'Seis minutos valendo seis horas de prova: combustível, pneus e uma parada nos boxes.', rivals: 7, prize: 9500, startS: 130, laps: 999, make: () => road('circuito'), mark: { x: 731, z: -262 } },
     { id: 'endu12', name: 'Endurance 12 Horas', kind: 'endurance', dur: 720, margin: 32, desc: 'Doze minutos, com o céu mudando durante a prova. Ganha quem andar mais longe e parar na hora certa.', rivals: 7, prize: 21000, startS: 130, laps: 999, make: () => road('circuito'), mark: { x: 731, z: -288 } },
     { id: 'serra', name: 'Subida da Serra', kind: 'sprint', desc: 'Da rodovia até o mirante, com curvas fechadas e abismo do lado.', rivals: 4, prize: 5600, startS: 28, finishS: 1440, make: () => road('serra') },

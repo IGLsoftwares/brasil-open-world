@@ -23,12 +23,12 @@ export const PLANAR = { tReflect: { value: null }, reflMatrix: { value: new THRE
 /** x = quanto a rua está molhada, y = modo espelho. */
 export const STREET = { value: new THREE.Vector2() };
 
-/** Desenha a contribuição de cada poste: R = postes (só à noite), G = altura do piso, B = luz permanente (túnel, postos). */
+/** Desenha a contribuição de cada poste: R = postes (só à noite), G = altura do piso, B = luz permanente (túnel, postos), A = refletores brancos do dragódromo (só à noite). */
 export function buildLampMap(lamps, size = 1) {
   const N = Math.round(FULL * size), d = new Uint8Array(N * N * 4), px = SPAN / N; for (const l of lamps) {
-    const cx = (l.x + SPAN / 2) / px, cz = (l.z + SPAN / 2) / px, R = (l.r || 16) / px, k = (l.k || 1) * 255, ch = l.always ? 2 : 0; for (let j = Math.max(0, Math.floor(cz - R)); j <= Math.min(N - 1, cz + R); j++) for (let i = Math.max(0, Math.floor(cx - R)); i <= Math.min(N - 1, cx + R); i++) { const q = Math.hypot(i + 0.5 - cx, j + 0.5 - cz) / R; if (q >= 1) continue; const e = (1 - q * q) ** 2, o = (j * N + i) * 4; d[o + ch] = Math.min(255, d[o + ch] + k * e * 0.8); d[o + 1] = Math.max(d[o + 1], Math.round((l.y || 0) * 2)); }
+    const cx = (l.x + SPAN / 2) / px, cz = (l.z + SPAN / 2) / px, R = (l.r || 16) / px, k = (l.k || 1) * 255, ch = l.always ? 2 : l.flood ? 3 : 0; for (let j = Math.max(0, Math.floor(cz - R)); j <= Math.min(N - 1, cz + R); j++) for (let i = Math.max(0, Math.floor(cx - R)); i <= cx + R; i++) { const q = Math.hypot(i + 0.5 - cx, j + 0.5 - cz) / R; if (q >= 1) continue; const e = (1 - q * q) ** 2, o = (j * N + (i % N)) * 4; d[o + ch] = Math.min(255, d[o + ch] + k * e * 0.8); d[o + 1] = Math.max(d[o + 1], Math.round((l.y || 0) * 2)); }
   }
-  const t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat, THREE.UnsignedByteType); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.needsUpdate = true; LIGHT.tLamp.value = t; return t;
+  const t = new THREE.DataTexture(d, N, N, THREE.RGBAFormat, THREE.UnsignedByteType); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.wrapS = THREE.RepeatWrapping; /* o que passa da borda leste (dragódromo) é gravado na oeste, onde só há serra bem mais alta: a altura separa os dois */ t.needsUpdate = true; LIGHT.tLamp.value = t; return t;
 }
 
 /** Acrescenta uma modificação de shader a um material sem perder as anteriores. */
@@ -36,7 +36,7 @@ export function patchMaterial(mat, key, fn) {
   const prev = mat.onBeforeCompile, pk = mat.customProgramCacheKey?.bind(mat), had = Object.hasOwn(mat, 'customProgramCacheKey') || mat._pk; mat.onBeforeCompile = (s, r) => { prev?.call(mat, s, r); fn(s, r); }; const base = had ? pk() : ''; mat._pk = `${mat._pk || base}|${key}`; mat.customProgramCacheKey = () => mat._pk; mat.needsUpdate = true; return mat;
 }
 
-export const LAMP_GLSL = 'uniform sampler2D tLamp; uniform float uLampK; uniform vec3 uLampC;\nvec3 lampAt(vec3 w){ vec4 t = texture2D(tLamp, w.xz / 2600.0 + 0.5); float k = 1.0 - smoothstep(4.5, 11.0, abs(w.y - t.g * 127.5)); return (uLampC * uLampK * t.r + vec3(1.0, 0.93, 0.82) * t.b * 4.2) * k; }\n';
+export const LAMP_GLSL = 'uniform sampler2D tLamp; uniform float uLampK; uniform vec3 uLampC;\nvec3 lampAt(vec3 w){ vec4 t = texture2D(tLamp, w.xz / 2600.0 + 0.5); float k = 1.0 - smoothstep(4.5, 11.0, abs(w.y - t.g * 127.5)); return (uLampC * uLampK * t.r + vec3(0.94, 0.97, 1.0) * uLampK * t.a * 1.9 + vec3(1.0, 0.93, 0.82) * t.b * 4.2) * k; }\n';
 /** Faz um material receber a luz dos postes. `mat.userData.lampM.value` abate a luz de quem está sob um teto; o define LAMP_MUL faz o mesmo por parte da malha. */
 export function withLamps(mat, k = 1) {
   if (!mat || mat._lamps) return mat; mat._lamps = true; const uM = (mat.userData.lampM = { value: k });

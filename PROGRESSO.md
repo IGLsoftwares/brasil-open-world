@@ -3,7 +3,7 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.12.1 · **Última atualização:** 30/12/2026
+**Versão:** 0.12.2 · **Última atualização:** 30/12/2026
 **Situação:** 0.12 em andamento, uma parte por versão (ver "O que mudou na 0.12"). Os carros do repositório 3D-Models continuam entrando um a um. Uno, Montana e L200 saíram da fila a pedido do autor.
 
 ## Regras do trabalho (pedidas pelo autor)
@@ -43,8 +43,25 @@ Pedido do autor em 30/12/2026: mais tunagem, motores e câmbios; concessionária
 | --- | --- | --- |
 | 0.12.0 | Motores, câmbios, quadriturbo, loja na garagem, pinturas; saem adesivos e moto | pronta, em teste pelo autor |
 | 0.12.1 | Body kits, para-choques, saias, escapamentos, aerofólios e rali | pronta, em teste pelo autor |
-| 0.12.2 | Pista de arrancada: alongar, iluminar, estacionamento | a fazer |
+| 0.12.2 | Pista de arrancada: alongar, iluminar, estacionamento, prova de 804 m | pronta, em teste pelo autor |
 | 0.12.3 em diante | Carro de arrancada, 911 GT3 RS, McLaren P1, Bugatti, Mercedes-AMG GT3 e Mercedes-AMG One (os dois últimos pedidos no mesmo dia), um por versão, modelados em código com as medidas reais | a fazer |
+
+### 0.12.2
+
+**Pista mais longa.** Da linha de largada até a parede de pneus eram 994 m; agora são 1.420 m: 830 m de asfalto preparado, 510 m de frenagem e 80 m de areia. Largada, arquibancadas, torre, semáforo e oficina ficaram onde estavam. Retorno mais comprido, com uma segunda passagem no fim.
+**O mapa acabava antes.** O terreno ia até 1.300 m a leste. Só na altura do dragódromo ele agora segue até 1.700 m (`EAST` em `world/Regions.js`), com mapa e minimapa acompanhando. O resto da borda é o mesmo.
+**Luz.** Eram 9 postes de um lado só. Agora são 47 dos dois lados, intercalados, e 8 torres de refletores na largada, na chegada dos 402 m e na dos 804 m. Tudo entra no mapa de luz já pronto (canal que sobrava na textura), sem luz nova em tempo real e sem brilho no ar.
+**Estacionamento.** Pátio asfaltado colado ao dos carros, 152 vagas pintadas em 4 fileiras, 5 postes, placa e 8 carros parados, que dá para pegar. Quem já tem partida salva recebe os carros uma vez.
+**Prova nova: Dragódromo 804 m** (meia milha), com parciais de 18, 201, 402 e 804 m e segundo par de painéis de tempo. São 18 provas.
+
+| Carro, modo Arrancada | 201 m | 402 m | 804 m |
+| --- | --- | --- | --- |
+| Nissan GT-R | 6,728 s | 10,450 s | 16,558 s, 256 km/h |
+| Pópi Turbo R | 8,801 s | 13,573 s | 21,515 s, 196 km/h |
+| Vórtice Zero | 4,701 s | 7,272 s | 11,511 s, 368 km/h |
+
+**Conferido:** tempos de 201 e 402 m do GT-R e do Pópi iguais aos da versão anterior, no milésimo; pé embaixo até o fim da pista (para nos pneus); bordas do terreno novo; mapa no PC e no celular; partida salva; menus; física (0 suspeitos). Peso do desenho igual ao da 0.12.0 nos sete pontos medidos, em Média e em Baixa.
+**Não testado:** aparelhos reais.
 
 ### 0.12.1
 

@@ -77,7 +77,7 @@ export function requirement(v, key, opt, mods = v.mods) {
   const m = mods, ind = m.induction || m.swap?.induction || v.baseSpec.induction || 'na', charged = ind !== 'na';
   if (['turboSize', 'intercooler', 'bov', 'antilag', 'turboCore'].includes(key) && opt && !charged) return 'Instale um turbo ou supercharger primeiro';
   if (['turboCore', 'antilag'].includes(key) && opt && ind === 'super') return 'Só funciona com turbo, não com supercharger';
-  if (key === 'cage' && opt && !m.rollcage) return 'Instale a gaiola primeiro (aba Desempenho, Chassi)';
+  if (key === 'cage' && opt && !m.rollcage) return 'Instale a gaiola primeiro (aba Desempenho, Suspensão e peso)';
   if (key === 'wingMat' && opt && (!m.spoiler || m.spoiler === 5)) return 'Escolha um aerofólio primeiro';
   return null;
 }

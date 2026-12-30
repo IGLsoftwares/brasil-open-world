@@ -12,7 +12,7 @@ import * as THREE from 'three';
 import { CITY, cellRect, districtOfCell, inBlock, HEIGHTFIELD, groundHeight, ROAD_RECTS } from './CityLayout.js';
 import { mulberry32, fbm } from '../core/MathUtils.js';
 import { MeshBatch } from './MeshBatch.js';
-import { regionFree, desertK } from './Regions.js';
+import { regionFree, desertK, onLatePad } from './Regions.js';
 import { OPEN_BLOCKS } from './CityServices.js';
 import { flat, patchMaterial } from '../render/worldLight.js';
 
@@ -189,6 +189,7 @@ export class PropScatter {
       if (rng() < 0.03) L.rock.push({ x, y: h, z, rot: rng() * 6.28, s: 0.5 + rng() * 1.8 });
       else if (rng() < 0.05) L.flower.push({ x, y: h, z, rot: 0, s: 1, color: rng() < 0.5 ? 0xffd166 : 0xf4f1de });
     }
+    for (const k of ['grass', 'rock', 'flower']) L[k] = L[k].filter((o) => !onLatePad(o.x, o.z));
     // capim nas margens das rodovias
     for (const r of ROAD_RECTS) {
       if (r.type !== 'highway') continue;

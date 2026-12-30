@@ -774,7 +774,7 @@ export function generateCity(seed = 2025) {
   // ----- Oficinas novas, base da polícia e radares. O número de cada prédio decide o estilo dele: os antigos mantêm o seu
   L.buildings.forEach((b, i) => { if (b) b.idx = i; });
   L.buildings = L.buildings.filter(Boolean);
-  addServices(L, { addBuilding, addBox, addTree, signOnFace, cellRect, roadCenter, CITY, STREETS_V, STREETS_H, ground: groundHeight });
+  addServices(L, { addBuilding, addBox, addTree, signOnFace, gasStation, cellRect, roadCenter, CITY, STREETS_V, STREETS_H, ground: groundHeight });
 
   return L;
 }

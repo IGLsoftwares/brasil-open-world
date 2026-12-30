@@ -5,6 +5,7 @@
  * SERVICE_BLOCKS; o que é novo entra no fim das listas, para o resto da cidade continuar igual ao que era.
  */
 import { DRAG, roadById } from './Regions.js';
+import { addStreetLamps } from './StreetLamps.js';
 
 /** Quarteirões reservados: quantos prédios, árvores e letreiros havia ali (as listas guardam o lugar deles). */
 export const SERVICE_BLOCKS = { '3,1': [8, 1, 8], '5,6': [8, 1, 8], '1,7': [15, 3, 0], '9,1': [2, 0, 0], '3,4': [8, 1, 8] };
@@ -37,6 +38,14 @@ function dragWorkshop(L, h) {
   L.shops.push({ kind: 'oficina', front: 'S', ...of });
   h.signOnFace(of, 'S', 'OFICINA', 0.18);
   L.pois.push({ type: 'oficina', x: of.x, z: of.z + of.d / 2 + 6, r: 7, name: 'Oficina do Dragódromo' });
+}
+
+/** Posto do dragódromo: ao norte da estrada, entre ela e o pátio da arrancada. Duas ilhas, cobertura, loja e totem na beira da estrada. */
+function dragStation(L, h) {
+  const p = { x: 80, z: DRAG.z - 26, w: 20, d: 26 }, shop = { x: 54, z: p.z, w: 14, d: 20, h: 4.5, y0: 0, facade: 'apartment', color: 0xf4f1ea };
+  h.gasStation(p.x, p.z, p.w, p.d);
+  h.addBuilding({ ...shop, front: 'E' }); h.signOnFace(shop, 'E', 'POSTO');
+  L.pois.push({ type: 'posto', x: p.x, z: p.z, r: 13, name: 'Posto do Dragódromo' });
 }
 
 /** Altura do teto das viaturas, para apoiar a barra de luzes. */
@@ -106,4 +115,5 @@ function radars(L, h, { CITY, roadCenter, STREETS_V, STREETS_H, ground }) {
 export function addServices(L, h) {
   for (const w of WORKSHOPS) cityWorkshop(L, h, h.cellRect(...w.cell), w.name, w.color);
   dragWorkshop(L, h); policeBase(L, h, h.cellRect(3, 4)); L.radars = radars(L, h, h);
+  dragStation(L, h); addStreetLamps(L);
 }

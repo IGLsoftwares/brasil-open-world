@@ -3,8 +3,8 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.12.9 · **Última atualização:** 30/12/2026
-**Situação:** 0.12 em andamento, uma parte por versão (ver "O que mudou na 0.12"). Os carros do repositório 3D-Models continuam entrando um a um. Uno, Montana e L200 saíram da fila a pedido do autor.
+**Versão:** 0.13.0 · **Última atualização:** 30/12/2026
+**Situação:** 0.13.0 publicada, esperando o teste do autor (ver "O que mudou na 0.13"). A 0.12 terminou na 0.12.9. Os carros do repositório 3D-Models continuam entrando um a um. Uno, Montana e L200 saíram da fila a pedido do autor.
 
 ## Regras do trabalho (pedidas pelo autor)
 
@@ -35,6 +35,36 @@
 O código fica em `IGLsoftwares/brasil-open-world` (GitHub) e o projeto `brasil-open-world` da Vercel está ligado a ele: cada envio à `main` atualiza o site.
 O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `public`.
 
+## O que mudou na 0.13 — oficina organizada, postes e posto da arrancada
+
+Pedido do autor: organizar as opções da oficina, colocar postes onde falta e um posto perto da pista de arrancada, sem mexer no que funciona.
+
+**Oficina.** Cada peça é uma linha com o nome e o que está no carro; as opções abrem ao tocar, uma peça por vez.
+- Abas na ordem de uso: Desempenho, Motores (era Motor), Acerto, Visual, Pintura, Reparo, Ficha.
+- Desempenho em cinco grupos: Motor, Turbo e nitro, Transmissão, Freios e pneus, Suspensão e peso. A loja do celular segue com os três grupos dela.
+- Pintura em cinco grupos: Cor, Desenho, Rodas e freios, Interior e neon, Placa e nome.
+- Um ponto amarelo marca a aba e o grupo onde há algo em prévia, ainda não comprado.
+- Nenhuma opção saiu: todos os botões e campos da 0.12.9 continuam, conferidos um a um em seis carros. A tela de Motor tinha 2.458 px de altura e agora tem 970.
+- Código em `src/interface/PartList.js`.
+
+**Postes.** 231 novos (1.424 → 1.655), em `src/world/StreetLamps.js`, com a mesma força dos antigos.
+- As dez ligações entre a cidade e o Anel não tinham nenhum e estavam 97 a 100% escuras: agora 0%.
+- O meio dos cruzamentos, o lado de fora das ruas da borda, a Alameda dos Boxes e a Estrada do Deserto.
+- Escuros de propósito, fora do pedido: circuito do autódromo, serra, dunas e pista de pouso.
+
+**Posto do Dragódromo.** Na Estrada do Dragódromo, colado ao pátio da arrancada: duas ilhas de bombas, cobertura, loja e totem. Aparece no mapa, no GPS, e o guincho leva até ele.
+
+**O que não mudou.** Prédios, árvores, placas, radares, vagas e postes antigos ficaram idênticos (comparados item a item com a 0.12.9). O piso do posto entra em `PADS` com `late: true`, para não mudar o sorteio de árvores, capim e marcas de pneu.
+
+**Peso** (chamadas / mil triângulos, 0.12.9 → 0.13.0, sem trânsito):
+
+| Lugar | Baixo | Médio | Alto |
+|---|---|---|---|
+| Início | 172/164 → 172/166 | 216/191 → 216/194 | 493/659 → 493/663 |
+| Centro | 161/130 → 161/132 | 229/160 → 232/165 | 455/402 → 455/408 |
+| Anel | 101/57 → 101/59 | 147/81 → 148/84 | 301/261 → 303/265 |
+| Dragódromo | 75/44 → 82/47 | 83/50 → 90/53 | 188/192 → 199/197 |
+
 ## O que mudou na 0.12 — oficina, garagem e carros novos
 
 Pedido do autor em 30/12/2026: mais tunagem, motores e câmbios; concessionária na garagem; McLaren P1, Porsche 911 GT3 RS, Bugatti Super Sport e um carro de arrancada; peças de rali e mais body kits; pista de arrancada maior, mais clara e com estacionamento; tirar adesivos e moto. **Tudo sem mexer no que já está pronto.** Cada parte sai em uma versão, na ordem abaixo.
@@ -51,7 +81,7 @@ Pedido do autor em 30/12/2026: mais tunagem, motores e câmbios; concessionária
 | 0.12.7 | Mercedes-AMG GT3 | pronta, em teste pelo autor |
 | 0.12.8 | Mercedes-AMG One e acertos no P1 e no Chiron | pronta, em teste pelo autor |
 | 0.12.9 | Aberturas do capô inteiras nos gráficos médios | pronta, em teste pelo autor |
-| 0.13 em diante | Carros de arquivo (GT40, BMW M8, BMW M5, Supra e Challenger) | aguardam o autor baixar os modelos |
+| 0.14 em diante | Carros de arquivo (GT40, BMW M8, BMW M5, Supra e Challenger) | aguardam o autor baixar os modelos |
 
 ### 0.12.9
 

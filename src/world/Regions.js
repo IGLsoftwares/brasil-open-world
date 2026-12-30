@@ -40,6 +40,7 @@ export const PADS = [
   { id: 'dragBox', x0: 112, x1: 200, z0: -786, z1: -734, surf: 'concreto' }, { id: 'drag', x0: 200, x1: 1060, z0: -768.5, z1: -751.5, surf: 'arrancada', mesh: 'pista', tint: 0x8d8f92 }, { id: 'dragFreio', x0: 1060, x1: 1570, z0: -768.5, z1: -751.5, surf: 'pista' }, { id: 'dragAreia', x0: 1570, x1: 1650, z0: -768.5, z1: -751.5, surf: 'areia', mesh: 'terra', tint: 0xe7cf9a },
   { id: 'dragRetorno', x0: 200, x1: 1570, z0: -744, z1: -736, surf: 'asfalto' }, { id: 'dragVolta', x0: 1132, x1: 1170, z0: -751.5, z1: -744, surf: 'asfalto' }, { id: 'dragVolta2', x0: 1532, x1: 1570, z0: -751.5, z1: -744, surf: 'asfalto' },
   { id: 'dragVagas', x0: 112, x1: 234, z0: -734, z1: -692, surf: 'asfalto' }, // estacionamento: aberto para o pátio dos carros
+  { id: 'dragPosto', x0: 44, x1: 112, z0: -804, z1: -758, surf: 'concreto', late: true }, // posto: encosta na estrada e no pátio da arrancada
 ];
 /** Medidas do dragódromo: as duas raias seguem para +X. line = linha de largada (bico do carro). */
 export const DRAG = { z: -760, x: 230, line: 232.4, lane: 4, tree: 243, half: 201.2, full: 402.3, long: 804.7, board: 700, board2: 1100, end: 1650, park: { x0: 121, cols: 38, w: 2.7, d: 5.2, rows: [[-727, 1], [-716.6, -1], [-709.2, 1], [-698.8, -1]] } };
@@ -88,10 +89,12 @@ export function regionSurface(x, z) {
 export function regionGround(x, z, grid) {
   const r = roadAt(x, z, 11); if (r) { const e = r.road.w / 2, y = r.y + 0.03; if (r.d <= e + (r.p.tunnel || r.p.bridge ? 1.2 : 0)) return y; if (r.d < e + 2.4 && !r.p.bridge) { const k = (r.d - e) / 2.4; return y * (1 - k) + grid * k; } } const p = padAt(x, z); return p ? (p.y || 0) + 0.02 : grid;
 }
+/** Piso acrescentado depois (late): quem sorteia plantas pula só o que cairia nele, sem mudar o resto do sorteio. */
+export const onLatePad = (x, z, m = 1.5) => PADS.some((p) => p.late && x > p.x0 - m && x < p.x1 + m && z > p.z0 - m && z < p.z1 + m);
 /** Livre para árvores e objetos soltos? */
-export function regionFree(x, z, m = 5) { if (x > -600 && x < 600 && z > -600) return true; const r = roadAt(x, z, 26); if (r && r.d < r.road.w / 2 + m) return false; for (const p of PADS) if (x > p.x0 - m && x < p.x1 + m && z > p.z0 - m && z < p.z1 + m) return false; if (x > 676 && z > -545 && z < 74) { const k = roadAt(x, z, 34); if (k && k.d < 16) return false; } if (x > 100 && x < 1664 && z > -800 && z < -706) return false; return !(x > -620 && x < 470 && z > -1160 && z < -880) && !(x > 668 && x < 756 && z > -340 && z < 70); }
+export function regionFree(x, z, m = 5) { if (x > -600 && x < 600 && z > -600) return true; const r = roadAt(x, z, 26); if (r && r.d < r.road.w / 2 + m) return false; for (const p of PADS) if (!p.late && x > p.x0 - m && x < p.x1 + m && z > p.z0 - m && z < p.z1 + m) return false; if (x > 676 && z > -545 && z < 74) { const k = roadAt(x, z, 34); if (k && k.d < 16) return false; } if (x > 100 && x < 1664 && z > -800 && z < -706) return false; return !(x > -620 && x < 470 && z > -1160 && z < -880) && !(x > 668 && x < 756 && z > -340 && z < 70); }
 
-const ZONES = [['Dragódromo Nova Aurora', 100, 1690, -806, -686], ['Autódromo Nova Aurora', 660, 1250, -570, 90], ['Aeroporto da Baía', -640, 480, -1200, -870], ['Serra Azul', -1300, -690, -1300, -440], ['Deserto das Dunas', 690, 1300, 100, 487], ['Ponte da Baía', 610, 1200, 487, 740]];
+const ZONES = [['Dragódromo Nova Aurora', 44, 1690, -806, -686], ['Autódromo Nova Aurora', 660, 1250, -570, 90], ['Aeroporto da Baía', -640, 480, -1200, -870], ['Serra Azul', -1300, -690, -1300, -440], ['Deserto das Dunas', 690, 1300, 100, 487], ['Ponte da Baía', 610, 1200, 487, 740]];
 export const LABELS = [['Dragódromo Nova Aurora', 640, -690], ['Autódromo Nova Aurora', 985, -230], ['Aeroporto da Baía', -60, -1150], ['Serra Azul', -960, -990], ['Deserto das Dunas', 990, 300], ['Ponte da Baía', 880, 740]];
 /** Nome do lugar: região e, se estiver numa estrada, o nome dela. */
 export function placeAt(x, z) { const r = roadAt(x, z, 10); let zone = null; for (const [n, x0, x1, z0, z1] of ZONES) if (x > x0 && x < x1 && z > z0 && z < z1) { zone = n; break; } if (!r && !zone) return null; return { zone, road: r && r.d < r.road.w / 2 + 1 ? r.road.name : null }; }

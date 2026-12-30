@@ -117,6 +117,7 @@ function signAtlas(aniso) {
     let bg = palette[i % palette.length], fg = '#ffffff', glow = true;
     if (s.style === 'street') { bg = '#1b6b3a'; glow = false; }
     if (s.style === 'road') { bg = '#1f5f2f'; }
+    if (s.style === 'police') { bg = '#14377d'; }
     if (s.style === 'special') bg = ['#b5179e', '#0077b6', '#e85d04', '#2b9348', '#003566', '#14213d', '#386641', '#6d597a', '#9d0208', '#005f73', '#3a0ca3'][i % 11];
     g.fillStyle = bg;
     g.fillRect(x, y, CW, RH);

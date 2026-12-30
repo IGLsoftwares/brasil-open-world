@@ -49,7 +49,7 @@ export class Buildings {
 
   /** plain: material liso compartilhado, para as poucas peças que não são fachada. */
   build(list, plain) {
-    list.forEach((b, i) => { b.idx = i; this.add(b, i); }); this.mat = this._material();
+    list.forEach((b, i) => { b.idx ??= 5000 + i; this.add(b, b.idx); }); this.mat = this._material();
     const cube = new THREE.BoxGeometry(1, 1, 1); cube.translate(0, 0.5, 0); { const ix = cube.index.array; cube.setIndex([...ix.slice(0, 18), ...ix.slice(24)]); } // sem a face de baixo
     const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3(), col = new THREE.Color();
     const inst = (geo, mat, arr, cast) => { const im = new THREE.InstancedMesh(geo, mat, arr.length); arr.forEach((o, k) => { im.setMatrixAt(k, m.compose(p.set(o.x, o.y, o.z), q, sc.set(o.w, o.h, o.d))); im.setColorAt(k, col.set(o.color)); }); im.castShadow = cast; im.receiveShadow = true; im.computeBoundingSphere(); im.matrixAutoUpdate = false; this.group.add(im); return im; };

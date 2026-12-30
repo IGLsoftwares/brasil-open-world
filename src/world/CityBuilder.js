@@ -15,6 +15,7 @@ import { buildTerrain } from './Terrain.js';
 import { Trees } from './Trees.js';
 import { buildRegions } from './RegionMeshes.js';
 import { buildStations } from './StationMeshes.js';
+import { buildSpeedCameras } from './SpeedCameraMeshes.js';
 import { roadById } from './Regions.js';
 import { WorldCull, splitInstances } from './WorldCull.js';
 import { CityLights } from './CityLights.js';
@@ -125,6 +126,7 @@ export class CityBuilder {
     onProgress(0.58, 'Abrindo postos e oficinas…');
     await nextFrame();
     this.stations = buildStations(this.root, layout, this.materials);
+    buildSpeedCameras(this.root, layout.radars);
     onProgress(0.7, 'Instalando placas e mobiliário urbano…');
     await nextFrame();
     for (const b of layout.boxes) this._batch(b.x, b.z, 'plain', b.h < 2.6 && b.w * b.d < 40).box(b.x, b.y0, b.z, b.w, b.h, b.d, b.color, { rotY: b.rotY, bottom: false });
@@ -153,7 +155,8 @@ export class CityBuilder {
   _lightMap(L) {
     const src = L.lamps.map((l) => { const a = l.tall ? 2.6 : 1.8, n = Math.hypot(...l.dir) || 1; return { x: l.x + (l.dir[0] / n) * a, z: l.z + (l.dir[1] / n) * a, y: l.y ?? groundHeight(l.x, l.z), r: l.tall ? 27 : 21, k: l.tall ? 0.9 : 0.72 }; });
     for (const s of L.stations) for (let i = -1; i <= 1; i++) src.push({ x: s.x, z: s.z + i * s.d * 0.33, y: s.y, r: 17, k: 0.85, always: true });
-    for (const s of L.shops) if (s.kind === 'oficina') for (const i of [-1, 1]) src.push({ x: s.x - s.w / 2 - 3.5, z: s.z + i * 7, y: 0, r: 11, k: 0.55, always: true });
+    for (const s of L.shops) if (s.kind === 'oficina') for (const i of [-1, 1]) src.push({ x: s.front === 'S' ? s.x + i * 7 : s.x - s.w / 2 - 3.5, z: s.front === 'S' ? s.z + s.d / 2 + 3.5 : s.z + i * 7, y: 0, r: 11, k: 0.55, always: true });
+    for (const p of L.pois) if (p.type === 'policia') for (const [dx, dz] of [[-28, -3], [-9, -8.5], [9, -3]]) src.push({ x: p.x + dx, z: p.z + dz, y: 0, r: 15, k: 0.5, always: true });
     const T = roadById('serra'); for (const p of T.pts) if (p.tunnel && Math.round(p.s / 5) % 2 === 0) src.push({ x: p.x, z: p.z, y: p.y, r: 11, k: 0.42, always: true });
     buildLampMap(src, textureScale());
   }

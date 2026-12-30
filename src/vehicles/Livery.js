@@ -35,7 +35,15 @@ function wrap(g, id, a, b, both, region) {
   else if (id === 9) { const scrib = (w, h, n) => { g.lineCap = 'round'; for (let k = 0; k < n; k++) { g.strokeStyle = k % 2 ? a : b; g.lineWidth = 3 + rnd() * 9; let x = rnd() * w, y = rnd() * h; g.beginPath(); g.moveTo(x, y); for (let i = 0; i < 4; i++) { g.quadraticCurveTo(x + (rnd() - 0.5) * 200, y + (rnd() - 0.5) * 120, (x += (rnd() - 0.5) * 170), (y += (rnd() - 0.5) * 90)); } g.stroke(); } }; both(() => scrib(1024, 256, 44)); top((w, h) => scrib(w, h, 44)); }
   else if (id === 10) { const cs = ['#d62828', '#f77f00', '#fcbf49']; both((dir) => cs.forEach((c, i) => poly([[mir(dir, 0), 178 + i * 14], [mir(dir, 430), 150 + i * 14], [mir(dir, 760), 60 + i * 14], [mir(dir, 1024), 40 + i * 14], [mir(dir, 1024), 54 + i * 14], [mir(dir, 768), 74 + i * 14], [mir(dir, 436), 164 + i * 14], [mir(dir, 0), 192 + i * 14]], c))); top((w, h) => cs.forEach((c, i) => { g.fillStyle = c; g.fillRect(0, h / 2 - 30 + i * 20, w, 18); })); }
   else if (id === 11) { const wave = (w, h) => { for (let k = -1; k < h / 52 + 1; k++) { g.fillStyle = k % 2 ? a : b; g.beginPath(); for (let x = 0; x <= w; x += 8) g.lineTo(x, k * 52 + Math.sin(x / 42) * 22); for (let x = w; x >= 0; x -= 8) g.lineTo(x, k * 52 + 52 + Math.sin(x / 42) * 22); g.fill(); } }; both(() => wave(1024, 256)); top((w, h) => wave(w, h)); ends((w, h) => wave(w, h)); }
+  else if (id === 90) patrol(g, a, b, { poly, mir, top, ends, both });
   else if (id >= 12) race(g, id, a, b, { poly, mir, rnd, top, ends, both, region });
+}
+
+/** Viatura da polícia de Nova Aurora: faixa azul na lateral com filete amarelo e o nome no capô. Não é vendida na oficina. */
+function patrol(g, a, b, { poly, mir, top, ends, both }) {
+  const txt = (t, x, y, h, w) => { g.font = `900 ${h}px ${FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#ffffff'; g.fillText(t, x, y, w); };
+  both((dir) => { poly([[mir(dir, 0), 122], [mir(dir, 1024), 122], [mir(dir, 1024), 182], [mir(dir, 0), 182]], a); poly([[mir(dir, 0), 184], [mir(dir, 1024), 184], [mir(dir, 1024), 192], [mir(dir, 0), 192]], b); txt('POLÍCIA', mir(dir, 545), 154, 50, 300); });
+  top((w, h) => { g.save(); g.translate(w * 0.84, h / 2); g.rotate(Math.PI / 2); g.fillStyle = a; g.fillRect(-150, -26, 300, 52); txt('POLÍCIA', 0, 2, 40, 220); g.restore(); }); ends((w, h) => { g.fillStyle = a; g.fillRect(0, h * 0.44, w, 34); });
 }
 
 /** Pinturas de corrida, com número, placa branca e patrocinadores inventados da cidade. a = cor principal, b = segunda cor. */

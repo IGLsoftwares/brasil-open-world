@@ -3,8 +3,8 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.10.4 · **Última atualização:** 29/12/2026
-**Situação:** série 0.10, com os carros do repositório 3D-Models entrando um a um, em teste pelo autor. Uno, Montana e L200 saíram da fila a pedido do autor.
+**Versão:** 0.11.0 · **Última atualização:** 30/12/2026
+**Situação:** 0.11 em teste pelo autor (oficinas, base da polícia e radares). Os carros do repositório 3D-Models continuam entrando um a um. Uno, Montana e L200 saíram da fila a pedido do autor.
 
 ## Regras do trabalho (pedidas pelo autor)
 
@@ -34,6 +34,43 @@
 
 O código fica em `IGLsoftwares/brasil-open-world` (GitHub) e o projeto `brasil-open-world` da Vercel está ligado a ele: cada envio à `main` atualiza o site.
 O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `public`.
+
+## O que mudou na 0.11 — oficinas, polícia e radares
+
+Pedido do autor em 29/12/2026: mais oficinas pela cidade, uma no dragódromo, uma base da polícia e radares de velocidade.
+
+**Oficinas (agora sete).** Entraram cinco: Centro, Jardim das Palmeiras, Vila Esperança, Distrito Industrial e dragódromo. Todas abrem a mesma Oficina do Jorge, com as mesmas funções. Cada quarteirão da cidade que recebeu uma oficina perdeu os prédios que tinha.
+
+**Base da Polícia.** Na Av. Brasil Novo, a mesma da garagem inicial, um quarteirão a oeste: prédio com faixa azul, torre de rádio, pátio sem mureta e três viaturas (o Aurora e o Serra do jogo com pintura própria; nenhum carro vindo de arquivo foi pintado). As viaturas não podem ser dirigidas e não saem da base. No balcão o jogador vê e paga as multas.
+
+**Radares (17).** Limite de 60 nas ruas, 80 na Av. do Porto, Beira-Mar, Serra Azul, estrada da serra e do aeroporto, e 110 no Anel. Placa de limite antes de cada um, nos dois sentidos.
+- Perdoa até 7 km/h acima. O mesmo radar só volta a valer 45 s depois.
+- Multa: R$ 90 (até 20% acima), R$ 160 (até 50%) e R$ 320 (mais que isso). Na base, 40% de desconto. Com mais de cinco em aberto, a mais antiga é cobrada sozinha pelo valor cheio.
+- Só multa no modo Carreira. No Livre, na corrida rápida e no test-drive apenas avisa. Em corrida não vale. Autódromo e dragódromo não têm radar.
+- Aviso do limite no canto do minimapa quando há um radar à frente; fica vermelho e cresce acima do limite. Radares aparecem no minimapa e no mapa grande.
+- Configurações → Mundo → Radares de velocidade: Com multa, Só avisam, Sem.
+
+**Onde está no código.** `world/CityServices.js` (lugares, só dados), `world/SpeedCameraMeshes.js` (placas e lampejo), `traffic/SpeedTrap.js` (detecção), `economy/Fines.js` (multas) e `interface/PoliceUI.js` (balcão). Para mudar um radar de lugar ou o limite, edite a lista `RADARS`.
+
+**O resto da cidade não mudou.** Uma comparação automática com a 0.10.4 confere cada prédio, árvore, placa, vaga e colisor: fora dos cinco quarteirões usados, zero diferenças. O estilo de cada prédio depende da posição na lista, por isso esses quarteirões guardam os lugares antigos (`SERVICE_BLOCKS`).
+
+**Corrigido junto:** o letreiro roxo das oficinas ficava no mesmo plano da porta do meio e aparecia cortado (defeito antigo).
+
+**Desempenho, contra a 0.10.4** (mesmos pontos, qualidade Média, sem placa de vídeo):
+
+| Lugar | Chamadas de desenho | Mil triângulos |
+| --- | --- | --- |
+| Início | 218 → 214 | 196 → 189 |
+| Base da Polícia | 173 → 191 | 136 → 156 |
+| Centro, em frente à oficina nova | 182 → 229 | 153 → 160 |
+| Anel | 144 → 147 | 80 → 81 |
+| Dragódromo | 81 → 83 | 46 → 48 |
+
+O aumento no Centro vem da vista que se abriu: os prédios que tapavam as ruas de trás saíram. O tempo por quadro não subiu em nenhum ponto. Os detalhes de postos e oficinas viraram um lote por lugar; antes eram um só, desenhado no mapa inteiro.
+
+**Testado:** os 17 radares nos dois sentidos, acima e abaixo do limite (68 passagens); chegar dirigindo a cada lugar novo; pagar uma e todas; salvar e carregar; partida antiga com o carro onde hoje é a base (vai para a rua); PC, celular e tablet simulados; inglês e espanhol; corridas do Anel, da serra, da avenida e 402 m.
+
+**Não testado:** aparelhos reais.
 
 ## O que mudou na 0.10 — carros do repositório 3D-Models
 
@@ -412,6 +449,7 @@ GT-R: 570 cv, 754 Nm, tração integral, 1.752 kg, 312 km/h de máxima, 402 m em
 
 ## Pendências conhecidas
 
+- Duas frases da aba Transmissão da oficina ainda não têm tradução em inglês e espanhol.
 - **Não existe "painel de desenvolvedor" neste projeto.** Há telemetria (`Y`) e contador de FPS (Configurações). Confirmar com o autor se ele quer que
   seja criado ou se está em outra cópia do jogo.
 - Taxa de quadros, celular, controle e volante reais ainda não foram testados: o ambiente de teste não tem placa de vídeo nem aparelhos.
@@ -443,7 +481,8 @@ O artefato jogável (privado) usa os mesmos arquivos; só o `index.html` muda, p
 
 ## Próximo passo
 
-1. Teste da 0.10 pelo autor, de preferência no celular (F3 ou Configurações → Gráficos → Painel de desempenho mostra o FPS).
+1. Teste da 0.11 pelo autor (oficinas novas, base da polícia e radares), de preferência no celular (F3 ou Configurações → Gráficos → Painel de desempenho mostra o FPS).
 2. Carros da lista de https://github.com/Vivekkk-1/3D-Models, um por vez e sem mexer no que já está pronto: Concept Car 037, Supra A80, Challenger R/T e Tesla Roadster prontos. Faltam GT40, M8 e M5 (modelos escolhidos na seção da 0.10, falta o autor baixar). Lancia 037, X6M e Bolide ficam de fora, por decisão do autor.
    - Decisão pendente para esses seis (e para trocar ou não o Supra e o Challenger): versão redesenhada fiel, ou um arquivo com autor e licença claros do mesmo carro. Não copiar malha tirada de jogo comercial para o repositório público.
    - Os arquivos têm de 200 a 800 mil triângulos: precisam ser muito simplificados antes de entrar.
+3. Ideia para depois, se o autor quiser: perseguição policial (as viaturas saindo da base).

@@ -114,6 +114,10 @@ export const GameFlow = {
       onBuy: (l, m) => { const r = refuel(this.wallet, v, l, m); if (r.ok) this.audio.tool('click'); return r; }, onNitro: () => { if (!v.phys || !v.phys.nitroMax) return { ok: false, reason: 'Este veículo não tem nitro' }; if (v.phys.nitro >= v.phys.nitroMax - 0.05) return { ok: false, reason: 'A garrafa já está cheia' }; const r = this.wallet.pay(NITRO_FILL, 'Posto Aurora — nitro', 'banco'); if (r.ok) v.phys.nitro = v.phys.nitroMax; return { ...r, cost: NITRO_FILL }; }, onClose: () => this._endOrbit(),
     }); this.fitStage(p || this.ui.top);
   },
+  /** Balcão da Base da Polícia: multas de radar. */
+  openPolice(v) {
+    this._freeze(); this._orbitAt(v.pos.x, v.groundY + v.spec.H * 0.45, v.pos.z, v.heading + 0.8, v.spec.L + 3); const p = this.policeUI.open({ onClose: () => { this._endOrbit(); this.saveGame(); }, onMap: () => { this.cam.endOrbit(); this.openMap(); } }); this.fitStage(p);
+  },
   _orbitAt(x, y, z, yaw, dist) { this.cam.startOrbit({ target: [x, y, z], yaw, pitch: 0.12, dist, min: 1.6, max: 9, auto: false, floor: y - 0.6 }); },
   _endOrbit() { this.cam.endOrbit(); this.resume(); },
 

@@ -13,6 +13,7 @@ import { CITY, cellRect, districtOfCell, inBlock, HEIGHTFIELD, groundHeight, ROA
 import { mulberry32, fbm } from '../core/MathUtils.js';
 import { MeshBatch } from './MeshBatch.js';
 import { regionFree, desertK } from './Regions.js';
+import { OPEN_BLOCKS } from './CityServices.js';
 import { flat, patchMaterial } from '../render/worldLight.js';
 
 const SECTOR = 384;
@@ -144,8 +145,10 @@ export class PropScatter {
         if ((dist === 'CENTRO' || dist === 'EMPRESARIAL') && density > 0.4) {
           for (let k = 0; k < 4; k++) {
             const x = r.x0 + 20 + k * 14, z = r.z1 - 2.4;
+            const bush = { x, y, z, rot: rng() * 6, s: 0.8 + rng() * 0.4 };
+            if (OPEN_BLOCKS.has(`${i},${j}`)) continue; // entrada de carros
             L.planter.push({ x, y, z, rot: 0 });
-            L.bush.push({ x, y, z, rot: rng() * 6, s: 0.8 + rng() * 0.4 });
+            L.bush.push(bush);
           }
         }
         // pontos de ônibus nas avenidas principais (Av. Aurora e Av. Brasil Novo)

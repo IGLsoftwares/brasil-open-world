@@ -10,11 +10,11 @@ Repositório indicado pelo autor: https://github.com/gamedev-skills/awesome-game
 | `camera-systems` | mesma posição a 30, 60 e 144 quadros; olhar para a curva; lente que abre com a velocidade; zona morta redonda no analógico |
 | `audio-design` | vozes próprias de V6, V10 e seis contrapostos; limitador no fim da mistura; volumes na escala do ouvido; som de freio, ABS e vento de passagem |
 | `game-ai` | rivais com tempo de reação, escolha de lado que não fica trocando, erros humanos, ritmo mantido |
-| `level-design` | duas provas novas nas avenidas; quatro carros lado a lado na arrancada de rua; varredura de obstáculos (0.8.3) |
+| `level-design` | duas provas novas nas avenidas; quatro carros lado a lado na arrancada de rua; varredura de obstáculos (0.8.3); na 0.11, cada lugar novo foi alcançado dirigindo antes de ser dado como pronto |
 | `physics-tuning` | vácuo atrás de outro carro; troca manual avaliada pelo giro ideal do próprio motor; curva medida por modo (raio, força lateral, ângulo da traseira) antes e depois de cada ajuste |
 | `game-visuals`, `shader-programming`, `threejs-materials-lighting` | facho de farol com linha de corte, luz no asfalto molhado, brilho das lanternas, luz de painel na cabine; `smoothstep` com bordas invertidas corrigido em todos os shaders |
 | `performance-optimization` | o facho sai antes da conta cara para quem está fora dele; motor sintetizado sem `exp`/`sin` no laço. Na 0.9.1: medir antes, silhueta para carro distante, descarte pela caixa, texturas por distância, reaproveitamento de carros e partículas. Na 0.9.2: medir o custo de cada parte da imagem e cortar a mais cara (fachadas, chão, efeitos de tela), material mais barato no cenário, teto de pontos por qualidade. Na 0.9.3: carro vindo de arquivo entra no mesmo orçamento de triângulos dos outros |
-| `game-ui-ux` | contraste 4,5:1 medido em todas as telas, alvos de toque de 44 px, foco visível, texto que cresce em telas grandes |
+| `game-ui-ux` | contraste 4,5:1 medido em todas as telas, alvos de toque de 44 px, foco visível, texto que cresce em telas grandes; na 0.11, o aviso do radar muda de tamanho além da cor |
 | `input-systems` | todas as ações no teclado, controle, volante e toque, com teclas trocáveis |
 | `save-systems` | cópia de segurança por sessão; partida que não abre é guardada à parte em vez de ser sobrescrita |
 | `threejs-scene-setup`, `game-loop` | tempo por quadro limitado; volta certa depois de perder a placa de vídeo |

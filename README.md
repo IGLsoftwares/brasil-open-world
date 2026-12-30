@@ -3,7 +3,7 @@
 Jogo 3D de carros para navegador, em **Nova Aurora**, uma cidade brasileira fictícia: corridas de rua, arrancadas, drift e personalização. A cidade é o cenário. HTML5, CSS3, JavaScript em módulos ES e
 Three.js (WebGL 2). Roda em computador e celular.
 
-**Versão 0.10.4.** O andamento das etapas de realismo está em [PROGRESSO.md](PROGRESSO.md). A seção "O que ainda não existe" diz o que falta do plano.
+**Versão 0.11.0.** O andamento das etapas de realismo está em [PROGRESSO.md](PROGRESSO.md). A seção "O que ainda não existe" diz o que falta do plano.
 
 ## Como executar
 
@@ -72,6 +72,11 @@ com quadro de instrumentos que funciona. Pintura com sujeira e arranhões que ap
 - Motor: montagem do zero, 19 etapas, com peças compradas na **AutoPeças Online** pelo celular do jogo.
 - Reparo, lavagem e ficha.
 
+São sete endereços: Setor de Postos (dois), Centro, Jardim das Palmeiras, Vila Esperança, Distrito Industrial e dragódromo.
+
+**Radares e Base da Polícia:** 17 radares nas avenidas, no Anel, na serra e na estrada do aeroporto (limites de 60, 80 e 110 km/h), com placa antes e aviso do limite ao lado do minimapa. No modo Carreira, passar acima do limite dá multa;
+na Base da Polícia, na Av. Brasil Novo, ela sai com 40% de desconto. No modo Livre o radar só avisa, e em corrida ele não vale. Em Configurações → Mundo dá para deixar só o aviso ou desligar.
+
 **Mundo.** Cidade de 10 × 10 quarteirões, à noite por padrão, com janelas acesas, letreiros, neon e postes; pouco trânsito e semáforos. Em volta: serra com túnel e mirante, deserto,
 praia, ponte, autódromo, pista de pouso, porto e zona rural. Chuva e neblina. Em Configurações → Mundo dá para voltar ao ciclo de dia e noite ou jogar sempre de dia. Não há pedestres.
 
@@ -111,7 +116,7 @@ teste não tem placa de vídeo. Se travar, comece por **Configurações → Grá
 
 ## O que ainda não existe
 
-- Empregos, missões, polícia e propriedades.
+- Empregos, missões, perseguição policial e propriedades. A polícia tem base e viaturas paradas; elas não saem para a rua.
 - Multiplayer online. O plano está em `docs/MULTIPLAYER.md`; não há servidor.
 - Uno, Montana e L200: as medidas estão em `docs/DIMENSOES.md`; os modelos ainda não.
 - Ônibus e caminhões no trânsito.
@@ -125,12 +130,12 @@ src/
 ├── sim/          CarPhysics e EngineModel: física pura, roda também no Node
 ├── vehicles/     fichas, carrocerias, material de pintura, adesivos, instrumentos, danos
 │   └── hero/     carros de alto realismo: superfície curva, rodas, peças e a ficha de cada modelo (gtr.js, gol.js, mustang.js, huracan.js, carrera.js, f599.js, c037.js); ImportedBody.js monta carros vindos de arquivo (public/models)
-├── economy/      carteira, posto, concessionária, oficina e loja de peças
+├── economy/      carteira, posto, concessionária, oficina, loja de peças e multas
 ├── workshop/     bancada de montagem de motor
 ├── race/         provas, traçados e adversários
 ├── world/        cidade, regiões, prédios, céu e clima
 ├── render/       pós-processamento, reflexos, ar volumétrico, salão
-├── interface/    menus, HUD, mapa, celular, oficina, toque
+├── interface/    menus, HUD, mapa, celular, oficina, base da polícia, toque
 ├── audio/        efeitos, motor sintetizado e rádio
 ├── traffic/ player/ physics/ save/
 public/           texturas, sons, modelo, fontes e Three.js

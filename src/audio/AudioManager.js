@@ -184,5 +184,7 @@ export class AudioManager {
   /** Contagem da largada. */
   beep(go) { if (!this.ready) return; const o = this.ctx.createOscillator(), g = this._gain(0); o.type = 'square'; o.frequency.value = go ? 1046 : 523; o.connect(this._filter('lowpass', 2600)).connect(g).connect(this.bus.ui); this._env(g, 0.16, 0.005, go ? 0.6 : 0.22); o.start(); o.stop(this.ctx.currentTime + 0.8); }
   /** Interface: click | ok | error | cash */
+  /** Obturador do radar de velocidade: dois estalos secos. */
+  shutter() { this._burst(3800, 2, 0.1, 0.03, 'ui', 'bandpass', 0); setTimeout(() => this._burst(2400, 2, 0.08, 0.05, 'ui', 'bandpass', 0), 75); }
   ui(kind = 'click') { if (!this.ready) return; const o = this.ctx.createOscillator(), g = this._gain(0), t = this.ctx.currentTime, [f, d, type] = { click: [880, 0.05, 'sine'], ok: [660, 0.18, 'triangle'], error: [180, 0.22, 'square'], cash: [1046, 0.3, 'triangle'] }[kind] || [880, 0.05, 'sine']; o.connect(g).connect(this.bus.ui); o.type = type; o.frequency.setValueAtTime(f, t); if (kind === 'ok' || kind === 'cash') o.frequency.setValueAtTime(f * 1.5, t + d * 0.45); this._env(g, kind === 'click' ? 0.06 : 0.1, 0.005, d); o.start(); o.stop(t + d + 0.05); if (kind === 'cash') setTimeout(() => this._burst(6000, 6, 0.05, 0.12, 'ui', 'bandpass', 0), 90); }
 }

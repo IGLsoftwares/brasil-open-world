@@ -97,6 +97,7 @@ export function defaultSettings() {
     touchSteer: 'analogico', // analogico | botoes
     weather: 'auto', // auto | limpo | nublado | chuva | neblina
     traffic: 'baixo',
+    radars: 'multa', // multa | aviso | desligado (radares de velocidade)
     timeScale: 1,
     cityTime: 'noite', // noite | ciclo (dia e noite) | dia
     // condução

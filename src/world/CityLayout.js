@@ -12,6 +12,7 @@
  */
 import { mulberry32, fbm, smoothstep, range, pick, clamp } from '../core/MathUtils.js';
 import { shapedHeight, regionGround, regionSurface, regionFree, roadAt, populateRegions } from './Regions.js';
+import { SERVICE_BLOCKS, cityWorkshop, addServices } from './CityServices.js';
 
 export const CITY = {
   PITCH: 96, // distância entre eixos de ruas
@@ -96,6 +97,7 @@ export const SPECIAL_SIGNS = {
   TERMINAL: 'TERMINAL CIRCULAR',
   TRANSPORTADORA: 'TRANSAURORA LOGÍSTICA',
   AUTODROMO: 'AUTÓDROMO NOVA AURORA', AEROPORTO: 'AEROPORTO DA BAÍA', SERRA: 'SERRA AZUL • MIRANTE', DESERTO: 'DESERTO DAS DUNAS', DRIFT: 'PÁTIO DE DRIFT', DRAGODROMO: 'DRAGÓDROMO NOVA AURORA',
+  POLICIA: 'POLÍCIA DE NOVA AURORA',
 };
 
 /** Lista única de textos do atlas (ordem = índice). Usada pelo TextureFactory. */
@@ -107,7 +109,7 @@ export function buildSignList() {
     list.push({ text, style });
   };
   SHOP_NAMES.forEach((t, i) => add(`shop${i}`, t, 'shop'));
-  Object.entries(SPECIAL_SIGNS).forEach(([k, t]) => add(k, t, ['RODOVIA', 'AEROPORTO', 'SERRA', 'DESERTO'].includes(k) ? 'road' : 'special'));
+  Object.entries(SPECIAL_SIGNS).forEach(([k, t]) => add(k, t, ['RODOVIA', 'AEROPORTO', 'SERRA', 'DESERTO'].includes(k) ? 'road' : k === 'POLICIA' ? 'police' : 'special'));
   STREETS_V.forEach((t, i) => add(`v${i}`, t, 'street'));
   STREETS_H.forEach((t, i) => add(`h${i}`, t, 'street'));
   return { list, index };
@@ -303,7 +305,8 @@ export function generateCity(seed = 2025) {
     pois: [], // {type,x,z,r,name}
     animated: [], // objetos animados especiais (roda-gigante)
     stations: [], // postos de combustível {x,z,w,d,y}
-    shops: [], // oficinas e concessionária {kind,x,z,w,d,h}
+    shops: [], // oficinas e concessionária {kind,x,z,w,d,h,front}
+    radars: [], // radares de velocidade (ver CityServices)
   };
   const rng = mulberry32(seed);
 
@@ -323,11 +326,10 @@ export function generateCity(seed = 2025) {
   };
 
   /** Fachada voltada para a rua: lado do lote mais próximo da borda do quarteirão. */
-  const signOnFace = (b, side, key) => {
+  const signOnFace = (b, side, key, o = 0.06) => { // o: distância da parede
     const y = (b.y0 ?? CITY.CURB) + 3.6;
     const sw = Math.min(b.w, b.d, 9) * 0.85;
     const sh = sw / 8;
-    const o = 0.06;
     if (side === 'W') L.signs.push({ x: b.x - b.w / 2 - o, y, z: b.z, w: sw, h: sh, rotY: -Math.PI / 2, key });
     if (side === 'E') L.signs.push({ x: b.x + b.w / 2 + o, y, z: b.z, w: sw, h: sh, rotY: Math.PI / 2, key });
     if (side === 'N') L.signs.push({ x: b.x, y, z: b.z - b.d / 2 - o, w: sw, h: sh, rotY: Math.PI, key });
@@ -369,6 +371,15 @@ export function generateCity(seed = 2025) {
       // Placas com nomes de ruas na esquina noroeste
       L.signs.push({ x: r.x0 + 1.2, y: 2.9, z: r.z0 + 1.2, w: 1.8, h: 0.225, rotY: 0, key: `h${j}`, double: true, pole: true });
       L.signs.push({ x: r.x0 + 1.2, y: 3.2, z: r.z0 + 1.2, w: 1.8, h: 0.225, rotY: Math.PI / 2, key: `v${i}`, double: true });
+
+      // ----- Quarteirões com oficina nova ou a base da polícia: guardam o lugar nas listas e são montados no fim (CityServices)
+      const held = SERVICE_BLOCKS[special];
+      if (held) {
+        for (let k = 0; k < held[0]; k++) L.buildings.push(null);
+        for (let k = 0; k < held[1]; k++) L.trees.push({ x: r.cx, z: r.cz, y: 0, type: 'tree', s: 0 });
+        shopCounter += held[2];
+        continue;
+      }
 
       // ----- Casos especiais -----
       if (special === '4,4') {
@@ -580,15 +591,7 @@ export function generateCity(seed = 2025) {
           addBox({ x: lx0 + 2, z: pz - 16, w: 0.4, h: 6, d: 0.4, color: 0x555555 });
           L.signs.push({ x: lx0 + 2, y: CITY.CURB + 5.5, z: pz - 16, w: 3.6, h: 0.45, rotY: -Math.PI / 2, key: 'POSTO', double: true });
         } else if (kind === 'oficina') {
-          const of = { x: r.cx + 8, z: r.cz, w: 30, d: 28, h: 7, facade: 'warehouse', color: 0xd7c9a7 };
-          addBuilding({ ...of, front: 'W', tag: 'oficina' });
-          L.shops.push({ kind: 'oficina', ...of });
-          L.patches.push({ x0: lx0, z0: lz0, x1: of.x - of.w / 2, z1: lz1, y: CITY.CURB + 0.02, color: 0xffffff, mat: 'oficina' });
-          signOnFace(of, 'W', 'OFICINA');
-          L.pois.push({ type: 'oficina', x: of.x - of.w / 2 - 6, z: r.cz, r: 7, name: L.pois.some((p) => p.type === 'oficina') ? 'Oficina do Jorge 2' : 'Oficina do Jorge' });
-          for (let k = 0; k < 4; k++) {
-            addBox({ x: lx0 + 4, z: lz0 + 8 + k * 3, w: 1.2, h: 0.8, d: 1.2, color: 0x222222 });
-          }
+          cityWorkshop(L, { addBuilding, addBox, signOnFace }, r, special === '8,5' ? 'Oficina do Jorge' : 'Oficina do Jorge 2');
         } else {
           for (let k = 0; k < 2; k++) {
             const b = { x: r.cx, z: lz0 + 16 + k * 36, w: 50, d: 22, h: range(cr, 5, 8), facade: k ? 'warehouse' : 'apartment', color: pick(cr, PASTEL) };
@@ -760,6 +763,11 @@ export function generateCity(seed = 2025) {
   park(-CITY.RING + 5, -200, Math.PI, 'faisca', { color: 0x1e88e5 });
   park(roadCenter(7) - 5.2, roadCenter(5) + 30, 0, 'serra', { color: 0x4e342e });
   L.spawn = { x: -52, z: 11, heading: Math.PI }; // de frente para a Av. Brasil Novo
+
+  // ----- Oficinas novas, base da polícia e radares. O número de cada prédio decide o estilo dele: os antigos mantêm o seu
+  L.buildings.forEach((b, i) => { if (b) b.idx = i; });
+  L.buildings = L.buildings.filter(Boolean);
+  addServices(L, { addBuilding, addBox, addTree, signOnFace, cellRect, roadCenter, CITY, STREETS_V, STREETS_H, ground: groundHeight });
 
   return L;
 }

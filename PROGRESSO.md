@@ -5,8 +5,8 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.14.5 · **Última atualização:** 30/12/2026
-**Situação:** 0.14.5 publicada, esperando o teste do autor. Fila, na ordem: melhoria básica no Deserto das Dunas, sem aumentar muito (0.14.6); mapa maior, com rodovia, prefeitura, hospital, praça, rotatória e a Mansão da WiseTech, no desenho da foto que o autor mandou: casa de telha no fundo, caminho central com rotatória, portão, garagem à esquerda, poucas árvores (0.15; as referências "Guris da WiseTech" e "Guris da FBN" ficam só na mansão). Os carros de arquivo do repositório 3D-Models aguardam o autor baixar os modelos. Montana e L200 saíram da fila a pedido do autor; o Uno voltou, também a pedido, no lugar do Pópi Turbo.
+**Versão:** 0.14.6 · **Última atualização:** 30/12/2026
+**Situação:** 0.14.6 publicada, esperando o teste do autor. Fila: mapa maior, com rodovia, prefeitura, hospital, praça, rotatória e a Mansão da WiseTech, no desenho da foto que o autor mandou: casa de telha no fundo, caminho central com rotatória, portão, garagem à esquerda, poucas árvores (0.15; as referências "Guris da WiseTech" e "Guris da FBN" ficam só na mansão). Os carros de arquivo do repositório 3D-Models aguardam o autor baixar os modelos. Montana e L200 saíram da fila a pedido do autor; o Uno voltou, também a pedido, no lugar do Pópi Turbo.
 
 ## Regras do trabalho (pedidas pelo autor)
 
@@ -36,6 +36,18 @@
 
 O código fica em `IGLsoftwares/brasil-open-world` (GitHub) e o projeto `brasil-open-world` da Vercel está ligado a ele: cada envio à `main` atualiza o site.
 O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `public`.
+
+## O que mudou na 0.14.6 — Deserto das Dunas
+
+Pedido: "uma melhoria básica, não precisa deixar muito grande". O tamanho do deserto e o traçado da Rota das Dunas não mudaram.
+
+- **Luz:** postes baixos de luz quente a cada 45 m, alternando o lado. Antes a rota inteira era escura.
+- **Caminho:** estacas listradas de vermelho no lado de fora das curvas e um pórtico na largada do Rali das Dunas.
+- **Paisagem:** oásis com água rasa e palmeiras, um arco de pedra por cima da pista, quatro blocos de rocha no horizonte e três barracas perto da entrada.
+- **Limpeza:** saíram as 28 árvores de campo que nasciam no meio da areia.
+- **Peso:** de 1 a 11 chamadas de desenho a mais, medidas em cinco lugares. As pedras novas usam a mesma malha das antigas.
+
+**Conferido:** os rivais do rali fazem os mesmos tempos e saem da pista o mesmo tanto que antes (dois sorteios); rali até o fim com o jogador; fotos de dia e de noite. O código fica em `desert()`, em `src/world/Regions.js`.
 
 ## O que mudou na 0.14.5 — autódromo
 
@@ -169,7 +181,7 @@ Pedido do autor: organizar as opções da oficina, colocar postes onde falta e u
 **Postes.** 231 novos (1.424 → 1.655), em `src/world/StreetLamps.js`, com a mesma força dos antigos.
 - As dez ligações entre a cidade e o Anel não tinham nenhum e estavam 97 a 100% escuras: agora 0%.
 - O meio dos cruzamentos, o lado de fora das ruas da borda, a Alameda dos Boxes e a Estrada do Deserto.
-- Escuros de propósito, fora do pedido: circuito do autódromo (iluminado na 0.14.5), serra, dunas e pista de pouso.
+- Escuros de propósito, fora do pedido: circuito do autódromo (iluminado na 0.14.5), dunas (iluminadas na 0.14.6), serra e pista de pouso.
 
 **Posto do Dragódromo.** Na Estrada do Dragódromo, colado ao pátio da arrancada: duas ilhas de bombas, cobertura, loja e totem. Aparece no mapa, no GPS, e o guincho leva até ele.
 

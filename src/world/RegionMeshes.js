@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { MeshBatch } from './MeshBatch.js';
 import { splitGeometry, splitInstances } from './WorldCull.js';
-import { ROADS, roadById, DRAG, PIT } from './Regions.js';
+import { ROADS, roadById, DRAG, PIT, OASIS } from './Regions.js';
 import { mulberry32 } from '../core/MathUtils.js';
 import { flat, patchMaterial, LIGHT } from '../render/worldLight.js';
 
@@ -63,6 +63,8 @@ export function buildRegions(root, R, M) {
   st.box(S0.x - 9.2, 0, S0.z, 0.7, 8, 0.7, 0x2b2f33); st.box(S0.x + 9.2, 0, S0.z, 0.7, 8, 0.7, 0x2b2f33); st.box(S0.x, 6.6, S0.z, 19, 1.7, 0.8, 0x15181b); for (let i = 0; i < 12; i++) st.box(S0.x - 8.2 + i * 1.5, 7.2, S0.z + 0.43, 0.75, 0.5, 0.03, i % 2 ? 0xffffff : 0x1f6f5c);
   // placas de freada: três, duas e uma faixa a 150, 100 e 50 m da curva, viradas para quem chega
   for (const m of R.brakes || []) for (const b of m.boards) { const sn = Math.sin(b.ry), cs = Math.cos(b.ry), P = (u, v) => [b.x + u * cs + v * sn, b.z - u * sn + v * cs], box = (u, y, v, w, hh, d, c) => { const [x, z] = P(u, v); st.box(x, y, z, w, hh, d, c, { rotY: b.ry }); }; for (const u of [-0.45, 0.45]) box(u, 0, -0.06, 0.07, 1.1, 0.07, 0x59626a); box(0, 0.75, 0, 1.3, 1.5, 0.05, 0xd9d8d2); for (let i = 0; i < b.d / 50; i++) box(0, 0.93 + i * 0.44, 0.035, 1.06, 0.24, 0.02, 0xb6281f); }
+  // deserto: estacas listradas nas curvas, barracas e a água do oásis
+  if (R.camp) { for (const k of R.camp.stakes) { st.box(k.x, k.y, k.z, 0.09, 0.95, 0.09, 0xd9d8d2, { rotY: k.ry }); st.box(k.x, k.y + 0.62, k.z, 0.1, 0.24, 0.1, 0xb6281f, { rotY: k.ry }); } for (const t of R.camp.tents) st.gable(t.x, t.y - 0.05, t.z, t.ax === 'x' ? 5 : 3.8, t.ax === 'x' ? 3.8 : 5, 2.3, t.color, t.ax); const w = new MeshBatch(), o = OASIS, q = o.r + 13; for (let i = 0; i < 20; i++) { const a = (i * Math.PI) / 10, b = a + Math.PI / 10, P = (t) => [o.x + Math.cos(t) * q, o.y, o.z + Math.sin(t) * q]; w.tri([o.x, o.y, o.z], P(b), P(a), [0, 0], [Math.cos(b) * 3, Math.sin(b) * 3], [Math.cos(a) * 3, Math.sin(a) * 3], 0x3a8ea0); } add(w, M.water); }
   add(st, M.plain, { cast: true });
   // ---------------------------------------------------------------- torres de refletores do dragódromo: mastro, travessas e oito placas viradas para a pista
   if (R.floods?.length) { const mast = new MeshBatch(), lit = new MeshBatch(); for (const f of R.floods) { mast.box(f.x, 0, f.z, 0.42, f.y - 1, 0.42, 0x8a9095); const d = new THREE.Vector3(f.tx - f.x, -f.y, f.tz - f.z).normalize(), u = new THREE.Vector3(0, 1, 0).cross(d).normalize(), v = d.clone().cross(u), P = (a, b, c) => [f.x + u.x * a + v.x * b + d.x * c, f.y + u.y * a + v.y * b + d.y * c, f.z + u.z * a + v.z * b + d.z * c]; for (const b of [-0.5, 0.5]) { beam(mast, P(-2.1, b, 0.1), P(2.1, b, 0.1), 0.06, 0x5d6469); for (let i = 0; i < 4; i++) { const a = -1.65 + i * 1.1; lit.quad(P(a - 0.42, b - 0.33, 0.3), P(a + 0.42, b - 0.33, 0.3), P(a + 0.42, b + 0.33, 0.3), P(a - 0.42, b + 0.33, 0.3), 0xffffff); mast.quad(P(a - 0.46, b - 0.37, 0.26), P(a - 0.46, b + 0.37, 0.26), P(a + 0.46, b + 0.37, 0.26), P(a + 0.46, b - 0.37, 0.26), 0x2a2f33); } } } add(mast, M.plain, { cast: true }); add(lit, M.lampHead); }

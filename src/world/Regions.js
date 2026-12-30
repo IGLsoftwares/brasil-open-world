@@ -77,8 +77,10 @@ export function naturalHeight(x, z, base) {
 // trilhas de terra acompanham o relevo (suavizado) e nivelam nas junções com outras vias
 for (const r of ROADS) if (r.follow) { const n = r.pts.length, h = r.pts.map((p) => naturalHeight(p.x, p.z, 0)); r.pts.forEach((p, i) => { let v = 0, w = 0; for (let k = -7; k <= 7; k++) { const j = r.closed ? (i + k + n) % n : clamp(i + k, 0, n - 1), g = 8 - Math.abs(k); v += h[j] * g; w += g; } p.y = v / w; for (const [x, z] of r.follow) p.y *= smoothstep(14, 85, Math.hypot(p.x - x, p.z - z)); }); }
 /** Altura da malha: o terreno se molda às estradas (corte e aterro). */
+/** Oásis do deserto: água rasa em uma cova suave. */
+export const OASIS = { x: 1000, z: 238, r: 17, y: 0.02 };
 export function shapedHeight(x, z, base) {
-  let h = naturalHeight(x, z, base); for (const p of PADS) if (!p.y && x > p.x0 - 9 && x < p.x1 + 9 && z > p.z0 - 9 && z < p.z1 + 9) h = Math.min(h, -0.14); const pad = padById('mirante'), pk = inRect(x, z, pad.x0, pad.x1, pad.z0, pad.z1, 26); if (pk > 0) h = h * (1 - pk) + (pad.y - 0.12) * pk; const r = roadAt(x, z, 95, (p) => p.bridge || p.tunnel); if (!r) return h; const inner = r.road.w / 2 + 6, fall = 14 + Math.abs(h - r.y) * 1.25; if (r.d > inner + fall) return h; const k = smoothstep(inner, inner + fall, r.d); return (r.y - 0.22) * (1 - k) + h * k;
+  let h = naturalHeight(x, z, base); const oq = Math.hypot(x - OASIS.x, z - OASIS.z); if (oq < OASIS.r + 24) { const k = smoothstep(OASIS.r * 0.6, OASIS.r + 24, oq); h = -0.5 * (1 - k) + Math.max(h, 1.3) * k; } for (const p of PADS) if (!p.y && x > p.x0 - 9 && x < p.x1 + 9 && z > p.z0 - 9 && z < p.z1 + 9) h = Math.min(h, -0.14); const pad = padById('mirante'), pk = inRect(x, z, pad.x0, pad.x1, pad.z0, pad.z1, 26); if (pk > 0) h = h * (1 - pk) + (pad.y - 0.12) * pk; const r = roadAt(x, z, 95, (p) => p.bridge || p.tunnel); if (!r) return h; const inner = r.road.w / 2 + 6, fall = 14 + Math.abs(h - r.y) * 1.25; if (r.d > inner + fall) return h; const k = smoothstep(inner, inner + fall, r.d); return (r.y - 0.22) * (1 - k) + h * k;
 }
 
 /** Piso das regiões (ou null). */
@@ -103,7 +105,7 @@ export function inTunnel(x, z) { const r = roadAt(x, z, 7); return !!r && r.p.tu
 /** Desenha as regiões no mapa. */
 export function drawMap(g, w2c, S) {
   const R = (x0, z0, x1, z1, c) => { const [a, b] = w2c(x0, z0); g.fillStyle = c; g.fillRect(a, b, (x1 - x0) * S, (z1 - z0) * S); }; const soft = (x, z, r, c) => { const [a, b] = w2c(x, z), gr = g.createRadialGradient(a, b, r * S * 0.2, a, b, r * S); gr.addColorStop(0, c); gr.addColorStop(1, c.replace(/[\d.]+\)$/, '0)')); g.fillStyle = gr; g.fillRect(a - r * S, b - r * S, r * 2 * S, r * 2 * S); };
-  g.save(); g.beginPath(); g.rect(...w2c(-1300, -1300), 2600 * S, 1788 * S); g.clip(); soft(-1000, -920, 380, 'rgba(128,122,104,.95)'); soft(990, 300, 340, 'rgba(204,170,112,1)'); g.restore(); for (const p of PADS) R(p.x0, p.z0, p.x1, p.z1, p.surf === 'pista' || p.surf === 'arrancada' ? '#2a2e31' : p.surf === 'areia' ? '#cdb27a' : '#6d716e');
+  g.save(); g.beginPath(); g.rect(...w2c(-1300, -1300), 2600 * S, 1788 * S); g.clip(); soft(-1000, -920, 380, 'rgba(128,122,104,.95)'); soft(990, 300, 340, 'rgba(204,170,112,1)'); { const [a, b] = w2c(OASIS.x, OASIS.z); g.fillStyle = '#3f8ea0'; g.beginPath(); g.arc(a, b, (OASIS.r + 3) * S, 0, 6.29); g.fill(); } g.restore(); for (const p of PADS) R(p.x0, p.z0, p.x1, p.z1, p.surf === 'pista' || p.surf === 'arrancada' ? '#2a2e31' : p.surf === 'areia' ? '#cdb27a' : '#6d716e');
   for (const r of ROADS) { const line = (w, c) => { g.beginPath(); r.pts.forEach((p, i) => { const [a, b] = w2c(p.x, p.z); if (i) g.lineTo(a, b); else g.moveTo(a, b); }); if (r.closed) g.closePath(); g.lineWidth = w * S; g.strokeStyle = c; g.lineJoin = g.lineCap = 'round'; g.stroke(); }; line(r.w + 7, 'rgba(20,24,26,.6)'); line(r.w + 3, r.surf === 'terra' ? '#b98d5a' : r.surf === 'pista' ? '#f0efe9' : '#e2c04c'); }
 }
 
@@ -154,6 +156,29 @@ export function brakeMarks() {
   return marks;
 }
 
+/** Deserto: oásis, arco de pedra sobre a Rota das Dunas, pórtico da largada do rali, barracas, estacas nas curvas e postes baixos de luz quente. */
+function desert(L, h, cacti, rocks, sign) {
+  const R = roadById('deserto'), { sample } = h, at = (p, o) => [p.x + p.dz * o, p.z - p.dx * o], near = (m) => R.pts.find((p) => p.s >= m), arch = near(1062), tents = [[1156, 452, 0xc2a06a, 'x'], [1169, 461, 0x7d8a63, 'z'], [1153, 467, 0xa9553c, 'x']], big = [[1092, 292, 1], [862, 318, 0.8], [1254, 184, 0.9], [905, 300, 0.7]];
+  // tira o que ficaria dentro das peças novas e as árvores de campo, que não combinam com a areia
+  const out = [[OASIS.x, OASIS.z, OASIS.r + 11], [...at(arch, 11.5), 6], [...at(arch, -11.5), 6], ...tents.map(([x, z]) => [x, z, 6]), ...big.map(([x, z, k]) => [x, z, 13 * k])], gone = new Set(), hit = (o, m = 0) => out.some(([x, z, q]) => Math.hypot(o.x - x, o.z - z) < q + m), keep = (list, bad) => { let n = 0; for (const o of list) if (bad(o)) gone.add(`${o.x},${o.z}`); else list[n++] = o; list.length = n; };
+  keep(L.trees, (o) => o.x > 640 && desertK(o.x, o.z) > 0.3 && (o.type !== 'palm' || hit(o))); keep(cacti, (o) => hit(o)); keep(rocks, (o) => o.desert && hit(o, o.s)); const was = gone.size; if (was) keep(L.colliders, (o) => o.type === 'circle' && gone.has(`${o.x},${o.z}`));
+  const solid = (x, z, r) => L.colliders.push({ type: 'circle', x, z, r, h: 400 }), stone = (x, y, z, s, r) => rocks.push({ x, y, z, s, r, desert: true });
+  // oásis: palmeiras em volta da água, com um vão do lado da pista
+  for (let i = 0; i < 9; i++) { const a = -1.05 + i * 0.6, q = OASIS.r + 8 + (i % 3) * 2.6, x = OASIS.x + Math.cos(a) * q, z = OASIS.z + Math.sin(a) * q; L.trees.push({ x, z, y: sample(x, z) - 0.05, type: 'palm', s: 1.15 + (i % 4) * 0.16 }); solid(x, z, 0.45); }
+  for (let i = 0; i < 7; i++) { const a = 0.4 + i * 0.93, q = OASIS.r + 4.5 + (i % 2) * 3, x = OASIS.x + Math.cos(a) * q, z = OASIS.z + Math.sin(a) * q; stone(x, sample(x, z), z, 0.5 + (i % 3) * 0.28, i); }
+  // arco de pedra: dois pilares fora da pista e a travessa por cima
+  const ry = Math.atan2(arch.dx, arch.dz); for (const k of [-1, 1]) { const [x, z] = at(arch, k * 11.5), y = sample(x, z), top = arch.y + 9.4 - y; for (const [u, w, o, q] of [[0.1, 4.1, 0.2, 0], [0.42, 3.4, 0, 1.3], [0.74, 3.1, -0.4, 2.9], [1, 3.3, -0.9, 4.2]]) { const [a, b] = at(arch, k * (11.5 + o)); stone(a, y + top * u, b, [w, top * 0.43, w * 0.92], ry + q * k); } solid(x, z, 3.5); } for (let i = -3; i <= 3; i++) { const [x, z] = at(arch, i * 3); stone(x, arch.y + 10.6 - Math.abs(i) * 0.3, z, [3.3, 2.2, 2.7], ry + i * 0.5); }
+  // blocos altos no horizonte
+  for (const [x, z, k] of big) { const y = sample(x, z); stone(x, y + 3 * k, z, [7.5 * k, 9 * k, 6.5 * k], x); stone(x + 6 * k, y + 1.4 * k, z + 3.5 * k, [4.6 * k, 4.8 * k, 5 * k], z); stone(x - 5 * k, y + k, z + 4 * k, [4 * k, 3.4 * k, 3.6 * k], x + z); solid(x, z, 6.6 * k); solid(x + 6 * k, z + 3.5 * k, 4.2 * k); solid(x - 5 * k, z + 4 * k, 3.4 * k); }
+  const go = near(60); sign(go.x, go.y + 6.1, go.z, 13, Math.atan2(-go.dx, -go.dz), 'DESERTO', 1);
+  for (const [x, z, , ax] of tents) L.colliders.push({ type: 'box', minX: x - (ax === 'x' ? 2.6 : 2), maxX: x + (ax === 'x' ? 2.6 : 2), minZ: z - (ax === 'x' ? 2 : 2.6), maxZ: z + (ax === 'x' ? 2 : 2.6), h: 40 });
+  // estacas no lado de fora das curvas e um poste baixo a cada 45 m, alternando o lado
+  const stakes = [], clear = (x, z) => { const q = roadAt(x, z, 14); return (!q || q.d > q.road.w / 2 + 0.8) && !padAt(x, z); }; R.pts.forEach((p, i) => { if (i % 3 || Math.abs(p.k) < 0.007) return; const [x, z] = at(p, Math.sign(p.k) * (R.w / 2 + 1.6)); if (clear(x, z)) stakes.push({ x, y: p.y - 0.25, z, ry: Math.atan2(p.dx, p.dz) }); });
+  for (let i = 4, n = 0; i < R.pts.length; i += 9) { const p = R.pts[i]; for (const s of n++ % 2 ? [1, -1] : [-1, 1]) { const [x, z] = at(p, s * (R.w / 2 + 6)); if (Math.abs(p.s - arch.s) > 8 && clear(x, z)) { L.lamps.push({ x, z, dir: [-p.dz * s, p.dx * s], y: p.y - 0.2 }); break; } } }
+  L.lamps.push({ x: 1161, z: 459, dir: [0, 1], y: sample(1161, 459) }, { x: OASIS.x - 3, z: OASIS.z - OASIS.r - 12, dir: [0, 1], y: sample(OASIS.x - 3, OASIS.z - OASIS.r - 12) });
+  return { stakes, tents: tents.map(([x, z, color, ax]) => ({ x, y: sample(x, z), z, color, ax })) };
+}
+
 /** Preenche o mundo com o conteúdo das regiões. L = dados da cidade; h = funções de CityLayout. */
 export function populateRegions(L, h) {
   const { addBuilding, addBox, sample } = h, rng = mulberry32(77), B = barriers(); L.colliders.push(...B.cols); const sign = (x, y, z, w, ry, k, posts = 0) => { L.signs.push({ x, y: y + (posts ? 0 : 0), z, w, h: w / 8, rotY: ry, key: k, double: true }); if (posts) for (const s of [-1, 1]) addBox({ x: x + Math.cos(ry) * s * (w * 0.5 + 0.14), z: z - Math.sin(ry) * s * (w * 0.5 + 0.14), y0: sample(x, z), w: 0.28, h: y - sample(x, z) + w / 16, d: 0.28, color: 0x6d7378 }); };
@@ -175,9 +200,10 @@ export function populateRegions(L, h) {
   const tree = (x, z, type, s) => { L.trees.push({ x, z, y: sample(x, z) - 0.05, type, s }); L.colliders.push({ type: 'circle', x, z, r: 0.45 * Math.min(1.4, s), h: 400 }); }; for (let k = 0; k < 760; k++) { const x = -1290 + rng() * 620, z = -1290 + rng() * 850; if (!regionFree(x, z, 5) || fbm(x * 0.01, z * 0.01, 2, 41) < 0.42) continue; tree(x, z, sample(x, z) > 34 || rng() < 0.4 ? 'pine' : 'tree', 1 + rng() * 0.9); } const cacti = []; for (let k = 0; k < 170; k++) { const x = 700 + rng() * 580, z = 110 + rng() * 350; if (!regionFree(x, z, 4) || desertK(x, z) < 0.6) continue; cacti.push({ x, z, y: sample(x, z), s: 0.8 + rng() * 1.1, r: rng() * 6.28 }); L.colliders.push({ type: 'circle', x, z, r: 0.35, h: 30 }); }
   // --- pedras grandes
   const rocks = []; for (let k = 0; k < 260; k++) { const a = k % 2, x = a === 0 ? 700 + rng() * 580 : -1290 + rng() * 620, z = a === 0 ? 110 + rng() * 350 : -1280 + rng() * 800, s = 0.6 + rng() ** 3 * 4.2; if (!regionFree(x, z, 4 + s)) continue; rocks.push({ x, z, y: sample(x, z) - s * 0.25, s, r: rng() * 6.28, desert: a === 0 }); if (s > 1) L.colliders.push({ type: 'circle', x, z, r: s * 0.85, h: 400 }); }
+  const camp = desert(L, h, cacti, rocks, sign);
   // --- luminárias das estradas novas
   for (const r of ROADS) if (r.lamps) for (let i = 4; i < r.pts.length; i += 7) { const p = r.pts[i], s = (i / 7) % 2 < 1 ? 1 : -1, o = s * (r.w / 2 + 0.6); L.lamps.push({ x: p.x + p.dz * o, z: p.z - p.dx * o, dir: [-p.dz * s, p.dx * s], tall: true, y: p.y }); } for (let i = 0; i < 6; i++) L.lamps.push({ x: 803, z: -396 + i * 34, dir: [1, 0], tall: true }, { x: 752.5, z: -40 - i * 56, dir: [1, 0], tall: true });
   trackLights(L);
-  return { roads: ROADS.map((r) => ({ pts: (r.closed ? [...r.pts, r.pts[0]] : r.pts).filter((p, i, a) => i % 4 === 0 || i === a.length - 1).map((p) => [p.x, p.z]), weight: r.surf === 'terra' ? 1.35 : r.id === 'circuito' ? 1.6 : 1 })), pads: PADS, rails: B.rails, floods: L.floods, stands, brakes: brakeMarks(), cacti, rocks, pois: [], labels: LABELS, placeAt, inTunnel, roadAt, drawMap };
+  return { roads: ROADS.map((r) => ({ pts: (r.closed ? [...r.pts, r.pts[0]] : r.pts).filter((p, i, a) => i % 4 === 0 || i === a.length - 1).map((p) => [p.x, p.z]), weight: r.surf === 'terra' ? 1.35 : r.id === 'circuito' ? 1.6 : 1 })), pads: PADS, rails: B.rails, floods: L.floods, stands, brakes: brakeMarks(), camp, cacti, rocks, pois: [], labels: LABELS, placeAt, inTunnel, roadAt, drawMap };
 }
 export { hash2 };

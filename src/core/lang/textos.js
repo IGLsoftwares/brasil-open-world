@@ -1401,7 +1401,7 @@ Silêncio, e de repente o horizonte chegou|Silence, and suddenly the horizon is 
 Três motores elétricos, tração integral e uma marcha só. Sai da inércia sem barulho e passa dos 400 km/h.|Three electric motors, all-wheel drive and a single gear. It launches without a sound and goes past 400 km/h.|Tres motores eléctricos, tracción total y una sola marcha. Arranca sin ruido y supera los 400 km/h.
 Chegou um carro novo na sua garagem. Siga o GPS até lá.|A new car has arrived in your garage. Follow the GPS there.|Ha llegado un coche nuevo a tu garaje. Sigue el GPS hasta allí.
 Chegaram carros novos na sua garagem. Siga o GPS até lá.|New cars have arrived in your garage. Follow the GPS there.|Han llegado coches nuevos a tu garaje. Sigue el GPS hasta allí.
-Oficina do Jorge: Palmeiras|Jorge's Workshop: Palmeiras|Taller de Jorge: Palmeiras
+Oficina do Jorge: Centro Norte|Jorge's Workshop: Downtown North|Taller de Jorge: Centro Norte
 Oficina do Jorge: Centro|Jorge's Workshop: Downtown|Taller de Jorge: Centro
 Oficina do Jorge: Vila Esperança|Jorge's Workshop: Vila Esperança|Taller de Jorge: Vila Esperança
 Oficina do Jorge: Industrial|Jorge's Workshop: Industrial|Taller de Jorge: Industrial

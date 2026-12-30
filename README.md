@@ -72,7 +72,7 @@ com quadro de instrumentos que funciona. Pintura com sujeira e arranhões que ap
 - Motor: montagem do zero, 19 etapas, com peças compradas na **AutoPeças Online** pelo celular do jogo.
 - Reparo, lavagem e ficha.
 
-São sete endereços: Setor de Postos (dois), Centro, Jardim das Palmeiras, Vila Esperança, Distrito Industrial e dragódromo.
+São sete endereços: Setor de Postos e Oficinas (dois), Centro, Centro Norte, Vila Esperança, Distrito Industrial e dragódromo.
 
 **Radares e Base da Polícia:** 17 radares nas avenidas, no Anel, na serra e na estrada do aeroporto (limites de 60, 80 e 110 km/h), com placa antes e aviso do limite ao lado do minimapa. No modo Carreira, passar acima do limite dá multa;
 na Base da Polícia, na Av. Brasil Novo, ela sai com 40% de desconto. No modo Livre o radar só avisa, e em corrida ele não vale. Em Configurações → Mundo dá para deixar só o aviso ou desligar.

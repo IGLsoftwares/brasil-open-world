@@ -39,7 +39,7 @@ O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `publ
 
 Pedido do autor em 29/12/2026: mais oficinas pela cidade, uma no dragódromo, uma base da polícia e radares de velocidade.
 
-**Oficinas (agora sete).** Entraram cinco: Centro, Jardim das Palmeiras, Vila Esperança, Distrito Industrial e dragódromo. Todas abrem a mesma Oficina do Jorge, com as mesmas funções. Cada quarteirão da cidade que recebeu uma oficina perdeu os prédios que tinha.
+**Oficinas (agora sete).** Entraram cinco: Centro, Centro Norte (na divisa com o Jardim das Palmeiras), Vila Esperança, Distrito Industrial e dragódromo. Todas abrem a mesma Oficina do Jorge, com as mesmas funções. Cada quarteirão da cidade que recebeu uma oficina perdeu os prédios que tinha.
 
 **Base da Polícia.** Na Av. Brasil Novo, a mesma da garagem inicial, um quarteirão a oeste: prédio com faixa azul, torre de rádio, pátio sem mureta e três viaturas (o Aurora e o Serra do jogo com pintura própria; nenhum carro vindo de arquivo foi pintado). As viaturas não podem ser dirigidas e não saem da base. No balcão o jogador vê e paga as multas.
 

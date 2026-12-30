@@ -13,7 +13,7 @@ export const OPEN_BLOCKS = new Set(['3,4']);
 
 const CURB = 0.15;
 const WORKSHOPS = [
-  { cell: [3, 1], name: 'Oficina do Jorge: Palmeiras', color: 0xcfd6c4 },
+  { cell: [3, 1], name: 'Oficina do Jorge: Centro Norte', color: 0xcfd6c4 },
   { cell: [5, 6], name: 'Oficina do Jorge: Centro', color: 0xd9cdb4 },
   { cell: [1, 7], name: 'Oficina do Jorge: Vila Esperança', color: 0xe0c2a0 },
   { cell: [9, 1], name: 'Oficina do Jorge: Industrial', color: 0xc6ccd0 },

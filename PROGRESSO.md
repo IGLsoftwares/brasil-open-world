@@ -5,8 +5,8 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.14.1 · **Última atualização:** 30/12/2026
-**Situação:** 0.14.1 publicada, esperando o teste do autor. Fila, na ordem: referências ao desenvolvedor em placas e pôsteres (0.14.2); controles de acelerador, freio, marcha, launch e freio de mão (0.14.3); autódromo mais iluminado, com mais uma reta e mais curvas (0.14.4); mapa maior, com rodovia, prefeitura, hospital, praça e rotatória (0.15). Os carros de arquivo do repositório 3D-Models aguardam o autor baixar os modelos. Montana e L200 saíram da fila a pedido do autor; o Uno voltou, também a pedido, no lugar do Pópi Turbo.
+**Versão:** 0.14.2 · **Última atualização:** 30/12/2026
+**Situação:** 0.14.2 publicada, esperando o teste do autor. Fila, na ordem: controles de acelerador, freio, marcha, launch e freio de mão (0.14.3); autódromo mais iluminado, com mais uma reta e mais curvas (0.14.4); mapa maior, com rodovia, prefeitura, hospital, praça e rotatória (0.15). Os carros de arquivo do repositório 3D-Models aguardam o autor baixar os modelos. Montana e L200 saíram da fila a pedido do autor; o Uno voltou, também a pedido, no lugar do Pópi Turbo.
 
 ## Regras do trabalho (pedidas pelo autor)
 
@@ -36,6 +36,16 @@
 
 O código fica em `IGLsoftwares/brasil-open-world` (GitHub) e o projeto `brasil-open-world` da Vercel está ligado a ele: cada envio à `main` atualiza o site.
 O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `public`.
+
+## O que mudou na 0.14.2 — assinatura do autor no jogo
+
+Referências ao desenvolvedor, Luan, em parceria com a WiseTech. Só os nomes, sem logotipo.
+
+- **Pista de arrancada:** outdoor depois da arquibancada, de frente para quem acelera; faixa na torre, de frente para o pátio; placa embaixo do letreiro de entrada.
+- **Oficinas:** dois pôsteres na fachada das sete oficinas, entre as portas de aço, e dentro, na parede do fundo, com uma placa embaixo do letreiro.
+- **Tela inicial e Créditos:** uma linha com os nomes.
+
+Os desenhos ficam em `src/world/signArt.js` e moram na mesma textura das placas (que cresceu de 1024×2048 para 1024×2560), sem material novo. Custo medido: 2 chamadas a mais na pista de arrancada, nenhuma nas oficinas da cidade. Sobraram seis espaços para placas novas (`EXTRA` em `TextureFactory.js`; um já usado).
 
 ## O que mudou na 0.14.1 — nome novo e tela inicial organizada
 

@@ -27,6 +27,7 @@ export function cityWorkshop(L, h, r, name, color = 0xd7c9a7) {
   L.shops.push({ kind: 'oficina', ...of });
   L.patches.push({ x0: lx0, z0: lz0, x1: of.x - of.w / 2, z1: lz1, y: CURB + 0.02, color: 0xffffff, mat: 'oficina' });
   h.signOnFace(of, 'W', 'OFICINA', 0.18); // à frente da porta do meio, que fica a 6 cm da parede
+  for (const [s, key] of [[-1, 'DEV_POSTER'], [1, 'DRAG_POSTER']]) L.signs.push({ x: of.x - of.w / 2 - 0.1, y: CURB + 1.85, z: of.z + s * 3.7, w: 1.4, h: 2.1, rotY: -Math.PI / 2, key }); // entre as portas de aço
   L.pois.push({ type: 'oficina', x: of.x - of.w / 2 - 6, z: r.cz, r: 7, name });
   for (let k = 0; k < 4; k++) h.addBox({ x: lx0 + 4, z: lz0 + 8 + k * 3, w: 1.2, h: 0.8, d: 1.2, color: 0x222222 });
 }
@@ -37,6 +38,7 @@ function dragWorkshop(L, h) {
   h.addBuilding({ ...of, front: 'S', tag: 'oficina' });
   L.shops.push({ kind: 'oficina', front: 'S', ...of });
   h.signOnFace(of, 'S', 'OFICINA', 0.18);
+  for (const [s, key] of [[-1, 'DEV_POSTER'], [1, 'DRAG_POSTER']]) L.signs.push({ x: of.x + s * 3.7, y: 1.85, z: of.z + of.d / 2 + 0.1, w: 1.4, h: 2.1, rotY: 0, key });
   L.pois.push({ type: 'oficina', x: of.x, z: of.z + of.d / 2 + 6, r: 7, name: 'Oficina do Dragódromo' });
 }
 

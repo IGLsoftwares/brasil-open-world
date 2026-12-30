@@ -64,6 +64,7 @@ export class Showroom {
     if (!loja) { const c = kind === 'oficina' ? 0x1d6a50 : 0x3c4a55; b.box(0, 0, -D + 0.015, W * 2, 1.35, 0.03, c); for (const q of [1, -1]) b.box(q * (W - 0.015), 0, 0, 0.03, 1.35, D * 2, c); b.box(0, 1.35, -D + 0.02, W * 2, 0.07, 0.04, 0xffc51f); for (const q of [1, -1]) b.box(q * (W - 0.02), 1.35, 0, 0.04, 0.07, D * 2, 0xffc51f); } // barra pintada
     if (kind === 'oficina') {
       sgn('OFICINA DO JORGE', '#ffc51f', 0, 4.5, -D + 0.06, 0, 7);
+      { const S = this.g.textures.signs, p = new MeshBatch(); for (const [x, y, w, h, k] of [[-4.6, 2.75, 1.4, 2.1, 'DEV_POSTER'], [4.6, 2.75, 1.4, 2.1, 'DRAG_POSTER'], [0, 3.45, 4.4, 0.55, 'DEV']]) p.plate(x, y, -D + 0.05, w, h, 0, S.uvOf(k)); G.add(p.toMesh(new THREE.MeshStandardMaterial({ map: S.map, roughness: 0.7 }), {})); } // pôsteres e placa com a assinatura do jogo
       for (let k = 0; k < 3; k++) { const z = -6.5 + k * 1.75, x = -W + 0.62; b.box(x, 0.14, z, 0.95, 1.1, 1.55, 0xb3271e); for (let d = 0; d < 5; d++) { b.box(x + 0.49, 0.2 + d * 0.2, z, 0.02, 0.16, 1.45, 0xd23a2d); b.box(x + 0.515, 0.3 + d * 0.2, z, 0.03, 0.025, 1.0, 0xcfd4d6); } }
       b.box(-W + 0.6, 0.86, 2.4, 1.1, 0.09, 5, 0x6d5136); for (const z of [0.1, 4.7]) b.box(-W + 0.6, 0, z, 0.9, 0.86, 0.1, 0x4b5054); b.box(-W + 0.06, 1.35, 2.4, 0.04, 1.5, 4.8, 0x39424a);
       for (let k = 0; k < 14; k++) b.box(-W + 0.11, 1.55 + (k % 3) * 0.36, 0.4 + k * 0.31, 0.03, 0.12 + ((k * 7) % 5) * 0.06, 0.05, [0xcdd2d4, 0xe0a92c, 0xb3271e, 0x9aa1a5][k % 4]); // painel de ferramentas

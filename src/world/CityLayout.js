@@ -112,6 +112,7 @@ export function buildSignList() {
   Object.entries(SPECIAL_SIGNS).forEach(([k, t]) => add(k, t, ['RODOVIA', 'AEROPORTO', 'SERRA', 'DESERTO'].includes(k) ? 'road' : k === 'POLICIA' ? 'police' : 'special'));
   STREETS_V.forEach((t, i) => add(`v${i}`, t, 'street'));
   STREETS_H.forEach((t, i) => add(`h${i}`, t, 'street'));
+  add('DEV', 'DESENVOLVIDO POR LUAN • WISETECH', 'plaque'); // assinatura do jogo; novas placas entram daqui para baixo, para não trocar a cor das antigas
   return { list, index };
 }
 export const SIGNS = buildSignList();

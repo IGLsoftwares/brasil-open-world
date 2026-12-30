@@ -1,5 +1,7 @@
 # Créditos e licenças
 
+Brasil Racing World foi criado por Luan, em parceria com a WiseTech.
+
 A mesma lista aparece no jogo, em **Menu principal → Créditos**.
 
 | Recurso | Autor e origem | Licença | O que foi alterado |

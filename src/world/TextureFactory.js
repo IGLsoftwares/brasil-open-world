@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { mulberry32 } from '../core/MathUtils.js';
 import { SIGNS } from './CityLayout.js';
 import { textureScale } from '../render/assets.js';
+import { ART } from './signArt.js';
 
 const FONT = '"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 
@@ -103,8 +104,10 @@ function waterNormal() {
  * Atlas de placas: 2 colunas x 32 linhas de 512x64 px (proporção 8:1).
  * Retorna as texturas e uma função que dá o retângulo UV de uma chave.
  */
+/** Lugar de cada placa comum: 64 na parte de cima; as seguintes, embaixo do outdoor e dos pôsteres (ver signArt). */
+const EXTRA = [[0, 36], [0, 37], [0, 38], [0, 39], [1, 38], [1, 39]], slot = (i) => (i < 64 ? [i % 2, Math.floor(i / 2)] : EXTRA[i - 64]);
 function signAtlas(aniso) {
-  const W = 1024, H = 2048, CW = 512, RH = 64, k = textureScale(); // aparelho simples: metade do lado, um quarto da memória
+  const W = 1024, H = 2560, CW = 512, RH = 64, k = textureScale(); // aparelho simples: metade do lado, um quarto da memória
   const c = canvas(W * k, H * k), e = canvas(W * k, H * k);
   const g = c.getContext('2d'), ge = e.getContext('2d', { willReadFrequently: true });
   g.scale(k, k); ge.scale(k, k);
@@ -112,12 +115,13 @@ function signAtlas(aniso) {
   ge.fillRect(0, 0, W, H);
   const palette = ['#c0392b', '#1e6091', '#2a9d8f', '#e76f51', '#6a4c93', '#264653', '#d62828', '#f77f00', '#118ab2', '#073b4c'];
   SIGNS.list.forEach((s, i) => {
-    const col = i % 2, row = Math.floor(i / 2);
+    const [col, row] = slot(i);
     const x = col * CW, y = row * RH;
     let bg = palette[i % palette.length], fg = '#ffffff', glow = true;
     if (s.style === 'street') { bg = '#1b6b3a'; glow = false; }
     if (s.style === 'road') { bg = '#1f5f2f'; }
     if (s.style === 'police') { bg = '#14377d'; }
+    if (s.style === 'plaque') { bg = '#1b1f22'; fg = '#ffc51f'; }
     if (s.style === 'special') bg = ['#b5179e', '#0077b6', '#e85d04', '#2b9348', '#003566', '#14213d', '#386641', '#6d597a', '#9d0208', '#005f73', '#3a0ca3'][i % 11];
     g.fillStyle = bg;
     g.fillRect(x, y, CW, RH);
@@ -144,6 +148,7 @@ function signAtlas(aniso) {
       ge.fillRect(x, y, CW, RH);
     }
   });
+  for (const a of Object.values(ART)) { for (const q of [g, ge]) { q.save(); q.beginPath(); q.rect(a.x, a.y, a.w, a.h); q.clip(); q.translate(a.x, a.y); a.draw(q); q.restore(); } ge.fillStyle = `rgba(0,0,0,${1 - a.glow})`; ge.fillRect(a.x, a.y, a.w, a.h); }
   const map = toTexture(c, { repeat: false, anisotropy: aniso });
   map.flipY = true;
   // o que acende é só claro ou escuro: um canal basta (um quarto da memória). Linha 0 da textura = base da imagem
@@ -151,8 +156,8 @@ function signAtlas(aniso) {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) one[(h - 1 - y) * w + x] = px[(y * w + x) * 4];
   const emissive = new THREE.DataTexture(one, w, h, THREE.RedFormat); emissive.minFilter = THREE.LinearMipmapLinearFilter; emissive.magFilter = THREE.LinearFilter; emissive.generateMipmaps = true; emissive.anisotropy = aniso; emissive.unpackAlignment = 1; emissive.needsUpdate = true;
   const uvOf = (key) => {
-    const i = SIGNS.index[key] ?? 0;
-    const col = i % 2, row = Math.floor(i / 2);
+    const a = ART[key]; if (a) return [(a.x + 1) / W, 1 - (a.y + a.h - 1) / H, (a.x + a.w - 1) / W, 1 - (a.y + 1) / H];
+    const [col, row] = slot(SIGNS.index[key] ?? 0);
     const u0 = (col * CW + 2) / W, u1 = ((col + 1) * CW - 2) / W;
     // flipY = true: v=1 é o topo da imagem
     const v1 = 1 - (row * RH + 2) / H, v0 = 1 - ((row + 1) * RH - 2) / H;

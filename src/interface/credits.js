@@ -1,6 +1,7 @@
 /** Créditos e licenças dos recursos de terceiros usados no jogo (mesma lista do CREDITS.md). */
 const a = (u, t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 export const CREDITS = [
+  { t: 'Desenvolvimento', l: ['Brasil Racing World foi criado por Luan, em parceria com a WiseTech.'] },
   { t: 'Modelo 3D', l: [`Carroceria, interior e rodas "Car Concept", base dos modelos Saetta 830, Vórtice V12, Vórtice Zero e Eletra Raio: Eric Chadwick, 2024, Darmstadt Graphics Group GmbH, ${a('https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/CarConcept', 'glTF Sample Assets')}, licença ${a('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')}. Malha simplificada, proporções alteradas e logotipos removidos.`,
     `Ferrari 599 GTO: Black Snow, ${a('https://sketchfab.com/3d-models/ferrari-599-gto-14b4f6d9f84d4e30be52a2158685d3ff', 'Sketchfab')}, licença ${a('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0')}. Malha muito simplificada, logotipos e aerofólio removidos, motor e rodas refeitos.`,
     `Concept 037: Unity Fan, ${a('https://sketchfab.com/3d-models/free-concept-car-037-public-domain-cc0-646a3a31b0224379b6e767abc34d58dd', 'Sketchfab')}, domínio público (CC0) segundo o autor. Malha muito simplificada, interior, motor e rodas do jogo.`,

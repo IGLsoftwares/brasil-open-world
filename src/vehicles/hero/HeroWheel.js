@@ -34,13 +34,13 @@ function dropFace(G, N, prof, r0, r1, q, face, edge) {
 
 export function buildHeroWheel(R, width, D = {}, inc = 0, q = 2, mark = 0) {
   const own = D.mesh && q ? importedPart(D.mesh, 2 - q, 'rim') : null, key = `${R}:${width}:${D.id}:${inc}:${q}:${mark}${own ? ':arquivo' : ''}`; if (cache.has(key)) return cache.get(key);
-  const hi = q === 2, G = new CarGeo(), hw = width / 2, rr = R * ((D.rim ?? 0.735) + 0.026 * inc), seg = [16, 26, 60][q];
+  const hi = q === 2, lt = q === 1 && D.lite /* roda de carro do trânsito: nível médio mais leve */, G = new CarGeo(), hw = width / 2, rr = R * ((D.rim ?? 0.735) + 0.026 * inc), seg = lt ? 20 : [16, 26, 60][q];
   // ---- pneu: talão, flanco abaulado, ombro e banda
   const wall = (s) => [[s * hw * 0.80, rr * 0.985], [s * hw * 0.93, rr * 1.02], [s * hw * 0.995, lerp(rr, R, 0.42)], [s * hw * 1.0, lerp(rr, R, 0.58)], [s * hw * 0.965, lerp(rr, R, 0.82)], [s * hw * 0.90, R * 0.985]];
   const side = (s) => { const w = wall(s); G.lathe(0, 0, 0, s > 0 ? w.slice().reverse() : w, seg, K.tire, { col: WALL }); };
   side(-1); side(1); if (mark && q) tireMark(G, mark, hw * 1.0, rr, R, R * 0.985, hw * 0.9 + 0.012, q);
   if (hi) { G.lathe(0, 0, 0, [[hw * 0.992, lerp(rr, R, 0.3)], [hw * 1.006, lerp(rr, R, 0.33)], [hw * 0.998, lerp(rr, R, 0.36)]], seg, K.tire, { col: RUBBER }); G.lathe(0, 0, 0, [[hw * 0.992, lerp(rr, R, 0.68)], [hw * 1.004, lerp(rr, R, 0.71)], [hw * 0.985, lerp(rr, R, 0.74)]], seg, K.tire, { col: RUBBER }); }
-  if (q === 0) G.lathe(0, 0, 0, [[-hw * 0.9, R * 0.985], [0, R], [hw * 0.9, R * 0.985]], seg, K.tire, { col: RUBBER });
+  if (q === 0 || lt) G.lathe(0, 0, 0, [[-hw * 0.9, R * 0.985], [0, R], [hw * 0.9, R * 0.985]], seg, K.tire, { col: RUBBER });
   else {
     // quatro sulcos em volta e cortes diagonais nos blocos do ombro e do meio
     const gr = [-0.52, -0.17, 0.17, 0.52], gw = 0.035, dp = hi ? 0.007 : 0.006, rib = [[-0.9, gr[0] - gw], [gr[0] + gw, gr[1] - gw], [gr[1] + gw, gr[2] - gw], [gr[2] + gw, gr[3] - gw], [gr[3] + gw, 0.9]], crown = (u) => R * (1 - 0.015 * Math.abs(u / 0.9) ** 5);
@@ -66,7 +66,7 @@ export function buildHeroWheel(R, width, D = {}, inc = 0, q = 2, mark = 0) {
     G.lathe(0, 0, 0, [[pr(re), re], [pr(re) + 0.001, rr * 0.985]], seg, K.rim, { col: machined }); G.lathe(0, 0, 0, [[pr(rb), rb], [x0 - 0.004, hub * 1.40], [x0 - 0.007, hub * 1.2]], hi ? 32 : 12, K.rim, { col: machined });
   } else if (q === 0) for (let k = 0; k < N; k++) { const a = (k / N) * PI * 2; arm(G, (t) => [prof(t), lerp(r0, r1, t), a], (t) => R * lerp(0.055, 0.10, t), 0.03, 1, machined, edge); }
   else for (let k = 0; k < N; k++) {
-    const a = (k / N) * PI * 2, n = hi ? 8 : 3;
+    const a = (k / N) * PI * 2, n = hi ? 8 : lt ? 2 : 3;
     for (const s of [-1, 1]) arm(G, (t) => { const o = t < 0.24 ? 0.034 : lerp(0.034, fork, ((t - 0.24) / 0.76) ** 0.85); return [prof(t), lerp(r0, r1, t), a + s * o * (t < 0.24 ? lerp(1.6, 1, t / 0.24) : 1)]; }, (t) => R * lerp(0.034, 0.031, t) * (D.arm ?? 1) * (1 + 0.55 * Math.max(0, (t - 0.86) / 0.14) ** 2), 0.034, n, machined, edge);
   }
   // cubo, tampa central e porcas

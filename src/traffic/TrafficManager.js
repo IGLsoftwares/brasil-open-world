@@ -67,6 +67,10 @@ export class TrafficManager {
   prepare() {
     const f = FLEET.find((q) => !isWarm(q[0])); if (!f) return false; warmModel(VEHICLE_SPECS[f[0]]); this.ready.push(f); return true;
   }
+  /** O mesmo para a versão média dos carros desenhados em detalhe, que é a mais demorada de montar no meio do trânsito. */
+  prepareMid() {
+    const f = FLEET.find((q) => VEHICLE_SPECS[q[0]].hero && !isWarm(q[0], true)); if (!f) return false; warmModel(VEHICLE_SPECS[f[0]], true); return true;
+  }
 
   /** Ponto da faixa (em mundo) para quem segue a direção d na via que passa pelo nó. */
   _lanePoint(nodeX, nodeZ, d, along) {

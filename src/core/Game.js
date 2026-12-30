@@ -96,7 +96,7 @@ export class Game {
     const idle = () => new Promise((r) => (window.requestIdleCallback ? requestIdleCallback(r, { timeout: this.state === 'playing' ? slow : 250 }) : setTimeout(r, 200))); let slow = 700; await new Promise((r) => setTimeout(r, 900));
     MODEL_FILES[0]().catch(() => {}); do await idle(); while (this.builder.later()); await idle(); loadLater();
     for (const load of MODEL_FILES) try { await load(); await idle(); for (const v of [...this.vehicles.vehicles, this.showroom.v].filter(Boolean)) if (v.model.stale) { v.model.refit(); await idle(); } } catch (e) { console.warn('[Modelos] um carro ficou com a carroceria simples: o arquivo não carregou', e); }
-    this.loaded = true; slow = 2500; await this._prepareCars(idle, 2); while (this.traffic.prepare()) await idle(); await this._prepareCars(idle, 1); // daqui em diante é só adiantar serviço: no menu vai rápido, dirigindo só nas folgas
+    this.loaded = true; slow = 2500; await this._prepareCars(idle, 2); while (this.traffic.prepare()) await idle(); await this._prepareCars(idle, 1); while (this.traffic.prepareMid()) await idle(); // daqui em diante é só adiantar serviço: no menu vai rápido, dirigindo só nas folgas
   }
 
   /** Carros parados pela cidade: as versões de longe e média ficam prontas antes de o jogador chegar perto. */

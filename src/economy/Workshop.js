@@ -51,6 +51,7 @@ export function visualOptions(spec, key, mods = {}) {
   if (key === 'rims' && !hero) hide.push(DEFAULT_RIM[st] || 1);
   if (key === 'spoiler') { if (con) hide.push(spec.id === 'zero' ? 4 : ['vortice'].includes(spec.id) ? -1 : 5); else if (!hero) { if (!sh.wing && !sh.roofSpoiler) hide.push(5); if (sh.wing === 1 || sh.roofSpoiler) hide.push(1); } }
   if (key === 'roof' && hero && ['f599', 'challenger'].includes(spec.style)) hide.push(3); // o teto já sai de fábrica na segunda cor
+  if (key === 'roof' && st === 'm4') hide.push(1); // o teto já é de fibra de carbono
   if (key === 'hood' && spec.style === 'challenger') hide.push(1); // o capô original já tem a tomada de ar
   if (key === 'skirts' && !con && !hero && (sh.seats === 2 || sh.stripe)) hide.push(1);
   if (key === 'hood' && !con && !hero) { if (sh.scoop) hide.push(1); if (sh.vents) hide.push(2); }
@@ -59,7 +60,7 @@ export function visualOptions(spec, key, mods = {}) {
   if (key === 'wingMat') { const s = mods.spoiler || 0; hide.push([1, 2, 30, 31, 34].includes(s) ? 1 : s === 32 ? 2 : 3); }
   // peças desta leva que não assentam em certas carrocerias
   if (con) { const ok = { spoiler: [31, 33, 35], skirts: [4, 6, 8], frontBumper: [6], exhaustTip: [8, 9, 10] }[key]; if (['frontBumper', 'rearBumper', 'skirts', 'fenders', 'spoiler', 'exhaustTip'].includes(key)) return VISUAL[key].options.filter((x) => (!hide.includes(x.id) && x.id < { frontBumper: 4, rearBumper: 4, skirts: 4, fenders: 3, spoiler: 30, exhaustTip: 8 }[key]) || ok?.includes(x.id) || (mods[key] || 0) === x.id); }
-  if (key === 'spoiler') { if (st === 'pickup') hide.push(30, 31, 32, 33, 34); else if (!hero && (sh.boxy || sh.wins === 3 || ['hatch', 'hothatch', 'van'].includes(st))) hide.push(30, 32, 35); if (st === 'roadster') hide.push(34); }
+  if (key === 'spoiler') { if (st === 'pickup' || st === 'ram') hide.push(30, 31, 32, 33, 34); else if (!hero && (sh.boxy || sh.wins === 3 || ['hatch', 'hothatch', 'van'].includes(st))) hide.push(30, 32, 35); if (st === 'roadster') hide.push(34); }
   if (key === 'exhaustTip' && REAR_ENGINE.includes(st)) hide.push(12); // motor atrás: não há escape saindo na frente
   if (key === 'lampPod' && st === 'roadster') hide.push(3);
   return VISUAL[key].options.filter((o) => !hide.includes(o.id) || (mods[key] || 0) === o.id);

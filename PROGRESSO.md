@@ -3,8 +3,8 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.13.0 · **Última atualização:** 30/12/2026
-**Situação:** 0.13.0 publicada, esperando o teste do autor (ver "O que mudou na 0.13"). A 0.12 terminou na 0.12.9. Os carros do repositório 3D-Models continuam entrando um a um. Uno, Montana e L200 saíram da fila a pedido do autor.
+**Versão:** 0.14.0 · **Última atualização:** 30/12/2026
+**Situação:** 0.14.0 publicada, esperando o teste do autor (ver "O que mudou na 0.14"). Próximo pedido: organizar o layout da tela inicial. Os carros de arquivo do repositório 3D-Models aguardam o autor baixar os modelos. Montana e L200 saíram da fila a pedido do autor; o Uno voltou, também a pedido, no lugar do Pópi Turbo.
 
 ## Regras do trabalho (pedidas pelo autor)
 
@@ -34,6 +34,46 @@
 
 O código fica em `IGLsoftwares/brasil-open-world` (GitHub) e o projeto `brasil-open-world` da Vercel está ligado a ele: cada envio à `main` atualiza o site.
 O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `public`.
+
+## O que mudou na 0.14 — nove carros de verdade e minimapa menor
+
+Pedido do autor: trocar oito carros da lista por modelos reais e incluir o Dodge Charger 1970, sem mexer no que já está feito. No caminho, pediu para diminuir o círculo do mapa.
+
+| Saiu | Entrou | id | Preço antes → agora |
+|---|---|---|---|
+| Pópi 1.0 | VW Gol G4 1.0 | `popi` | 62.000 (igual) |
+| Pópi Turbo R | Fiat Uno Turbo i.e. | `popit` | 148.000 → 98.000 |
+| Praiana | VW Jetta GLI | `praiana` | 74.000 → 189.000 |
+| Serra 4x4 | Dodge Ram 3500 | `serra` | 215.000 → 485.000 |
+| Faísca GT | Nissan Skyline GT-R R34 | `faisca` | 520.000 → 720.000 |
+| Kaze Rotor 7 | Mazda RX-7 (FD) | `rotor` | 278.000 → 345.000 |
+| Kaze Rally S | Subaru BRZ | `rally` | 235.000 → 259.000 |
+| Kaze K15 | BMW M4 Competition (G82) | `kazek` | 189.000 → 890.000 |
+| nenhum | Dodge Charger R/T 1970 | `charger` | 640.000 |
+
+**Os ids antigos ficaram de propósito:** quem já tinha um desses carros abre a partida com o novo no lugar, com as mesmas peças e a mesma cor. O Kaze RS é outro carro e continua no jogo.
+
+**Desenho.** Os nove são feitos em código (`src/vehicles/hero/<nome>.js`), com porta, capô, motor e interior, nos três níveis de detalhe. O que os carros de rua têm em comum (faróis, lanternas, frisos, limpadores) fica em `hero/Street.js`; a caçamba da Ram, em `hero/Bed.js`. Medidas e fontes em `docs/DIMENSOES.md`. Levam o nome real, sem logotipo.
+**Charger:** quem já tem partida salva recebe um na garagem, uma vez só.
+**Junto com a troca:** a picape da base da polícia agora é a Ram; o Jetta foi para o grupo Sedãs; a prova de terra usa Ram, Gol G4 e Uno entre os rivais.
+
+**Minimapa** 22% menor em todos os aparelhos (PC 190 → 148 px, celular 108 → 86, tablet 158 → 124, celular pequeno 86 → 70). O tamanho é a variável `--mm` em `styles.css`; a placa do limite, o relógio e a placa do bairro se ajeitam por ela. A área mostrada e o tamanho dos símbolos na tela não mudaram.
+
+**O que não mudou.** Os outros 30 carros têm malhas idênticas às da 0.13.0 (2.250 montagens comparadas). Cidade, pistas, postes e regras não foram tocados.
+
+**Peso** (chamadas / mil triângulos, com trânsito, 0.13.0 → 0.14.0):
+
+| Lugar | Baixo | Médio | Alto |
+|---|---|---|---|
+| Início | 172/166 → 173/179 | 218/197 → 218/209 | 494/662 → 495/722 |
+| Centro | 161/132 → 161/132 | 232/165 → 232/165 | 468/432 → 469/441 |
+| Oeste | 161/123 → 161/121 | 220/148 → 220/148 | 420/384 → 420/383 |
+
+O aumento aparece só com um dos carros novos bem perto. Para não engasgar, a versão média dos que circulam é montada nas folgas, antes de aparecerem (`prepareMid` em `TrafficManager.js`).
+
+**Conferido:** fotos dos nove carros nos três níveis, de dia e de noite; portas e capôs abertos; 1.740 montagens com peças sem erro; 1.180 cliques na aba Visual; compra, direção, salvar e voltar; partida da 0.13.0 com os oito carros antigos; prova de terra, de rua e arrancada; menus, inglês e espanhol; HUD em oito telas.
+
+**Limites conhecidos:** o RX-7 roda com os faróis escamoteáveis fechados e a luz sai das lentes dos cantos; a Ram tem rodado traseiro simples e faz 0 a 100 em 7,8 s (a ficha brasileira diz 11 s); a bitola do Charger e a altura do Uno são estimadas. Nada foi testado em aparelho real, só em navegador simulado.
 
 ## O que mudou na 0.13 — oficina organizada, postes e posto da arrancada
 
@@ -81,7 +121,7 @@ Pedido do autor em 30/12/2026: mais tunagem, motores e câmbios; concessionária
 | 0.12.7 | Mercedes-AMG GT3 | pronta, em teste pelo autor |
 | 0.12.8 | Mercedes-AMG One e acertos no P1 e no Chiron | pronta, em teste pelo autor |
 | 0.12.9 | Aberturas do capô inteiras nos gráficos médios | pronta, em teste pelo autor |
-| 0.14 em diante | Carros de arquivo (GT40, BMW M8, BMW M5, Supra e Challenger) | aguardam o autor baixar os modelos |
+| 0.15 em diante | Carros de arquivo (GT40, BMW M8, BMW M5, Supra e Challenger) | aguardam o autor baixar os modelos |
 
 ### 0.12.9
 

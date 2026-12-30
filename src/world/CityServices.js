@@ -49,7 +49,7 @@ function dragStation(L, h) {
 }
 
 /** Altura do teto das viaturas, para apoiar a barra de luzes. */
-const PATROL = [['aurora', 1.46], ['aurora', 1.46], ['serra', 1.74]];
+const PATROL = [['aurora', 1.46], ['aurora', 1.46], ['serra', 2.0]];
 const BLUE = 0x1f4fa0;
 
 /** Base da polícia: prédio baixo com faixa azul, torre de rádio, pátio aberto para a Av. Brasil Novo e três viaturas. */
@@ -71,7 +71,7 @@ function policeBase(L, h, r) {
   const px = b.x - 21, pz = f + 9; for (let k = 0; k < 4; k++) L.patches.push({ x0: px - 2.06 + k * 4, x1: px - 1.94 + k * 4, z0: pz - 3, z1: pz + 3, y: g + 0.035, color: 0xf2f2f2, mat: 'plain' });
   PATROL.forEach(([type, H], k) => {
     const x = px + k * 4, z = pz, suv = type === 'serra', top = g + H + 0.015; L.parking.push({ x, z, heading: 0, type, color: 0xf1f3f5, locked: true, id: `viatura-${k + 1}`, mods: { wrap: 90, wrapC1: BLUE, wrapC2: 0xf2b91d } });
-    const zb = z + (suv ? -0.35 : -0.2); deco({ x, z: zb, y0: top, w: 1.1, h: 0.05, d: 0.26, color: 0x1a1d20 }); for (const [s, c] of [[-1, 0xc9252b], [1, 0x2354c7]]) deco({ x: x + s * 0.3, z: zb, y0: top + 0.05, w: 0.48, h: 0.1, d: 0.24, color: c }); // barra de luzes
+    const zb = z + (suv ? 0.05 : -0.2); deco({ x, z: zb, y0: top, w: 1.1, h: 0.05, d: 0.26, color: 0x1a1d20 }); for (const [s, c] of [[-1, 0xc9252b], [1, 0x2354c7]]) deco({ x: x + s * 0.3, z: zb, y0: top + 0.05, w: 0.48, h: 0.1, d: 0.24, color: c }); // barra de luzes
   });
   L.pois.push({ type: 'policia', x: b.x + 9, z: f + 13, r: 8, name: 'Base da Polícia' });
   for (const s of [-1, 1]) for (let k = 0; k < 3; k++) h.addTree(b.x + s * (10 + k * 11), b.z - b.d / 2 - 5.5, 'tree', 0.9 + k * 0.1);

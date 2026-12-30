@@ -253,3 +253,111 @@ Real: medidas da [Wikidata](https://www.wikidata.org/wiki/Q24574668), que é esc
 | Peso | 1.695 kg | 1.695 kg |
 
 Real: [Mercedes-AMG](https://www.mercedes-amg.com/en/amg-one) e [auto motor und sport](https://www.auto-motor-und-sport.de/fahrbericht/mercedes-amg-one-1-063-ps-treffen-auf-1-695-kg/technische-daten/).
+
+### VW Gol G4 1.0
+
+| | No jogo | Carro real |
+|---|---|---|
+| Comprimento | 3.931 | 3.931 |
+| Largura | 1.651 | 1.651 |
+| Altura | 1.414 | 1.414 |
+| Entre-eixos | 2.468 | 2.468 |
+| Peso | 890 kg | 872 a 893 kg |
+
+Real: [Ficha Completa](https://www.fichacompleta.com.br/carros/comparativo/gol-copa-1-6-2006-vs-gol-power-1-6-2005-vs-gol-power-1-6-2007-vs-gol-plus-1-6-2004), [Autoo](https://www.autoo.com.br/volkswagen/gol/2010/g4-10-8v-flex-manual-2p/) e [iCarros](https://www.icarros.com.br/catalogo/marcas/volkswagen/gol/1.0-ecomotiong4-flex-4p-2013-2013). Pneu e bitola não foram confirmados.
+
+### Fiat Uno Turbo i.e. 1.4
+
+| | No jogo | Carro real |
+|---|---|---|
+| Comprimento | 3.692 | 3.689 a 3.692 |
+| Largura | 1.560 | 1.560 |
+| Altura | 1.435 | não confirmada |
+| Entre-eixos | 2.362 | 2.362 |
+| Peso | 940 kg | 940 kg |
+
+Real: [JK Carros](https://jkcarros.com.br/?p=14102), [Ultimate Specs](https://www.ultimatespecs.com/pt/car-specs/Fiat/18141/Fiat-Uno-II-Turbo-ie.html) e [Instacarro](https://instacarro.com/blog/noticias/versoes-esportivas-fiat-uno/). A altura do jogo é estimada.
+
+### VW Jetta GLI
+
+| | No jogo | Carro real |
+|---|---|---|
+| Comprimento | 4.747 | 4.747 |
+| Largura | 1.798 | 1.798 |
+| Altura | 1.459 | 1.455 a 1.470 |
+| Entre-eixos | 2.686 | 2.682 a 2.686 |
+| Peso | 1.475 kg | 1.470 a 1.520 kg |
+
+Real: [auto123](https://www.auto123.com/en/specs/volkswagen/jetta-gli/volkswagen-jetta-gli-2025-autobahn-manual-463067/), [Carro Club](https://www.carroclub.com.br/carros/volkswagen/jetta/ficha-tecnica/23497/volkswagen-jetta-gli-350-tsi-2-0-16v-automatico/) e [Mecânica Online](https://mecanicaonline.com.br/2019/06/jetta-gli-traz-motor-de-gti-com-230-cv-e-atinge-250-km-h/).
+
+### Dodge Ram 3500 Laramie
+
+| | No jogo | Carro real |
+|---|---|---|
+| Comprimento | 6.060 | 6.030 a 6.067 |
+| Largura | 2.017 | 2.017 a 2.039 |
+| Altura | 2.027 | 2.027 |
+| Entre-eixos | 3.797 | 3.797 |
+| Peso | 2.855 kg | 2.855 kg |
+
+Real: [CarEdge](https://caredge.com/ram/3500/2022/specs/4x4-tradesman-6-4-box-crew-cab), [Garagem360](https://garagem360.com.br/ram-3500-laramie-2024) e [Encontracarros](https://www.encontracarros.com.br/ram-3500-chega-por-r-484-990-e-tem-motor-diesel-de-377-cv/amp/). Rodado traseiro simples.
+
+### Nissan Skyline GT-R R34
+
+| | No jogo | Carro real |
+|---|---|---|
+| Comprimento | 4.600 | 4.600 |
+| Largura | 1.785 | 1.785 |
+| Altura | 1.360 | 1.360 |
+| Entre-eixos | 2.665 | 2.665 |
+| Peso | 1.560 kg | 1.560 kg |
+
+Real: [Nissan Heritage](https://www.nissan-global.com/EN/HERITAGE/280_skyline_gt-r_v-spec_ii.html) e [Autozine](https://autozine.org/Archive/Nissan/old/Skyline_GTR.html). Medidas do V-spec II.
+
+### Mazda RX-7 (FD)
+
+| | No jogo | Carro real |
+|---|---|---|
+| Comprimento | 4.285 | 4.285 |
+| Largura | 1.760 | 1.760 |
+| Altura | 1.230 | 1.230 |
+| Entre-eixos | 2.425 | 2.425 |
+| Peso | 1.270 kg | 1.240 a 1.284 kg |
+
+Real: [carsales](https://www.carsales.com.au/research/mazda/rx-7/2002/rb/), [evo](https://www.evo.co.uk/mazda/rx-7) e [Encycarpedia](https://www.encycarpedia.com/us/mazda/92-rx-7-coupe).
+
+### Subaru BRZ
+
+| | No jogo | Carro real |
+|---|---|---|
+| Comprimento | 4.265 | 4.265 |
+| Largura | 1.775 | 1.775 |
+| Altura | 1.310 | 1.310 |
+| Entre-eixos | 2.575 | 2.575 |
+| Peso | 1.295 kg | 1.277 a 1.310 kg |
+
+Real: [Subaru](https://media.subaru.com/pressrelease/1657/1/), [CarExpert](https://www.carexpert.com.au/subaru/brz/2022-2-4l-coupe-rwd-petrol-manual-jo88s88w20210907) e [CarsGuide](https://www.carsguide.com.au/subaru/brz/car-dimensions/2022). Segunda geração, 2022.
+
+### BMW M4 Competition (G82)
+
+| | No jogo | Carro real |
+|---|---|---|
+| Comprimento | 4.794 | 4.794 |
+| Largura | 1.887 | 1.887 |
+| Altura | 1.393 | 1.393 |
+| Entre-eixos | 2.857 | 2.857 |
+| Peso | 1.725 kg | 1.725 kg |
+
+Real: [BMW](https://press.bmwgroup.com/global/article/attachment/T0316649EN/476824), [auto-data](https://www.auto-data.net/en/bmw-m4-g82-competition-3.0-510hp-steptronic-41300) e [Paul Tan](https://paultan.org/research/bmw/m4/g82/m4-competition-2022/).
+
+### Dodge Charger R/T 1970
+
+| | No jogo | Carro real |
+|---|---|---|
+| Comprimento | 5.296 | 5.296 |
+| Largura | 1.946 | 1.946 |
+| Altura | 1.346 | 1.346 |
+| Entre-eixos | 2.972 | 2.972 |
+| Peso | 1.740 kg | 1.710 a 1.765 kg |
+
+Real: [Ultimate Specs](https://www.ultimatespecs.com/car-specs/Dodge/M12852/Charger-R-T-(XS29)-1970), [carsales](https://www.carsales.com.au/research/dodge/charger/1970/r-t/) e [Encycarpedia](https://www.encycarpedia.com/dodge/70-charger-r-t-440-six-pack-coupe). A bitola não foi encontrada; o jogo usa 1.510, estimada.

@@ -41,6 +41,9 @@ export class MapRenderer {
   }
 }
 
+/** Aumento dos símbolos: o círculo diminuiu na 0.14 e eles seguem do mesmo tamanho na tela. */
+const U = 1.24;
+
 /** Minimapa circular que gira com a câmera e se afasta com a velocidade. */
 export class Minimap {
   constructor(container, renderer) { this.r = renderer; this.canvas = document.createElement('canvas'); this.canvas.width = this.canvas.height = 380; container.appendChild(this.canvas); this.g = this.canvas.getContext('2d'); this.zoom = 1.9; }
@@ -48,8 +51,8 @@ export class Minimap {
     const g = this.g, W = 380, c = W / 2, r = this.r, target = 2 - Math.min(1, (o.speed || 0) / 55) * 1.05; this.zoom += (target - this.zoom) * 0.06; const z = this.zoom, rot = -Math.PI / 2 - Math.atan2(Math.cos(o.camYaw), Math.sin(o.camYaw)), cs = Math.cos(rot), sn = Math.sin(rot), at = (x, q) => { const a = (x - o.x) * z, b = (q - o.z) * z; return [a * cs - b * sn, a * sn + b * cs]; };
     g.save(); g.clearRect(0, 0, W, W); g.beginPath(); g.arc(c, c, c, 0, 7); g.clip(); g.fillStyle = '#2b5d74'; g.fillRect(0, 0, W, W); g.translate(c, c); g.save(); g.rotate(rot); g.scale(z / r.S, z / r.S); const [bx, by] = r.w2c(o.x, o.z), h = (c * 1.45 * r.S) / z, sx = Math.max(0, bx - h), sy = Math.max(0, by - h), ex = Math.min(r.wide, bx + h), ey = Math.min(r.size, by + h); if (ex > sx && ey > sy) g.drawImage(r.base, sx, sy, ex - sx, ey - sy, sx - bx, sy - by, ex - sx, ey - sy); g.restore();
     r.drawLines(g, at, 11); for (const v of o.vehicles) { if (v === o.self) continue; const [x, y] = at(v.pos.x, v.pos.z); if (Math.abs(x) > c || Math.abs(y) > c) continue; if (v.racer) { g.fillStyle = '#ff6a4d'; g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill(); } else if (!v.traffic) { g.fillStyle = v.owned ? '#9fc4ff' : 'rgba(255,255,255,.55)'; g.fillRect(x - 5, y - 5, 10, 10); } }
-    const edge = (x, y, m) => { const d = Math.hypot(x, y); return d > c - m ? [(x * (c - m)) / d, (y * (c - m)) / d, true] : [x, y, false]; }; for (const R of o.radars || []) { const [x, y] = at(R.x, R.z); if (Math.hypot(x, y) < c - 10) r.drawRadar(g, x, y, R, 14); } for (const p of o.pois) { const [x, y, far] = edge(...at(p.x, p.z), 26); if (far && Math.hypot(p.x - o.x, p.z - o.z) > 520) continue; r.drawPoi(g, x, y, p.type, far ? 25 : 31); } if (r.waypoint) { const [x, y] = edge(...at(r.waypoint.x, r.waypoint.z), 30); r.drawPin(g, x, y, 40); }
-    const na = rot - Math.PI / 2; g.font = `800 28px ${F}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.75)'; const nx = Math.cos(na) * (c - 22), ny = Math.sin(na) * (c - 22); g.strokeText('N', nx, ny); g.fillStyle = '#fff'; g.fillText('N', nx, ny);
-    r.drawArrow(g, 0, 0, Math.atan2(Math.cos(o.heading), Math.sin(o.heading)) + rot + Math.PI / 2, 17); g.restore();
+    const edge = (x, y, m) => { const d = Math.hypot(x, y); return d > c - m ? [(x * (c - m)) / d, (y * (c - m)) / d, true] : [x, y, false]; }; for (const R of o.radars || []) { const [x, y] = at(R.x, R.z); if (Math.hypot(x, y) < c - 10) r.drawRadar(g, x, y, R, 14 * U); } for (const p of o.pois) { const [x, y, far] = edge(...at(p.x, p.z), 26 * U); if (far && Math.hypot(p.x - o.x, p.z - o.z) > 520) continue; r.drawPoi(g, x, y, p.type, (far ? 25 : 31) * U); } if (r.waypoint) { const [x, y] = edge(...at(r.waypoint.x, r.waypoint.z), 30 * U); r.drawPin(g, x, y, 40 * U); }
+    const na = rot - Math.PI / 2; g.font = `800 ${28 * U}px ${F}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.75)'; const nx = Math.cos(na) * (c - 22 * U), ny = Math.sin(na) * (c - 22 * U); g.strokeText('N', nx, ny); g.fillStyle = '#fff'; g.fillText('N', nx, ny);
+    r.drawArrow(g, 0, 0, Math.atan2(Math.cos(o.heading), Math.sin(o.heading)) + rot + Math.PI / 2, 17 * U); g.restore();
   }
 }

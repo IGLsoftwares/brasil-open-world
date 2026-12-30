@@ -74,7 +74,7 @@ export function circle(net, view, cx, cy, r) {
   return { a: Math.min(s1, s2), b: Math.max(s1, s2), lo: at(-1), hi: at(1), round: true, knots: [], circle: [cx, cy, r] };
 }
 /** Caixa de roda: corta de baixo até o arco. */
-export function arch(net, z0, y0, R) { const a = net.sz(z0 + R, 3), b = net.sz(z0 - R, 3); return { a, b, lo: null, hi: (s) => { const d = net.p(s, 3)[2] - z0; return net.ty(s, y0 + Math.sqrt(Math.max(0, R * R - d * d))); }, round: true, knots: [], arch: true }; }
+export function arch(net, z0, y0, R) { const a = net.sz(z0 + R, 3), b = net.sz(z0 - R, 3); return { a, b, lo: null, hi: (s) => { const d = net.p(s, 3)[2] - z0; return net.ty(s, Math.max(net.p(s, 0)[1] + 1e-3, y0 + Math.sqrt(Math.max(0, R * R - d * d)))); /* carro alto: o arco nunca passa abaixo da soleira */ }, round: true, knots: [], arch: true }; }
 
 /** Linhas de t usadas por toda a lataria: igualmente espaçadas, passando pelos vincos. */
 export function lattice(net, dt, lines = []) { const n = Math.max(2, Math.round(net.J * dt)); return span(0, net.J, n, false, lines.map((j) => net.T(j))); }

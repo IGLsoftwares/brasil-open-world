@@ -3,7 +3,7 @@
 Jogo 3D de carros para navegador, em **Nova Aurora**, uma cidade brasileira fictícia: corridas de rua, arrancadas, drift e personalização. A cidade é o cenário. HTML5, CSS3, JavaScript em módulos ES e
 Three.js (WebGL 2). Roda em computador e celular.
 
-**Versão 0.13.0.** O andamento das etapas de realismo está em [PROGRESSO.md](PROGRESSO.md). A seção "O que ainda não existe" diz o que falta do plano.
+**Versão 0.14.0.** O andamento das etapas de realismo está em [PROGRESSO.md](PROGRESSO.md). A seção "O que ainda não existe" diz o que falta do plano.
 
 ## Como executar
 
@@ -61,7 +61,7 @@ ponto do impacto e estragam motor, direção e rodas.
 **Tração e câmbio** (tecla `K`, pausa ou celular): em cada carro você escolhe 4x4, dianteira ou traseira, e câmbio automático, sequencial ou manual. Vale na física e fica
 guardado no carro.
 
-**40 veículos**: o carro principal é o **Nissan GT-R** branco, acompanhado do **VW Gol GTI quadrado** azul e prata, do **Ford Mustang GT** vermelho, do **Lamborghini Huracán** amarelo, do **Porsche 911 Carrera** prata e da **Ferrari 599 GTO** vermelha. Na garagem esperam o **Concept 037**, o **Toyota Supra A80** roxo, o **Dodge Challenger R/T** verde e preto, o **Tesla Roadster** rosado, o **Porsche 911 GT3 RS** verde, o **McLaren P1** laranja, o **Bugatti Chiron Super Sport** azul, o **Bisão Arrancada** roxo, de arrancada, o **Mercedes-AMG GT3** verde, de corrida e o **Mercedes-AMG One** prata; os outros 24 são de 12 marcas fictícias, do Pópi 1.0 (77 cv) ao Vórtice Zero (1.479 cv), mais elétrico, caminhão e ônibus. Interior
+**41 veículos**: o carro principal é o **Nissan GT-R** branco, acompanhado do **VW Gol GTI quadrado** azul e prata, do **Ford Mustang GT** vermelho, do **Lamborghini Huracán** amarelo, do **Porsche 911 Carrera** prata e da **Ferrari 599 GTO** vermelha. Na garagem esperam o **Concept 037**, o **Toyota Supra A80** roxo, o **Dodge Challenger R/T** verde e preto, o **Tesla Roadster** rosado, o **Porsche 911 GT3 RS** verde, o **McLaren P1** laranja, o **Bugatti Chiron Super Sport** azul, o **Bisão Arrancada** roxo, de arrancada, o **Mercedes-AMG GT3** verde, de corrida, o **Mercedes-AMG One** prata e o **Dodge Charger R/T 1970** preto. Pela cidade e na loja estão o **VW Gol G4**, o **Fiat Uno Turbo**, o **VW Jetta GLI**, a **Dodge Ram 3500**, o **Nissan Skyline GT-R R34**, o **Mazda RX-7**, o **Subaru BRZ** e o **BMW M4**; os outros 16 são de 10 marcas fictícias, do Aurora Sedã 2.0 ao Vórtice Zero (1.479 cv), mais elétrico, caminhão e ônibus. Interior
 com quadro de instrumentos que funciona. Pintura com sujeira e arranhões que aparecem com o uso.
 
 **Oficina do Jorge** (sete abas; cada peça é uma linha que mostra o que está no carro e abre as opções ao tocar):

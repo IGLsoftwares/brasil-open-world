@@ -229,3 +229,15 @@ Carro inventado; as medidas seguem a categoria Pro Mod.
 | 402 m | 5,99 s | abaixo de 6 s |
 
 Referência: [Competition Plus](https://competitionplus.com/pro-mod-drag-racing-the-complete-guide-to-nhras-doorslammer-class/), [Drag Illustrated](https://dragillustrated.com/nhra-technical-department-announces-screw-supercharger-weight-break-new-rules-for-pro-mod/) e [regulamento da IHRA](https://ihra.com/sites/default/files/2025-06/IHRA%20Pro%20Mod%20Rules%202025.06.11.pdf).
+
+### Mercedes-AMG GT3
+
+| | No jogo | Carro real |
+|---|---|---|
+| Comprimento | 4.746 | 4.746 |
+| Largura | 2.049 | 2.049 |
+| Altura | 1.238 (teto) | 1.238 |
+| Entre-eixos | 2.625 | 2.625 |
+| Peso | 1.285 kg | 1.285 kg |
+
+Real: medidas da [Wikidata](https://www.wikidata.org/wiki/Q24574668), que é escrita por voluntários (a ficha oficial de homologação não foi achada), e motor da [AMG Customer Racing](https://customerracing.mercedes-amg.com/en/vehicles/mercedes-amg-gt3.html). Não foi confirmado onde sai o escape; no jogo ele sai na soleira, antes da roda traseira.

@@ -3,7 +3,7 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.12.6 · **Última atualização:** 30/12/2026
+**Versão:** 0.12.7 · **Última atualização:** 30/12/2026
 **Situação:** 0.12 em andamento, uma parte por versão (ver "O que mudou na 0.12"). Os carros do repositório 3D-Models continuam entrando um a um. Uno, Montana e L200 saíram da fila a pedido do autor.
 
 ## Regras do trabalho (pedidas pelo autor)
@@ -48,7 +48,18 @@ Pedido do autor em 30/12/2026: mais tunagem, motores e câmbios; concessionária
 | 0.12.4 | McLaren P1 | pronta, em teste pelo autor |
 | 0.12.5 | Bugatti Chiron Super Sport | pronta, em teste pelo autor |
 | 0.12.6 | Bisão Arrancada, o carro de arrancada | pronta, em teste pelo autor |
-| 0.12.7 em diante | Mercedes-AMG GT3 e Mercedes-AMG One, um por versão, modelados em código com as medidas reais | a fazer |
+| 0.12.7 | Mercedes-AMG GT3 | pronta, em teste pelo autor |
+| 0.12.8 em diante | Mercedes-AMG One, modelado em código com as medidas reais | a fazer |
+
+### 0.12.7
+
+**Mercedes-AMG GT3** (`hero/amggt3.js`), carro de corrida da categoria GT3, desenhado do zero em curvas.
+**O que tem de próprio:** grade de quinze barras verticais que avança no alto, abertura central no capô (que abre junto com ele), guelras sobre as quatro rodas, saída de ar grande atrás da roda da frente, duas aletas em cada canto, lâmina de fibra embaixo, gaiola de fábrica, tomada de ar no teto, traseira vazada, difusor e asa pendurada em dois braços.
+**Como anda:** V8 6.2 aspirado de 550 cv, tração traseira, sequencial de 6 marchas, 1.285 kg. 0 a 100 em 3,2 s, 0 a 200 em 9,2 s, máxima de 279 km/h. É dos que mais grudam: a pressão da asa cresce com a velocidade.
+**Onde está:** guardado na garagem (partida nova e partida antiga, uma vez só) e na concessionária, em Superesportivos. Marca nova na loja: Mercedes-AMG, sem logotipo.
+
+**Conferido:** 195 montagens da oficina sem erro de desenho; robô da aba Visual; loja, garagem, oficina e menu principal sem travar; comprar, dirigir, salvar e voltar; provas de 402 m (9,63 s) e 804 m (15,57 s); física (0 suspeitos); celular deitado. Carros já prontos com as mesmas malhas da versão anterior.
+**Não testado:** aparelhos reais.
 
 ### 0.12.6
 

@@ -5,13 +5,13 @@
 import { VEHICLE_SPECS, randomPlate } from '../vehicles/VehicleSpecs.js';
 import { performance as measurePerf, partsValue } from '../vehicles/Tuning.js';
 
-export const GARAGE_SLOTS = 27; // 16 do jogador + 11 dos presentes guardados
+export const GARAGE_SLOTS = 28; // 16 do jogador + 12 dos presentes guardados
 /** O carro principal vem com o jogo; por isso não pode virar dinheiro na revenda. */
 export const MAIN_CAR = 'carro-principal';
 /** Carros que o jogador ganha: [marca na partida, id do veículo]. Quem já tinha partida salva recebe cada um uma única vez. */
 export const GIFTS = [['gtr', MAIN_CAR], ['gol', 'gol-quadrado'], ['mustang', 'mustang-gt'], ['huracan', 'huracan-v10'], ['carrera', 'porsche-911'], ['f599', 'ferrari-599']];
 /** Presentes que já chegam guardados na garagem (não ocupam vaga na rua nem pesam na cidade): [marca na partida, id do veículo, modelo, cor]. */
-export const STORED_GIFTS = [['c037', 'concept-037', 'c037', 0x7d3f22], ['supra', 'supra-a80', 'supra', 0x54436c], ['challenger', 'challenger-rt', 'challenger', 0xa9bf6e], ['roadster', 'tesla-roadster', 'roadster', 0xd98a8a], ['gt3rs', 'porsche-gt3-rs', 'gt3rs', 0x5fae1e]];
+export const STORED_GIFTS = [['c037', 'concept-037', 'c037', 0x7d3f22], ['supra', 'supra-a80', 'supra', 0x54436c], ['challenger', 'challenger-rt', 'challenger', 0xa9bf6e], ['roadster', 'tesla-roadster', 'roadster', 0xd98a8a], ['gt3rs', 'porsche-gt3-rs', 'gt3rs', 0x5fae1e], ['p1', 'mclaren-p1', 'p1', 0xe2620a]];
 /** Modelos que saíram do jogo (as motos) e quanto valiam: quem tinha recebe o valor de volta ao abrir a partida. */
 const RETIRED = { cobra: 19000, cobra1000: 118000 };
 /** Tira de uma partida salva os modelos que não existem mais. Devolve quanto o jogador tem a receber. */

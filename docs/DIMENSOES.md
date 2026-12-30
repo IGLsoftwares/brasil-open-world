@@ -191,3 +191,15 @@ Real: [carsales](https://www.carsales.com.au/research/toyota/supra/1993/rz/) e [
 | Peso | 1.450 kg | 1.450 kg |
 
 Real: [configurador da Porsche](https://configurator.porsche.com/en-WW/model/992850/technical-data), [auto-data](https://www.auto-data.net/en/porsche-911-992-gt3-rs-4.0-525hp-pdk-46354) e [Porsche Newsroom](https://newsroom.porsche.com/en/2022/products/porsche-911-gt3-rs-world-premiere-29177.html).
+
+### McLaren P1
+
+| | No jogo | Carro real |
+|---|---|---|
+| Comprimento | 4.578 | 4.588 |
+| Largura | 1.946 | 1.946 |
+| Altura | 1.176 (1.214 com a tomada de ar do teto) | 1.188 |
+| Entre-eixos | 2.670 | 2.670 |
+| Peso | 1.490 kg | 1.490 kg em ordem de marcha, 1.395 kg seco |
+
+Real: [McLaren](https://cars.mclaren.com/ultimate-series/p1/specification), [Supercars.net](https://supercars.net/blog/all-brands/mclaren/mclaren-p1-guide/) e [Wikipedia](https://en.wikipedia.com/wiki/McLaren_P1).

@@ -3,7 +3,7 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.12.3 · **Última atualização:** 30/12/2026
+**Versão:** 0.12.4 · **Última atualização:** 30/12/2026
 **Situação:** 0.12 em andamento, uma parte por versão (ver "O que mudou na 0.12"). Os carros do repositório 3D-Models continuam entrando um a um. Uno, Montana e L200 saíram da fila a pedido do autor.
 
 ## Regras do trabalho (pedidas pelo autor)
@@ -45,7 +45,18 @@ Pedido do autor em 30/12/2026: mais tunagem, motores e câmbios; concessionária
 | 0.12.1 | Body kits, para-choques, saias, escapamentos, aerofólios e rali | pronta, em teste pelo autor |
 | 0.12.2 | Pista de arrancada: alongar, iluminar, estacionamento, prova de 804 m | pronta, em teste pelo autor |
 | 0.12.3 | Porsche 911 GT3 RS | pronta, em teste pelo autor |
-| 0.12.4 em diante | McLaren P1, Bugatti Chiron Super Sport, carro de arrancada, Mercedes-AMG GT3 e Mercedes-AMG One, um por versão, modelados em código com as medidas reais | a fazer |
+| 0.12.4 | McLaren P1 | pronta, em teste pelo autor |
+| 0.12.5 em diante | Bugatti Chiron Super Sport, carro de arrancada, Mercedes-AMG GT3 e Mercedes-AMG One, um por versão, modelados em código com as medidas reais | a fazer |
+
+### 0.12.4
+
+**McLaren P1** (`hero/p1.js`), desenhado do zero em curvas com as medidas reais.
+**O que tem de próprio:** cabine em gota com teto preto e tomada de ar em cima, duas saídas de ar grandes no capô, farol em gota com a curva de luz, entradas de ar embaixo do farol cortadas por uma lâmina da cor do carro, porta escavada que vira a entrada do motor, traseira toda em tela contornada por um fio de luz, escape único no meio, difusor alto e asa em dois braços.
+**Como anda:** V8 3.8 biturbo e motor elétrico somados, 916 cv, tração traseira, 7 marchas. 0 a 100 em 3,1 s (real: 2,8), 0 a 200 em 7,1 s (real: 6,8), 402 m em 8,58 s no modo Arrancada, máxima de 345 km/h (real: 350, limitada). A força do motor elétrico está somada à do V8; não há bateria para carregar nem modo só elétrico.
+**Onde está:** guardado na garagem (partida nova e partida antiga, uma vez só) e na concessionária, em Superesportivos. Marca nova na loja: McLaren.
+
+**Conferido:** 192 montagens da oficina sem erro de desenho; robô da aba Visual (131 cliques); loja, garagem e oficina sem travar; comprar, dirigir, salvar e voltar; provas de 402 e 804 m; física (0 suspeitos); celular deitado. Cinco carros já prontos com as mesmas 375 malhas da versão anterior.
+**Não testado:** aparelhos reais.
 
 ### 0.12.3
 

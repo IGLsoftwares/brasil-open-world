@@ -63,3 +63,11 @@ export function keel(c, g, x, z0, z1, h, k = K.gloss, mirror = true) {
   const { B, hi, mid } = c; if (!mid) return; const n = hi ? 12 : 5, A = g(0, 0)[2], E = g(0, 1)[2], at = (z) => { let v = clamp((A - z) / (A - E), 0, 1); for (let q = 0; q < 4; q++) { const e = g(clamp(x / Math.max(1e-6, g(1, v)[0]), 0, 1), v)[2] - z; v = clamp(v + e / (A - E), 0, 1); } return g(clamp(x / Math.max(1e-6, g(1, v)[0]), 0, 1), v)[1]; };
   for (const s of [-1, 1]) B.grid(n, 1, (i, j) => { const t = i / n, z = lerp(z0, z1, t); return [x + s * 0.004, at(z) + (j ? h * Math.min(1, t * 2.2) * (1 - 0.25 * t) : -0.006), z]; }, k, { mirror, ref: [x - s, 1, (z0 + z1) / 2] });
 }
+
+/** Tomada de ar em cima do teto: boca virada para a frente em z0, morre em z1. w: meia largura; h: altura da boca; w1: meia largura no fim. */
+export function scoop(c, g, z0, z1, w, h, { k = K.gloss, w1 = w * 0.55, G = c.B } = {}) {
+  const { hi, mid } = c; if (!mid) return; const n = hi ? 12 : 5, m = hi ? 10 : 6, A = g(0, 0)[2], E = g(0, 1)[2], base = (x, z) => { let v = clamp((A - z) / (A - E), 0, 1); for (let q = 0; q < 5; q++) v = clamp(v + (g(clamp(Math.abs(x) / Math.max(1e-6, g(1, v)[0]), 0, 1), v)[2] - z) / (A - E), 0, 1); return g(clamp(Math.abs(x) / Math.max(1e-6, g(1, v)[0]), 0, 1), v)[1]; };
+  const P = (t, u, s = 1) => { const a = u * Math.PI, z = lerp(z0, z1, t), ww = lerp(w, w1, t) * s, x = -Math.cos(a) * ww * (1 + 0.12 * Math.sin(a) ** 2), up = Math.sin(a) ** 0.55 * h * s * (1 - t * t * 0.92) * Math.min(1, 0.86 + t * 1.6); return [x, base(x, z) - 0.006 + up, z]; };
+  G.grid(n, m, (i, j) => P((i / n) ** 1.2, j / m), k, { ref: [0, base(0, (z0 + z1) / 2) - 0.1, (z0 + z1) / 2] });
+  G.grid(1, m, (i, j) => { const p = P(0, j / m, i ? 0.86 : 1); return [p[0], p[1], p[2] - (i ? 0.004 : 0)]; }, k, { ref: [0, 0, z0 - 1] }); G.grid(1, m, (i, j) => { const p = P(0, j / m, 0.86); return i ? [0, base(0, z0) + 0.004, z0 - 0.07] : [p[0], p[1], p[2] - 0.004]; }, K.trim, { ref: [0, 0, z0 - 2] });
+}

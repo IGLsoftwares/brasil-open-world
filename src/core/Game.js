@@ -27,7 +27,7 @@ import { MODEL_FILES } from '../vehicles/VehicleModel.js';
 import { Instruments } from '../vehicles/Instruments.js';
 import { Wallet } from '../economy/Wallet.js';
 import { Workshop } from '../economy/Workshop.js';
-import { Dealership, GARAGE_SLOTS, GIFTS, STORED_GIFTS, storedCar } from '../economy/Dealership.js';
+import { Dealership, GARAGE_SLOTS, GIFTS, STORED_GIFTS, storedCar, dropRetired } from '../economy/Dealership.js';
 import { AudioManager } from '../audio/AudioManager.js';
 import { Radio } from '../audio/Radio.js';
 import { MODES } from '../sim/CarPhysics.js';
@@ -155,7 +155,7 @@ export class Game {
     const s = this.layout.spawn; this.player.place(s.x, s.z, s.heading); this._before = null; this.env.fixed = false; this.env.minutes = Settings.data.cityTime === 'noite' ? 1200 : 600; this.env.day = 1; this.env.setWeather('limpo', true); Object.assign(this.cam, { yaw: s.heading - 1.05, pitch: -0.12, zoom: 1, carCam: 'longe' }); this.drift = { score: 0, combo: 0, comboT: 0, mult: 1, show: 0 }; this.raceEnd = null; this.fuelWarn = false;
   }
   loadState(d) {
-    this.resetWorld(); this.wallet = new Wallet(d.economy); this.fines = new Fines(d.fines); this.hud.setMoney(this.wallet); if (Array.isArray(d.vehicles) && d.vehicles.length) { this.vehicles.clear(); this.vehicles.restore(d.vehicles); this.vehicles.spawnFromLayout(this.layout.parking.filter((p) => p.locked && !this.vehicles.byId(p.id))); this._freeSpots(); }
+    const back = dropRetired(d); this.resetWorld(); this.wallet = new Wallet(d.economy); this._refund = back; if (back) this.wallet.receive(back, 'Aurora Motors: devolução da moto'); this.fines = new Fines(d.fines); this.hud.setMoney(this.wallet); if (Array.isArray(d.vehicles) && d.vehicles.length) { this.vehicles.clear(); this.vehicles.restore(d.vehicles); this.vehicles.spawnFromLayout(this.layout.parking.filter((p) => p.locked && !this.vehicles.byId(p.id))); this._freeSpots(); }
     this.garage = Array.isArray(d.garage) ? d.garage : []; this.workshop.restore(d.workshop); this.race.restore(d.races); this.radio.set(d.radio ?? -1); const p = d.player || this.layout.spawn; this.player.place(p.x, p.z, p.heading ?? 0); this.env.restore(d.world); if (d.camera) { const { carCam, yaw, pitch, zoom } = d.camera; Object.assign(this.cam, { carCam: carCam || 'longe', yaw: yaw ?? 0, pitch: pitch ?? -0.15, zoom: zoom ?? 1 }); }
     this.flags = { ...(d.flags || {}) }; this._mainCar(); const v = d.currentVehicle && this.vehicles.byId(d.currentVehicle), yaw = d.camera?.yaw; if (v) { this.enterVehicle(v); if (yaw != null) this.cam.yaw = yaw; } else this._ensureCar();
   }

@@ -25,15 +25,14 @@ export class SetupTab {
 
   /** O campo existe neste carro, com estas peças? */
   has(f, r) {
-    const b = this.v.baseSpec, d = r.spec.drive, moto = b.style === 'moto', na = r.engine.induction === 'na';
-    if (f.gear) return !b.electric && f.gear <= r.spec.gears;
-    if (b.electric && f.group === 'remap') return ['throttleMap', 'tcsSlip'].includes(f.id);
-    if (b.electric && ['gearTrim', 'launchRpm'].includes(f.id)) return false;
+    const b = this.v.baseSpec, el = !!r.spec.electric, d = r.spec.drive, na = r.engine.induction === 'na';
+    if (f.gear) return !el && f.gear <= r.spec.gears;
+    if (el && f.group === 'remap') return ['throttleMap', 'tcsSlip'].includes(f.id);
+    if (el && ['gearTrim', 'launchRpm'].includes(f.id)) return false;
     if ((f.turbo || f.id === 'boost') && na) return false;
-    if (['diffR', 'coast'].includes(f.id)) return d !== 'FWD' && !moto;
-    if (f.id === 'diffF') return d !== 'RWD' && !moto;
+    if (['diffR', 'coast'].includes(f.id)) return d !== 'FWD';
+    if (f.id === 'diffF') return d !== 'RWD';
     if (f.id === 'center') return d === 'AWD';
-    if (moto && ['arbF', 'arbR', 'toeF', 'toeR', 'camberF', 'camberR'].includes(f.id)) return false;
     return true;
   }
   value(f, r, st = this.st.setup) { const x = r.setup[f.id] ?? (f.id === 'boost' ? r.engine.boost : f.def ?? 0); return f.id === 'boost' ? Math.min(setupLimits(f, r.spec.mods, this.v.baseSpec).max, st.boost ?? r.engine.boost) : x; }
@@ -53,22 +52,22 @@ export class SetupTab {
       <h3>Meus acertos</h3>${my.length ? `<div class="opts">${my.map((q, i) => `<span class="opt duo ${sameSetup(q.s, s.setup) ? 'on' : ''}"><button data-act="myload:${i}" data-raw>${esc(q.n)}</button><button class="del" data-act="mydel:${i}" aria-label="${esc(`${T('Apagar')} ${q.n}`)}">✕</button></span>`).join('')}</div>` : ''}
       <div class="row2 save"><input class="txt" type="text" maxlength="18" data-in="sname" value="${esc(s.sname ?? '')}" placeholder="Nome do acerto" aria-label="Nome do acerto"><button class="btn sm" data-act="mysave" ${my.length >= MAX_SETUPS ? 'disabled' : ''}>Guardar cópia</button></div>
       <h3>Ajuste fino</h3>${seg('sgroup', groups.map((x) => [x.id, x.label]), s.sgroup)}
-      ${s.sgroup === 'remap' && !v.baseSpec.electric ? `<canvas class="chart" id="dyno"></canvas>${dynoLegend(e)}<div class="row2" style="margin-bottom:8px"><button class="btn sm" data-act="dyno">Medir no dinamômetro</button></div>${warn}${M.ecu ? '' : '<p class="hint">Com a central programável (aba Desempenho) as faixas ficam maiores.</p>'}` : ''}
-      ${s.sgroup === 'chassi' && !(M.suspension > 1) && v.baseSpec.style !== 'moto' ? '<p class="hint">Suspensão rosca, de competição, rali ou a ar libera mais altura, cambagem e convergência.</p>' : ''}
+      ${s.sgroup === 'remap' && !r.spec.electric ? `<canvas class="chart" id="dyno"></canvas>${dynoLegend(e)}<div class="row2" style="margin-bottom:8px"><button class="btn sm" data-act="dyno">Medir no dinamômetro</button></div>${warn}${M.ecu ? '' : '<p class="hint">Com a central programável (aba Desempenho) as faixas ficam maiores.</p>'}` : ''}
+      ${s.sgroup === 'chassi' && !(M.suspension > 1) ? '<p class="hint">Suspensão rosca, de competição, rali ou a ar libera mais altura, cambagem e convergência.</p>' : ''}
       ${F.map(row).join('')}<button class="btn sm" style="margin-top:14px" data-act="setupreset">Voltar tudo ao padrão</button>`;
   }
   /** Barra fixa com o acerto que ainda não foi gravado. */
   bar() { return `<div class="buybar"><div><b>Acerto mudado</b><small>Gravar não custa nada</small></div><button class="btn sm" data-act="setupundo">Desfazer</button><button class="btn sm primary" data-act="setupsave">Gravar acerto</button></div>`; }
   /** Medido na física: para onde o carro escapa no limite da curva. */
   balance() {
-    if (this.v.baseSpec.style === 'moto') return ''; const M = this.ui.mods(), b = this.v.baseSpec, now = performanceCached(b, M, this.st.setup), was = performanceCached(b, this.v.mods, this.v.setup), at = (x) => `${Math.max(3, Math.min(97, 50 - ((x.bal - 1.5) / 6) * 50)).toFixed(1)}%`;
+    const M = this.ui.mods(), b = this.v.baseSpec, now = performanceCached(b, M, this.st.setup), was = performanceCached(b, this.v.mods, this.v.setup), at = (x) => `${Math.max(3, Math.min(97, 50 - ((x.bal - 1.5) / 6) * 50)).toFixed(1)}%`;
     const word = !now ? '…' : now.bal > 4.2 ? 'Sai de frente' : now.bal > 2.2 ? 'Seguro, sai um pouco de frente' : now.bal > 0.4 ? 'Neutro' : now.bal > -1.2 ? 'Traseira solta' : 'Escapa de traseira';
     return `<div class="bal" id="bal"><div class="sl"><span>Equilíbrio em curva</span><b>${word}</b></div><div class="bt">${was ? `<i class="was" style="left:${at(was)}"></i>` : ''}${now ? `<i style="left:${at(now)}"></i>` : ''}</div><div class="sl"><small>Sai de frente</small><small data-raw>${now ? `${num(now.lat, 2)} g` : ''}</small><small>Sai de traseira</small></div></div>`;
   }
 
   draw() { const c = document.getElementById('dyno'); if (!c) return; const v = this.v; dyno(c, resolve(v.baseSpec, this.ui.mods(), this.st.setup).engine, resolve(v.baseSpec, {}, {}).engine, this.ui.dynoK ?? 1); }
   set(id, x) { this.st.setup = { ...this.st.setup, [id]: x }; }
-  look(id) { const v = this.v, k = BACK.includes(id) ? 'rodaT' : ['camberF', 'toeF', 'pressure'].includes(id) ? 'rodaD' : null; if (k && v.baseSpec.style !== 'moto') this.ui.look(k); }
+  look(id) { const v = this.v, k = BACK.includes(id) ? 'rodaT' : ['camberF', 'toeF', 'pressure'].includes(id) ? 'rodaD' : null; if (k) this.ui.look(k); }
 
   actions() {
     const ui = this.ui, s = () => this.st, v = () => this.v, re = () => ui.p.refresh(), done = () => { ui.show(); re(); };

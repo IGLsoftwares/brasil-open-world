@@ -19,7 +19,7 @@ const S = {
   'freio de mão': { v: 80, t: 4, inp: (t) => ({ throttle: t > 1.1 ? 0.8 : 0, brake: 0, steer: t < 1.6 ? 1 : 0, handbrake: t > 0.5 && t < 1.1 }) },
   'troca de faixa 140': { v: 140, t: 4, inp: (t) => ({ throttle: 0.4, brake: 0, steer: t < 0.5 ? 1 : t < 1.2 ? -1 : 0 }) },
 };
-for (const id of (process.argv[2] || 'popi,kazek,bisao,vortice,cobra1000').split(',')) {
+for (const id of (process.argv[2] || 'popi,kazek,bisao,vortice,gtr').split(',')) {
   const rows = {}; for (const [n, sc] of Object.entries(S)) { if (id === 'carreta' && sc.v > 90) continue; rows[n] = Object.fromEntries(['arcade', 'racing', 'drift'].map((m) => [m, run(id, m, sc)])); }
   rows['chuva 130 curva'] = { racing: run(id, 'racing', { v: 130, t: 3, inp: () => ({ throttle: 0.3, brake: 0, steer: 0.6 }) }, { wet: 1, rain: 1 }) }; rows['terra 70 curva'] = { racing: run(id, 'racing', { v: 70, t: 3, inp: () => ({ throttle: 0.6, brake: 0, steer: 1 }) }, { surf: 'terra' }) };
   rows['sem ajudas acel.'] = { racing: run(id, 'racing', S['curva + acel.'], { assists: { tcs: false, esc: false, abs: false } }) };

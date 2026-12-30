@@ -9,7 +9,7 @@ const PI = Math.PI;
 
 /** Saídas de escape (os dois lados), conforme a ponteira escolhida na oficina. */
 export function exhaustPoints(c) {
-  const { D, f, kit, spec } = c, o = kit.exhaustTip || 0; if (spec.electric) return []; const E = D.exhaust, y = E[0][1], z = (x) => E[0][2] ?? f.rearZ(x, y); if (o === 0) return D.single ? E.map((e) => e.slice(0, 3)) : E.flatMap((e) => [[e[0], e[1], e[2]], [-e[0], e[1], e[2]]]);
+  const { D, f, kit, spec } = c, o = kit.exhaustTip || 0; if (spec.electric || kit.ev) return []; const E = D.exhaust, y = E[0][1], z = (x) => E[0][2] ?? f.rearZ(x, y); if (o === 0) return D.single ? E.map((e) => e.slice(0, 3)) : E.flatMap((e) => [[e[0], e[1], e[2]], [-e[0], e[1], e[2]]]);
   if (o === 7) return [[0, y + 0.05, z(0)], [0.118, y + 0.02, z(0)], [-0.118, y + 0.02, z(0)]]; if (o === 5) return [[-E[0][0], y, z(0.5)]]; if (o === 6) return [[E[0][0], y, z(0.5)], [-E[0][0], y, z(0.5)]];
   if (o === 1) return [[E[0][0], y, z(0.5)], [-E[0][0], y, z(0.5)]]; if (o === 2) { const x = E[0][0]; return [x + 0.02, x - 0.13].flatMap((k) => [[k, y, z(k)], [-k, y, z(k)]]); }
   if (o === 3) return [[0.075, y + 0.02, z(0)], [-0.075, y + 0.02, z(0)]]; const zz = c.aR + c.Ra + 0.12; return [[f.xSide(zz, 0.2) + 0.02, 0.17, zz]];

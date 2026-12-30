@@ -27,7 +27,7 @@ const SPAWN_MIN = 70, SPAWN_MAX = 230, DESPAWN = 290;
 // Frota do trânsito (pesos): maioria popular, alguns utilitários e raros esportivos
 const FLEET = [
   // (ônibus e carretas não entram: com entre-eixos longo, invadiriam a contramão nas esquinas de 16 m)
-  ['popi', 26], ['aurora', 18], ['praiana', 14], ['serra', 9], ['trilha', 5], ['tropeiro', 8], ['cobra', 8], ['popit', 3], ['presidente', 3],
+  ['popi', 26], ['aurora', 18], ['praiana', 14], ['serra', 9], ['trilha', 5], ['tropeiro', 8], ['popit', 3], ['presidente', 3],
   ['bisao69', 1.5], ['kazek', 1.5], ['rally', 1.5], ['rotor', 1], ['turismo', 1.5], ['faisca', 1.5], ['bisao', 1.5], ['aguia', 1], ['kaze', 1], ['falke', 1], ['raio', 0.4], ['saetta', 0.4],
 ];
 const COLORS = [0xf5f5f5, 0x1d1d1f, 0x9aa0a6, 0x6c757d, 0xc62828, 0x1565c0, 0xd4d4d4, 0x2e3b4e, 0x8d6e63, 0x2e7d32, 0xf9a825];

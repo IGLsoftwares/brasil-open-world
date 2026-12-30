@@ -12,6 +12,13 @@ export const MAIN_CAR = 'carro-principal';
 export const GIFTS = [['gtr', MAIN_CAR], ['gol', 'gol-quadrado'], ['mustang', 'mustang-gt'], ['huracan', 'huracan-v10'], ['carrera', 'porsche-911'], ['f599', 'ferrari-599']];
 /** Presentes que já chegam guardados na garagem (não ocupam vaga na rua nem pesam na cidade): [marca na partida, id do veículo, modelo, cor]. */
 export const STORED_GIFTS = [['c037', 'concept-037', 'c037', 0x7d3f22], ['supra', 'supra-a80', 'supra', 0x54436c], ['challenger', 'challenger-rt', 'challenger', 0xa9bf6e], ['roadster', 'tesla-roadster', 'roadster', 0xd98a8a]];
+/** Modelos que saíram do jogo (as motos) e quanto valiam: quem tinha recebe o valor de volta ao abrir a partida. */
+const RETIRED = { cobra: 19000, cobra1000: 118000 };
+/** Tira de uma partida salva os modelos que não existem mais. Devolve quanto o jogador tem a receber. */
+export function dropRetired(d) {
+  let back = 0; const keep = (list) => (Array.isArray(list) ? list.filter((c) => { if (VEHICLE_SPECS[c?.type]) return true; if (c?.owned) back += RETIRED[c.type] || 0; return false; }) : list);
+  d.vehicles = keep(d.vehicles); d.garage = keep(d.garage); return back;
+}
 const GIFT_IDS = new Set([...GIFTS, ...STORED_GIFTS].map(([, id]) => id));
 /** O carro guardado, no mesmo formato de um veículo salvo. */
 export const storedCar = ([, id, type, color]) => ({ id, type, color, x: 0, z: 0, heading: 0, plate: randomPlate(), owned: true, fuel: VEHICLE_SPECS[type].fuelCap, dirt: 0, odo: 0, mods: {}, setup: {} });
@@ -47,6 +54,15 @@ export class Dealership {
     const r = this.wallet.pay(spec.price, `Aurora Motors — ${spec.name}`, method); if (!r.ok) return r;
     const v = this.game.vehicles.spawn(type, { ...this.freeSpot(spot), color, mods, owned: true, id: `meu-${type}-${Date.now().toString(36)}`, plate: randomPlate(), fuel: spec.fuelCap, dirt: 0 });
     return { ok: true, vehicle: v, method: r.method };
+  }
+
+  /** Compra feita de dentro da garagem: o carro é entregue guardado, sem passar pela rua. */
+  buyStored(type, color, method) {
+    const spec = VEHICLE_SPECS[type]; if (!spec) return { ok: false, reason: 'Modelo indisponível' };
+    if (this.game.garage.length >= GARAGE_SLOTS) return { ok: false, reason: `Garagem cheia (${GARAGE_SLOTS} vagas)` };
+    const r = this.wallet.pay(spec.price, `Aurora Motors — ${spec.name}`, method); if (!r.ok) return r;
+    const d = storedCar([, `meu-${type}-${Date.now().toString(36)}`, type, color]); this.game.garage.push(d);
+    return { ok: true, data: d, method: r.method };
   }
 
   /** Lista de veículos do jogador (no mundo e na garagem). */

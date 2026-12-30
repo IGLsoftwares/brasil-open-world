@@ -157,7 +157,7 @@ export function buildCarBody(spec, kit = {}, q = 2) {
 
   detail(G, f, sh, spec, kit, q);
   const mid2 = spec.style === 'midus' || spec.style === 'rearcoupe', seat0 = zWS - (sh.two ? 0.75 : 0.98) - (sh.seats === 2 ? 0.05 : 0);
-  if (hi) underbody(B, f, { drive: spec.drive || 'FWD', rear: mid2, electric: spec.electric, floor: kit.floor, tips: exhaustPoints(f, sh, kit), side: kit.exhaustTip === 4, big: kit.exhaustTip === 5 || kit.exhaustTip === 6 ? 2 : sh.doors === 2 ? 1 : 0 });
+  if (hi) underbody(B, f, { drive: spec.drive || 'FWD', rear: mid2, electric: spec.electric || kit.ev, floor: kit.floor, tips: exhaustPoints(f, sh, kit), side: kit.exhaustTip === 4, big: kit.exhaustTip === 5 || kit.exhaustTip === 6 ? 2 : sh.doors === 2 ? 1 : 0 });
   if (kit.rollcage && q > 0 && !sh.two) rollCage(B, f, seat0, kit.rollcage, kit.cage, hi);
   if (sh.bed) pickupBed(B, f, spec);
   if (q > 0) interior(G, f, sh, spec, hi);
@@ -167,7 +167,7 @@ export function buildCarBody(spec, kit = {}, q = 2) {
 }
 
 function exhaustPoints(f, sh, kit) {
-  const y = f.yb + 0.1, z = f.rearZ(0.4, y), o = kit.exhaustTip || 0;
+  if (kit.ev) return []; const y = f.yb + 0.1, z = f.rearZ(0.4, y), o = kit.exhaustTip || 0;
   if (o === 7) return [[0, y + 0.13, f.rearZ(0, y)], [0.118, y + 0.1, f.rearZ(0, y)], [-0.118, y + 0.1, f.rearZ(0, y)]]; if (o === 5) return [[-f.Wr * 0.5, y + 0.02, z]]; if (o === 6) return [[f.Wr * 0.56, y + 0.01, z], [-f.Wr * 0.56, y + 0.01, z]];
   if (o === 3) return [[0.07, y + 0.1, f.rearZ(0, y)], [-0.07, y + 0.1, f.rearZ(0, y)]]; if (o === 4) return [[f.xSide(f.aR + f.Ra + 0.1, f.yb) + 0.02, f.yb + 0.03, f.aR + f.Ra + 0.12]];
   if (o === 2) return [0.62, 0.5].flatMap((k) => [[f.Wr * k, y, z], [-f.Wr * k, y, z]]); if (o === 1 || sh.seats === 2 || sh.doors === 2) return [[f.Wr * 0.58, y, z], [-f.Wr * 0.58, y, z]];

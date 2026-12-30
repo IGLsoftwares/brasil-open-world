@@ -73,7 +73,7 @@ export function buildImported(spec, D, kit = {}, q = 2) {
   }
   if (D.cluster?.stand && mid) { const [x, y, z] = D.cluster.at, [w, h] = D.cluster.size, a = D.cluster.tilt; B.rbox(x, y - 0.007 * Math.sin(a), z + 0.009, w + 0.012, h + 0.012, 0.012, 0.005, K.gloss, { seg: 1, rot: [a, 0, 0] }); B.rbox(x, y - h / 2 - 0.012, z + 0.03, w * 0.5, 0.03, 0.03, 0.008, K.trim, { seg: 1 }); } // tela do painel sobre o painel liso do arquivo
   heroKit(c);
-  if (hi && !(D.floor && !kit.floor)) underbody(B, f, { drive: spec.drive, electric: spec.electric, floor: kit.floor, tips: exhaustPoints(c), side: kit.exhaustTip === 4, big: kit.exhaustTip === 5 || kit.exhaustTip === 6 ? 2 : 1 });
+  if (hi && !(D.floor && !kit.floor)) underbody(B, f, { drive: spec.drive, electric: spec.electric || kit.ev, floor: kit.floor, tips: exhaustPoints(c), side: kit.exhaustTip === 4, big: kit.exhaustTip === 5 || kit.exhaustTip === 6 ? 2 : 1 });
   if (kit.rollcage && mid) rollCage(B, { ...f, top: (z) => Math.min(topT(z, 0.5), D.beltY) }, S[2], kit.rollcage, kit.cage, hi);
   return { groups: G, f, shape, hero: true, points: { seat: S, lean: 0.42, ...(own ? { headroom: H - 0.05 - S[1] } : D.headroom ? { headroom: D.headroom } : {}), wheel: [cx, cy, cz], wheelTilt: own ? 0.42 : m.steer.tilt, wheelR: own ? 0.178 : D.wheelR, pedals: [cx, D.yb + 0.12, own ? seatZ + 0.87 : cz + 0.45], door: [xSide(D.door.z0, 0.6), 0.6, D.door.z0], doorOut: [W / 2 + 0.62, 0, lerp(D.door.z0, D.door.z1, 0.55)], belt: D.beltY - 0.03, exhaust: exhaustPoints(c), hoodZ: [D.cowlZ, zF], roof: [f.roofY, 0.1, -1] } };
 }

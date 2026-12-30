@@ -24,7 +24,7 @@ export const GameFlow = {
     this.ui.closeAll(); if (this.showroom.active) this.showroom.close(); this.stage.show(false); this.race.cleanup(); if (this.quick) { this.quick = false; this.resetWorld(); } this._leaveVehicle(); this.state = 'menu'; this.hud.show(false); this.touch.setEnabled(false); this.input.exitPointerLock(); this.menus.main(await SaveSystem.hasSave());
   },
   async continueGame() {
-    this.audio.init(); const d = await SaveSystem.loadGame(); if (!d) { this.ui.confirm({ title: 'Não foi possível continuar', text: 'A partida salva está ausente ou corrompida. Comece um novo jogo.', no: '' }); return; } this.ui.closeAll(); this.loadState(d); this.startPlaying('De volta a Nova Aurora'); if (this._newCar) { const c = this._newCar; this._newCar = null; const N = { gtr: ['Seu Nissan GT-R', 'Seu carro novo chegou: um Nissan GT-R branco. Siga o GPS até a vaga.'], gol: ['Seu Gol quadrado', 'Seu carro novo chegou: um Gol GTI quadrado azul. Siga o GPS até a vaga.'], mustang: ['Seu Mustang GT', 'Seu carro novo chegou: um Mustang GT vermelho. Siga o GPS até a vaga.'], huracan: ['Seu Huracán', 'Seu carro novo chegou: um Huracán amarelo. Siga o GPS até a vaga.'], carrera: ['Seu 911 Carrera', 'Seu carro novo chegou: um 911 Carrera prata. Siga o GPS até a vaga.'], f599: ['Sua Ferrari 599 GTO', 'Seu carro novo chegou: uma Ferrari 599 GTO vermelha. Siga o GPS até a vaga.'] }[c.type]; this.setWaypoint(c.x, c.z, N[0]); this.hud.toast(c.n > 1 ? 'Chegaram carros novos para você. Siga o GPS até eles.' : N[1], 'ok', 7000); } else if (this._stored) { const G = this.layout.pois.find((q) => q.type === 'garagem'); this.setWaypoint(G.x, G.z, 'Sua garagem'); this.hud.toast(this._stored > 1 ? 'Chegaram carros novos na sua garagem. Siga o GPS até lá.' : 'Chegou um carro novo na sua garagem. Siga o GPS até lá.', 'ok', 7000); } this._stored = 0;
+    this.audio.init(); const d = await SaveSystem.loadGame(); if (!d) { this.ui.confirm({ title: 'Não foi possível continuar', text: 'A partida salva está ausente ou corrompida. Comece um novo jogo.', no: '' }); return; } this.ui.closeAll(); this.loadState(d); this.startPlaying('De volta a Nova Aurora'); if (this._refund) { this.hud.toast(`${T('As motos saíram do jogo. O valor voltou para a sua conta')}: ${money(this._refund)}`, 'ok', 7000); this._refund = 0; } if (this._newCar) { const c = this._newCar; this._newCar = null; const N = { gtr: ['Seu Nissan GT-R', 'Seu carro novo chegou: um Nissan GT-R branco. Siga o GPS até a vaga.'], gol: ['Seu Gol quadrado', 'Seu carro novo chegou: um Gol GTI quadrado azul. Siga o GPS até a vaga.'], mustang: ['Seu Mustang GT', 'Seu carro novo chegou: um Mustang GT vermelho. Siga o GPS até a vaga.'], huracan: ['Seu Huracán', 'Seu carro novo chegou: um Huracán amarelo. Siga o GPS até a vaga.'], carrera: ['Seu 911 Carrera', 'Seu carro novo chegou: um 911 Carrera prata. Siga o GPS até a vaga.'], f599: ['Sua Ferrari 599 GTO', 'Seu carro novo chegou: uma Ferrari 599 GTO vermelha. Siga o GPS até a vaga.'] }[c.type]; this.setWaypoint(c.x, c.z, N[0]); this.hud.toast(c.n > 1 ? 'Chegaram carros novos para você. Siga o GPS até eles.' : N[1], 'ok', 7000); } else if (this._stored) { const G = this.layout.pois.find((q) => q.type === 'garagem'); this.setWaypoint(G.x, G.z, 'Sua garagem'); this.hud.toast(this._stored > 1 ? 'Chegaram carros novos na sua garagem. Siga o GPS até lá.' : 'Chegou um carro novo na sua garagem. Siga o GPS até lá.', 'ok', 7000); } this._stored = 0;
   },
   /** Jogo novo: começa direto ao volante do carro principal. */
   async startGame(mode) {
@@ -37,7 +37,7 @@ export const GameFlow = {
     this.audio.init(); const q = this._quick || (this._quick = { ev: 'centro', car: 'gtr', hora: 'noite', drive: '', box: 'auto' }), E = () => this.race.events, groups = DEALER_GROUPS.filter((g) => !g.ids.every((id) => ['truck', 'bus'].includes(VEHICLE_SPECS[id].style)));
     this.ui.open({
       cls: 'dim wide', html: () => `${sign('Corrida rápida', 'Não altera sua partida salva')}<div class="pad"><h3>Prova</h3><div class="cards">${E().map((e) => `<button class="card ${q.ev === e.id ? 'on' : ''}" data-act="ev:${e.id}"><h4>${e.name}</h4><small>${e.desc}</small></button>`).join('')}</div><h3>Carro</h3><select class="txt" data-in="car" style="width:100%">${groups.map((g) => `<optgroup label="${esc(T(g.label))}">${g.ids.filter((id) => !['truck', 'bus'].includes(VEHICLE_SPECS[id].style)).map((id) => `<option value="${id}" ${q.car === id ? 'selected' : ''}>${esc(VEHICLE_SPECS[id].name)}</option>`).join('')}</optgroup>`).join('')}</select>
-        <h3>Tração e câmbio</h3>${VEHICLE_SPECS[q.car].style === 'moto' ? '' : field('Tração', seg('drive', [['', 'Original'], ...Object.entries(DRIVES).map(([k, x]) => [k, x.label])], q.drive))}${VEHICLE_SPECS[q.car].electric ? '' : field('Câmbio', seg('box', Object.entries(BOXES).map(([k, x]) => [k, x.label]), q.box))}
+        <h3>Tração e câmbio</h3>${field('Tração', seg('drive', [['', 'Original'], ...Object.entries(DRIVES).map(([k, x]) => [k, x.label])], q.drive))}${VEHICLE_SPECS[q.car].electric ? '' : field('Câmbio', seg('box', Object.entries(BOXES).map(([k, x]) => [k, x.label]), q.box))}
         <h3>Condições</h3>${field('Modo de condução', seg('mode', Object.entries(MODES).map(([k, m]) => [k, m.label]), Settings.data.driveMode))}${field('Dificuldade', seg('dif', Object.entries(DIFFICULTIES), Settings.data.difficulty))}${field('Hora e clima', seg('hora', [['dia', 'Dia'], ['tarde', 'Fim de tarde'], ['noite', 'Noite'], ['chuva', 'Noite com chuva']], q.hora))}<button class="btn primary block" style="margin-top:16px" data-act="go" data-first>Largar</button></div>`,
       on: { ev: (x, p) => { q.ev = x; p.refresh(); }, mode: (x, p) => { Settings.set('driveMode', x); p.refresh(); }, dif: (x, p) => { Settings.set('difficulty', x); p.refresh(); }, hora: (x, p) => { q.hora = x; p.refresh(); }, drive: (x, p) => { q.drive = x; p.refresh(); }, box: (x, p) => { q.box = x; p.refresh(); }, go: () => this._startQuick(q) }, input: { car: (x, a, f, p) => { q.car = x; p.refresh(); } },
       onClose: () => { if (this.quick) this.showMainMenu(); },
@@ -92,19 +92,28 @@ export const GameFlow = {
   openDealer(poi) {
     this._freeze(); this.dealerUI.open({
       onBuy: (id, color, method) => { const r = this.dealer.buy(id, color, method, poi.spawn); if (r.ok) this._bought = r.vehicle; return r; }, onClose: () => { this.stage.show(false); const v = this._bought; this._bought = null; this.resume(); if (v) this.switchCar(v); this.saveGame(); },
-      onTest: (id, color) => { const v = this.dealer.startTestDrive(id, color, poi.spawn), old = this.player.vehicle; if (!old.testDrive) this._before = old; this._bought = null; this.stage.show(false); this.enterVehicle(v); if (old.testDrive) this.vehicles.remove(old); this.resume(); this.hud.toast(`${T('Test-drive')}: ${v.spec.name}`, 'ok'); },
+      onTest: (id, color) => this._startTest(id, color, poi),
     });
   },
+  _startTest(id, color, poi) { const v = this.dealer.startTestDrive(id, color, poi.spawn), old = this.player.vehicle; if (!old.testDrive) this._before = old; this._bought = null; this.stage.show(false); this.enterVehicle(v); if (old.testDrive) this.vehicles.remove(old); this.resume(); this.hud.toast(`${T('Test-drive')}: ${v.spec.name}`, 'ok'); },
   /** Fim do test-drive: o carro volta para a loja e o jogador para o carro em que chegou. */
   _endTestDrive(v) { if (this.race.active) this.race.cleanup(); const b = this._before; if (b && this.vehicles.vehicles.includes(b)) this.enterVehicle(b); else { this._leaveVehicle(); this._ensureCar(); } this._returnTest(v); this.cam.snap(true); this.hud.toast('Fim do test-drive. O carro está à venda no salão.', 'ok', 3800); },
   _returnTest(v) { this.vehicles.remove(v); this._before = null; this.hud.setTimer(null); },
   openGarage(poi, near) {
-    let last = null; this._freeze(); this.garageUI.open({
-      near, onStore: () => { const mine = this.player.vehicle === near; if (mine) this._leaveVehicle(); const r = this.dealer.store(near); if (r.ok) { this.garageUI.o.near = null; last = this.garage[this.garage.length - 1]; } else if (mine) this.enterVehicle(near); return r; },
+    let last = null; const show = (sel) => { this._freeze(); this.garageUI.open({
+      near, sel, onShop: () => shop(), onStore: () => { const car = near, mine = this.player.vehicle === car; if (mine) this._leaveVehicle(); const r = this.dealer.store(car); if (r.ok) { this.garageUI.o.near = near = null; last = this.garage[this.garage.length - 1]; } else if (mine) this.enterVehicle(car); return r; },
       onRetrieve: (d) => { const r = this.dealer.retrieve(d, poi.spawn); this.stage.show(false); this.resume(); if (r.ok) { this.switchCar(r.vehicle); this.saveGame(); } return r; },
       // guardou e fechou sem escolher outro: sai com o mesmo
-      onClose: () => { this.stage.show(false); if (!this.player.vehicle) this.enterVehicle(this.dealer.retrieve(last || this.garage[0], poi.spawn).vehicle); this.saveGame(); this.resume(); },
-    });
+      onClose: () => { this.stage.show(false); if (!this.player.vehicle) back(); this.saveGame(); this.resume(); },
+    }); };
+    // sem carro na rua: volta para o que foi guardado agora, para outro da coleção ou para o mais perto
+    const back = () => { const d = this.garage.includes(last) ? last : this.garage[0]; if (d) this.enterVehicle(this.dealer.retrieve(d, poi.spawn).vehicle); else this._ensureCar(); };
+    // a concessionária dentro da garagem: a compra entra na coleção; fechar a loja volta para a garagem
+    const shop = () => { let got = null; this._freeze(); this.dealerUI.open({
+      garage: true, onBuy: (id, color, method) => { const r = this.dealer.buyStored(id, color, method); if (r.ok) { got = r.data.id; this.saveGame(); } return r; }, onClose: () => show(got || last?.id),
+      onTest: (id, color) => { if (!this.player.vehicle) back(); this._startTest(id, color, poi); },
+    }); };
+    show();
   },
   openWorkshop(v, tab) { this._freeze(); this.workshopUI.open(v, { tab, onClose: () => { this.stage.show(false); this.audio.setEngineTimbre(v.spec.voice, v.spec.redline, v.mods.exhaust); this.cam.yaw = v.heading; this.saveGame(); this.resume(); } }); },
 

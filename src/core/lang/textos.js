@@ -498,7 +498,6 @@ Montado|Assembled|Montado
 Montar um motor do zero|Build an engine from scratch|Montar un motor desde cero
 Mostrar FPS|Show FPS|Mostrar FPS
 Mostrar/ocultar telemetria|Show/hide telemetry|Mostrar/ocultar telemetría
-Motocicleta|Motorcycle|Motocicleta
 Motor|Engine|Motor
 Motor aguenta mais pressão e giro|The engine withstands more boost and rpm|El motor aguanta más presión y vueltas
 Motor de fábrica|Stock engine|Motor de fábrica
@@ -506,7 +505,6 @@ Motor instalado no carro|Engine installed in the car|Motor instalado en el coche
 Motor mais frio em uso pesado|Cooler engine under heavy use|Motor más frío en uso intenso
 Motor original de volta|Original engine back in|Motor original de vuelta
 Motores prontos|Crate engines|Motores listos
-Motos|Motorcycles|Motos
 Mover, girar e recolorir não custa nada.|Moving, rotating and recoloring is free.|Mover, girar y recolorear no cuesta nada.
 Movimento e geral|Movement and general|Movimiento y general
 Muito|A lot|Mucho
@@ -784,7 +782,6 @@ Sprint da Orla|Seafront Sprint|Sprint de la Costa
 Sua garagem|Your garage|Tu garaje
 Subida da Serra|Ridge Hill Climb|Subida de la Sierra
 Subir marcha|Shift up|Subir marcha
-Superbike|Superbike|Superbike
 Superesportivo|Supercar|Superdeportivo
 Superesportivos|Supercars|Superdeportivos
 Suspensão|Suspension|Suspensión
@@ -837,7 +834,6 @@ Trocas de marcha|Gear shifting|Cambios de marcha
 Trânsito|Traffic|Tráfico
 Três voltas entre os prédios, com esquinas de 90 graus.|Three laps between the buildings, with 90-degree corners.|Tres vueltas entre los edificios, con esquinas de 90 grados.
 Tudo de graça: compre qualquer carro, monte qualquer motor.|Everything is free: buy any car, build any engine.|Todo gratis: compra cualquier coche, monta cualquier motor.
-Turbo enche em giro alto; biturbo responde antes; supercharger é imediato|A turbo spools at high rpm; twin turbo responds earlier; a supercharger is instant|El turbo carga a altas vueltas; el biturbo responde antes; el supercharger es inmediato
 Turbo / supercharger|Turbo / supercharger|Turbo / supercharger
 Turquesa Noronha|Noronha Turquoise|Turquesa Noronha
 Tênis|Sneakers|Zapatillas
@@ -926,7 +922,6 @@ Oito cilindros, zero desculpas|Eight cylinders, zero excuses|Ocho cilindros, cer
 Voo rasante|Low flight|Vuelo rasante
 Vento em forma de aço|Wind shaped in steel|Viento en forma de acero
 Silêncio a 400 por hora|Silence at 400 km/h|Silencio a 400 por hora
-Duas rodas, uma alma|Two wheels, one soul|Dos ruedas, un alma
 Força pesada|Heavy force|Fuerza pesada
 O popular que foi à academia: 1.4 turbo, câmbio curto e suspensão firme.|The economy car that hit the gym: 1.4 turbo, short gearing and firm suspension.|El utilitario que fue al gimnasio: 1.4 turbo, cambio corto y suspensión firme.
 Perua de praia de cara simpática: cabe a família, a prancha e o cachorro.|A friendly-faced beach van: fits the family, the surfboard and the dog.|Furgoneta playera de cara simpática: cabe la familia, la tabla y el perro.
@@ -945,7 +940,6 @@ V8 biturbo de motor central, tração traseira e dupla embreagem.|Mid-engine twi
 V12 aspirado de motor central e tração integral.|Mid-engine naturally aspirated V12 with all-wheel drive.|V12 atmosférico de motor central y tracción integral.
 Série de 40 unidades: V12 biturbo, 1.480 cv e pressão aerodinâmica de protótipo.|Limited to 40 units: twin-turbo V12, 1,480 PS and prototype-grade downforce.|Serie de 40 unidades: V12 biturbo, 1.480 CV y carga aerodinámica de prototipo.
 Quatro motores elétricos: torque instantâneo e uma marcha só.|Four electric motors: instant torque and a single gear.|Cuatro motores eléctricos: par instantáneo y una sola marcha.
-Quatro cilindros, 200 cv e 200 kg. Respeito.|Four cylinders, 200 PS and 200 kg. Respect.|Cuatro cilindros, 200 CV y 200 kg. Respeto.
 +0,12 bar seguro por nível|+0.12 bar of safe boost per level|+0,12 bar seguros por nivel
 +0,35 bar seguro por nível, com mais atraso|+0.35 bar of safe boost per level, with more lag|+0,35 bar seguros por nivel, con más retraso
 +2,5% de potência por nível|+2.5% power per level|+2,5% de potencia por nivel
@@ -957,7 +951,7 @@ Quatro cilindros, 200 cv e 200 kg. Respeito.|Four cylinders, 200 PS and 200 kg. 
 3.0 seis em linha biturbo|3.0 twin-turbo inline six|3.0 seis en línea biturbo
 0 a 100 (s)|0 to 100 (s)|0 a 100 (s)
 R$ 2.500, um Pópi 1.0 e a cidade inteira. Ganhe dinheiro em corridas, drift e vendas.|R$ 2,500, a Pópi 1.0 and the whole city. Earn money with races, drifts and sales.|R$ 2.500, un Pópi 1.0 y toda la ciudad. Gana dinero con carreras, drift y ventas.
-Versão 0.11.0. O progresso fica salvo neste navegador.|Version 0.11.0. Your progress is saved in this browser.|Versión 0.11.0. Tu progreso se guarda en este navegador.
+Versão 0.12.0. O progresso fica salvo neste navegador.|Version 0.12.0. Your progress is saved in this browser.|Versión 0.12.0. Tu progreso se guarda en este navegador.
 Lojas, ruas, a cidade de Nova Aurora e a maioria das marcas dos carros são fictícias. Os carros com nome real, como Nissan GT-R, Ford Mustang e Toyota Supra, citam marcas das respectivas empresas só para dizer qual é o carro. Este jogo não tem ligação com elas nem usa os logotipos delas.|Stores, streets, the city of Nova Aurora and most car brands are fictional. Cars with real names, such as the Nissan GT-R, Ford Mustang and Toyota Supra, mention trademarks of their respective companies only to say which car it is. This game is not affiliated with them and does not use their logos.|Las tiendas, las calles, la ciudad de Nova Aurora y la mayoría de las marcas de los coches son ficticias. Los coches con nombre real, como Nissan GT-R, Ford Mustang y Toyota Supra, citan marcas de sus respectivas empresas solo para decir qué coche es. Este juego no tiene relación con ellas ni usa sus logotipos.
 Demais sons de motor, turbo, buzina, vento, mar e as músicas do rádio são gerados pelo próprio jogo.|All other engine, turbo, horn, wind and sea sounds, and the radio music, are generated by the game itself.|Los demás sonidos de motor, turbo, claxon, viento y mar, y la música de la radio, los genera el propio juego.
 ~{0}º lugar|Place: {0}|{0}.º lugar
@@ -1286,7 +1280,6 @@ Automática|Automatic|Automática
 Troca as marchas sozinho e engata a ré quando você freia parado.|Shifts by itself and engages reverse when you brake at a standstill.|Cambia solo y engrana la marcha atrás cuando frenas parado.
 Você troca, uma marcha por vez e sem embreagem. Trocas rápidas.|You shift, one gear at a time and with no clutch. Fast shifts.|Tú cambias, una marcha por vez y sin embrague. Cambios rápidos.
 Você troca, com tempo de embreagem. A embreagem pode ser automática ou sua.|You shift, with clutch time. The clutch can be automatic or yours.|Tú cambias, con tiempo de embrague. El embrague puede ser automático o tuyo.
-Moto só tem tração na roda de trás.|Motorcycles are rear-wheel drive only.|La moto solo tiene tracción trasera.
 Este veículo pesado não aceita outra tração.|This heavy vehicle does not accept another drivetrain.|Este vehículo pesado no acepta otra tracción.
 Carro elétrico tem uma marcha só: não há o que trocar.|Electric cars have a single gear: there is nothing to change.|El coche eléctrico tiene una sola marcha: no hay nada que cambiar.
 Botão na tela|On-screen button|Botón en pantalla
@@ -1437,4 +1430,128 @@ Com multa|With fines|Con multa
 Só avisam|Warn only|Solo avisan
 A multa vale só no modo Carreira, fora de corridas|Fines only apply in Career mode, outside races|La multa solo vale en el modo Carrera, fuera de las competiciones
 ~Multa de radar — {0}|Speeding fine: {0}|Multa de radar: {0}
+Turbo enche em giro alto; biturbo responde antes; quadriturbo enche cedo e aguenta mais pressão, com 35 kg a mais; supercharger é imediato|A turbo spools at high rpm; twin turbo responds earlier; quad turbo spools early and takes more boost, with 35 kg extra; a supercharger is instant|El turbo carga a altas vueltas; el biturbo responde antes; el cuadriturbo carga pronto y aguanta más presión, con 35 kg más; el supercharger es inmediato
+Turbo enche em giro alto; biturbo responde antes; quadriturbo enche cedo e aguenta mais pressão, com 35 kg a mais; supercharger é imediato.|A turbo spools at high rpm; twin turbo responds earlier; quad turbo spools early and takes more boost, with 35 kg extra; a supercharger is instant.|El turbo carga a altas vueltas; el biturbo responde antes; el cuadriturbo carga pronto y aguanta más presión, con 35 kg más; el supercharger es inmediato.
+Quadriturbo|Quad turbo|Cuadriturbo
+quadriturbo|quad turbo|cuadriturbo
+Caixa de marchas|Gearset|Caja de velocidades
+Muda o número de marchas, o tempo de troca e o peso. Poucas marchas arrancam sem perder tempo trocando; muitas mantêm o motor no melhor giro|Changes the number of gears, shift time and weight. Few gears launch without wasting time on shifts; many keep the engine in its best range|Cambia el número de marchas, el tiempo de cambio y el peso. Pocas marchas arrancan sin perder tiempo cambiando; muchas mantienen el motor en su mejor régimen
+3 marchas de arrancada|3-speed drag box|3 marchas de aceleración
+5 marchas reforçada|Heavy-duty 5-speed|5 marchas reforzada
+6 marchas próximas|Close-ratio 6-speed|6 marchas cerradas
+7 marchas de corrida|7-speed race box|7 marchas de carreras
+7 marchas, dupla embreagem|7-speed dual clutch|7 marchas, doble embrague
+8 marchas, conversor de torque|8-speed torque converter|8 marchas, convertidor de par
+10 marchas|10-speed|10 marchas
+9ª marcha|9th gear|9.ª marcha
+10ª marcha|10th gear|10.ª marcha
+~Automático, {0} m.|Automatic, {0} gears|Automático, {0} m.
+~Manual, {0} m.|Manual, {0} gears|Manual, {0} m.
+Trocar o motor|Engine swap|Cambiar el motor
+4 em linha|Inline 4|4 en línea
+6 em linha|Inline 6|6 en línea
+Rotativo|Rotary|Rotativo
+~{0} cv, {1} Nm, {2} kWh, {3} kg|{0} PS, {1} Nm, {2} kWh, {3} kg|{0} CV, {1} Nm, {2} kWh, {3} kg
+2.0 aspirado de giro alto|2.0 high-revving, naturally aspirated|2.0 atmosférico de altas vueltas
+2.0 turbo de competição|2.0 competition turbo|2.0 turbo de competición
+1JZ 2.5 biturbo|1JZ 2.5 twin turbo|1JZ 2.5 biturbo
+2JZ 3.0 biturbo|2JZ 3.0 twin turbo|2JZ 3.0 biturbo
+2JZ preparado, turbo único|Built 2JZ, single turbo|2JZ preparado, un solo turbo
+V6 3.7 aspirado|V6 3.7 naturally aspirated|V6 3.7 atmosférico
+V6 3.8 biturbo|V6 3.8 twin turbo|V6 3.8 biturbo
+V8 4.5 de virabrequim plano|V8 4.5 flat-plane|V8 4.5 de cigüeñal plano
+V8 4.0 biturbo|V8 4.0 twin turbo|V8 4.0 biturbo
+V12 6.0 biturbo|V12 6.0 twin turbo|V12 6.0 biturbo
+W16 8.0 quadriturbo|W16 8.0 quad turbo|W16 8.0 cuadriturbo
+W16 8.0 quadriturbo de recorde|W16 8.0 quad turbo, record spec|W16 8.0 cuadriturbo de récord
+Elétrico, um motor|Electric, one motor|Eléctrico, un motor
+Elétrico, dois motores|Electric, two motors|Eléctrico, dos motores
+Elétrico, três motores|Electric, three motors|Eléctrico, tres motores
+Vazio embaixo e bravo em cima: só acorda depois dos 6.000 rpm.|Empty down low and fierce up top: it only wakes up past 6,000 rpm.|Vacío abajo y bravo arriba: solo despierta después de las 6.000 rpm.
+Leve, forte no meio do giro e fácil de preparar.|Light, strong in the midrange and easy to tune.|Ligero, fuerte a medio régimen y fácil de preparar.
+Turbo grande: demora a encher e chega de uma vez.|Big turbo: slow to spool, then it all arrives at once.|Turbo grande: tarda en cargar y llega de golpe.
+Gira solto e aguenta mais pressão do que traz de fábrica. Querido de quem faz drift.|Revs freely and takes more boost than it left the factory with. A drifter's favorite.|Gira suelto y aguanta más presión que la de fábrica. El preferido de quien hace drift.
+Bloco de ferro que segura o dobro da potência original sem abrir o motor.|An iron block that holds twice the stock power without opening the engine.|Bloque de hierro que aguanta el doble de la potencia original sin abrir el motor.
+Um turbo só, enorme. Nada até a metade do giro e tudo depois dela.|One huge turbo. Nothing until mid-revs, everything after.|Un solo turbo, enorme. Nada hasta medio régimen y todo después.
+Liso, com força desde baixo.|Smooth, with pull from low revs.|Suave, con fuerza desde abajo.
+Curto e leve: cabe bem em carro pequeno.|Short and light: a good fit for a small car.|Corto y ligero: cabe bien en un coche pequeño.
+Força em qualquer giro.|Power at any rpm.|Fuerza a cualquier régimen.
+Aspirado, com resposta na hora.|Naturally aspirated, with instant response.|Atmosférico, con respuesta inmediata.
+Gira até 9.000 rpm e grita em vez de roncar.|Revs to 9,000 rpm and screams instead of rumbling.|Gira hasta 9.000 rpm y grita en vez de roncar.
+Torque de caminhão desde os 2.500 rpm.|Truck torque from 2,500 rpm.|Par de camión desde las 2.500 rpm.
+Pressão imediata, sem esperar turbo.|Instant boost, no waiting for a turbo.|Presión inmediata, sin esperar al turbo.
+Oito litros e meio: empurra em qualquer marcha.|Eight and a half liters: it pushes in any gear.|Ocho litros y medio: empuja en cualquier marcha.
+Giro alto e grito de corrida.|High revs and a race-car scream.|Altas vueltas y grito de carreras.
+Silencioso, liso e com torque de sobra logo cedo.|Quiet, smooth and with torque to spare early on.|Silencioso, suave y con par de sobra desde pronto.
+Doze cilindros aspirados a 9.000 rpm.|Twelve naturally aspirated cylinders at 9,000 rpm.|Doce cilindros atmosféricos a 9.000 rpm.
+Dezesseis cilindros e quatro turbos. Pesa como um carro pequeno e empurra como avião.|Sixteen cylinders and four turbos. Weighs like a small car and pushes like a plane.|Dieciséis cilindros y cuatro turbos. Pesa como un coche pequeño y empuja como un avión.
+Turbos maiores e peças de titânio. Peça pneu e freio junto.|Bigger turbos and titanium parts. Order tires and brakes along with it.|Turbos más grandes y piezas de titanio. Pide neumáticos y frenos también.
+Força total desde parado, uma marcha só e sem barulho.|Full power from a standstill, a single gear and no noise.|Fuerza total desde parado, una sola marcha y sin ruido.
+Mais força e mais bateria, com mais peso.|More power and more battery, with more weight.|Más fuerza y más batería, con más peso.
+Acelera como poucos carros no mundo. Escolha tração integral para aproveitar.|Accelerates like few cars in the world. Pick all-wheel drive to make the most of it.|Acelera como pocos coches en el mundo. Elige tracción total para aprovecharlo.
+O mais leve de todos. Gira muito e não gosta de pressão demais.|The lightest of all. Revs high and dislikes too much boost.|El más ligero de todos. Gira mucho y no le gusta demasiada presión.
+Concessionária Aurora Motors|Aurora Motors dealership|Concesionario Aurora Motors
+Veja, compare, teste, compre e venda sem sair da garagem. O carro novo já chega guardado aqui.|Browse, compare, test, buy and sell without leaving the garage. New cars are delivered straight here.|Mira, compara, prueba, compra y vende sin salir del garaje. El coche nuevo llega guardado aquí.
+Abrir a loja|Open the store|Abrir la tienda
+Na sua garagem|In your garage|En tu garaje
+‹ Garagem|‹ Garage|‹ Garaje
+É seu! Já está guardado na sua garagem.|It's yours! Already parked in your garage.|¡Es tuyo! Ya está guardado en tu garaje.
+Candy|Candy|Candy
+Flocos grandes|Big flake|Escamas grandes
+Camaleão|Chameleon|Camaleón
+Metal escovado|Brushed metal|Metal cepillado
+Metálica fosca|Matte metallic|Metálica mate
+Desenho da pintura|Paint design|Diseño de la pintura
+desenho da pintura|paint design|diseño de la pintura
+Uma cor só|Single color|Un solo color
+Faixas duplas|Twin stripes|Franjas dobles
+Faixa de um lado|Offset stripe|Franja de un lado
+Saia e blusa|Two-tone, upper and lower|Dos tonos, arriba y abajo
+Teto e colunas|Roof and pillars|Techo y columnas
+Degradê para trás|Fade to the rear|Degradado hacia atrás
+Degradê para baixo|Fade to the bottom|Degradado hacia abajo
+Corte diagonal|Diagonal split|Corte diagonal
+Bico em outra cor|Contrast nose|Morro en otro color
+Metade e metade|Half and half|Mitad y mitad
+Filete na cintura|Waistline pinstripe|Filete en la cintura
+Camuflada|Camouflage|Camuflada
+Três faixas que sobem|Three rising stripes|Tres franjas que suben
+Listras para trás|Stripes to the rear|Rayas hacia atrás
+Igual à pintura|Same as the paint|Igual a la pintura
+Brilhante|Gloss|Brillante
+Segunda cor|Second color|Segundo color
+Terceira cor|Third color|Tercer color
+Cor do filete|Pinstripe color|Color del filete
+Cor que aparece de lado|Color seen from the side|Color que se ve de lado
+Material da segunda cor|Second color material|Material del segundo color
+Largura|Width|Ancho
+Posição e largura não custam nada.|Position and width are free.|La posición y el ancho no cuestan nada.
+Claras e cinzas|Whites and grays|Claros y grises
+Quentes|Warm|Cálidos
+Frias|Cool|Fríos
+Vibrantes|Vivid|Vibrantes
+Branco Pérola|Pearl White|Blanco Perla
+Areia|Sand|Arena
+Cinza Cimento|Cement Gray|Gris Cemento
+Cinza Chumbo|Lead Gray|Gris Plomo
+Grafite|Graphite|Grafito
+Vermelho Corrida|Racing Red|Rojo Carreras
+Vinho|Burgundy|Vino
+Laranja Papaia|Papaya Orange|Naranja Papaya
+Amarelo Limão|Lemon Yellow|Amarillo Limón
+Cobre|Copper|Cobre
+Marrom Café|Coffee Brown|Marrón Café
+Azul Meia-Noite|Midnight Blue|Azul Medianoche
+Azul Céu|Sky Blue|Azul Cielo
+Azul Elétrico|Electric Blue|Azul Eléctrico
+Verde Água|Seafoam|Verde Agua
+Verde Inglês|British Green|Verde Inglés
+Verde Oliva|Olive Green|Verde Oliva
+Roxo Noite|Night Purple|Morado Noche
+Lilás|Lilac|Lila
+Rosa Choque|Hot Pink|Rosa Fuerte
+Rosa Claro|Light Pink|Rosa Claro
+As motos saíram do jogo. O valor voltou para a sua conta|Motorcycles have left the game. Their value is back in your account|Las motos salieron del juego. El valor volvió a tu cuenta
+Aurora Motors: devolução da moto|Aurora Motors: motorcycle refund|Aurora Motors: devolución de la moto
+Dianteira, traseira ou 4x4; automático, sequencial ou manual. Sem custo.|Front, rear or all-wheel drive; automatic, sequential or manual. Free.|Delantera, trasera o 4x4; automático, secuencial o manual. Sin costo.
 `;

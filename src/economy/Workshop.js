@@ -9,7 +9,7 @@
  */
 import { DEFAULT_RIM } from '../vehicles/Wheels.js';
 import { SHAPES } from '../vehicles/CarBody.js';
-import { PARTS, VISUAL, COSMETIC_PRICE, partPrice, visualPrice, ENGINE_STEPS, enginePartPrice, stepCount, buildFromProject, SWAPS, BLOCKS, defaultMods, priceTier } from '../vehicles/Tuning.js';
+import { COMBUSTION, PARTS, VISUAL, COSMETIC_PRICE, partPrice, visualPrice, ENGINE_STEPS, enginePartPrice, stepCount, buildFromProject, SWAPS, BLOCKS, defaultMods, priceTier } from '../vehicles/Tuning.js';
 
 export const LABOR = 1.12; // peça instalada na hora: +12% de mão de obra
 export const ONLINE = 0.85; // na internet sai 15% mais barato
@@ -19,20 +19,20 @@ const r10 = (v) => Math.round(v / 10) * 10;
 /** Peças que não existem para certos tipos de veículo. */
 const HEAVY = ['truck', 'bus'];
 const NOT = {
-  moto: { parts: ['induction', 'turboSize', 'intercooler', 'drive', 'rollcage', 'diff', 'turboCore', 'bov', 'antilag', 'floor', 'tireW', 'steerKit'], visual: ['canards', 'wingMat', 'cage', 'frontBumper', 'rearBumper', 'skirts', 'hood', 'fenders', 'spoiler', 'roof', 'tint', 'stance', 'rimSize', 'exhaustTip'] },
-  heavy: { parts: ['drive', 'nitro', 'floor', 'steerKit', 'tireW', 'rollcage'], visual: ['canards', 'wingMat', 'cage', 'frontBumper', 'rearBumper', 'skirts', 'hood', 'fenders', 'spoiler', 'roof', 'stance', 'rimSize', 'exhaustTip'] },
-  electric: { parts: ['intake', 'exhaust', 'cams', 'internals', 'induction', 'turboSize', 'intercooler', 'fuel', 'turboCore', 'bov', 'antilag', 'flywheel', 'ecu', 'gearbox', 'shift', 'clutch', 'nitro'], visual: ['exhaustTip'] },
+  heavy: { parts: ['trans', 'drive', 'nitro', 'floor', 'steerKit', 'tireW', 'rollcage'], visual: ['canards', 'wingMat', 'cage', 'frontBumper', 'rearBumper', 'skirts', 'hood', 'fenders', 'spoiler', 'roof', 'stance', 'rimSize', 'exhaustTip'] },
+  electric: { parts: COMBUSTION, visual: ['exhaustTip'] },
   concept: { parts: [], visual: ['roof', 'stance', 'cage'] },
 };
 export function fits(spec, kind, key) {
   const k = kind === 'part' ? 'parts' : 'visual', st = spec.style;
-  if (st === 'moto' && NOT.moto[k].includes(key)) return false;
   if ((HEAVY.includes(st) || spec.heavy) && NOT.heavy[k].includes(key)) return false;
   if (spec.electric && NOT.electric[k].includes(key)) return false;
   if (spec.model === 'concept' && NOT.concept[k].includes(key)) return false;
   if (key === 'roof' && st === 'roadster') return false; // teto de vidro de fábrica
   return true;
 }
+/** A ficha que a oficina usa para saber o que serve no carro: com o motor trocado, vale a aspiração (ou a bateria) do motor novo. */
+export function shopSpec(v) { const e = v.mods.swap; return e ? { ...v.baseSpec, induction: e.induction, electric: !!e.electric } : v.baseSpec; }
 /** Opções compatíveis de uma peça (remove a que o carro já traz de fábrica). */
 export function optionsFor(spec, key) {
   let o = PARTS[key].options;
@@ -45,7 +45,7 @@ export function optionsFor(spec, key) {
 const DUAL = ['popit', 'trilha', 'faisca', 'bisao', 'bisao69', 'aguia', 'kazek', 'rotor', 'kaze', 'falke'];
 export function visualOptions(spec, key, mods = {}) {
   const sh = SHAPES[spec.style] || {}, st = spec.style, hide = [], con = spec.model === 'concept', hero = !!spec.hero;
-  if (key === 'rims' && !hero) hide.push(DEFAULT_RIM[st] || (spec.id === 'cobra1000' ? 3 : 1));
+  if (key === 'rims' && !hero) hide.push(DEFAULT_RIM[st] || 1);
   if (key === 'spoiler') { if (con) hide.push(spec.id === 'zero' ? 4 : ['vortice'].includes(spec.id) ? -1 : 5); else if (!hero) { if (!sh.wing && !sh.roofSpoiler) hide.push(5); if (sh.wing === 1 || sh.roofSpoiler) hide.push(1); } }
   if (key === 'roof' && hero && ['f599', 'challenger'].includes(spec.style)) hide.push(3); // o teto já sai de fábrica na segunda cor
   if (key === 'hood' && spec.style === 'challenger') hide.push(1); // o capô original já tem a tomada de ar
@@ -99,7 +99,7 @@ export class Workshop {
 
   install(v, kind, key, opt, method, extra) {
     if (!v.owned) return { ok: false, reason: 'A oficina só mexe em veículos seus' };
-    const table = kind === 'part' ? PARTS : VISUAL, def = table[key]; if (!def || !fits(v.baseSpec, kind, key)) return { ok: false, reason: 'Não serve neste veículo' };
+    const table = kind === 'part' ? PARTS : VISUAL, def = table[key]; if (!def || !fits(shopSpec(v), kind, key)) return { ok: false, reason: 'Não serve neste veículo' };
     if ((v.mods[key] || 0) === opt) return { ok: false, reason: 'Já está instalado' };
     const req = requirement(v, key, opt); if (req) return { ok: false, reason: req };
     const label = def.options.find((o) => o.id === opt)?.label || '', s = kind === 'part' && opt ? this.inStock(v, key, opt) : null; let method2 = 'estoque', price = 0;
@@ -113,7 +113,7 @@ export class Workshop {
   cosmetic(v, item, patch, method, free = false) {
     if (!v.owned) return { ok: false, reason: 'A oficina só mexe em veículos seus' };
     const price = free ? 0 : COSMETIC_PRICE[item]; if (price === undefined) return { ok: false, reason: 'Serviço indisponível' };
-    if (price) { const names = { paint: 'pintura', finish: 'acabamento', color2: 'segunda cor', rimColor: 'pintura das rodas', neon: 'neon', caliper: 'pinças', interior: 'interior', wrap: 'envelopamento', sticker: 'adesivo', badge: 'emblema', plate: 'placa' }; const r = this.wallet.pay(price, `Oficina do Jorge — ${names[item]}`, method); if (!r.ok) return r; }
+    if (price) { const names = { paint: 'pintura', finish: 'acabamento', color2: 'segunda cor', rimColor: 'pintura das rodas', neon: 'neon', caliper: 'pinças', interior: 'interior', pattern: 'desenho da pintura', wrap: 'envelopamento', sticker: 'adesivo', badge: 'emblema', plate: 'placa' }; const r = this.wallet.pay(price, `Oficina do Jorge — ${names[item]}`, method); if (!r.ok) return r; }
     if (patch.color !== undefined) v.setColor(patch.color); else if (patch.plate !== undefined) v.setPlate(patch.plate); else v.setMods({ ...v.mods, ...patch });
     return { ok: true, price };
   }
@@ -184,13 +184,14 @@ export class Workshop {
   /** Troca o motor do carro pelo projeto pronto ou por um motor de catálogo. */
   swap(v, engine, method, project) {
     if (!v.owned) return { ok: false, reason: 'A oficina só mexe em veículos seus' };
-    if (v.baseSpec.electric || v.baseSpec.style === 'moto' || v.baseSpec.heavy) return { ok: false, reason: 'Este veículo não aceita troca de motor' };
+    if (v.baseSpec.electric || v.baseSpec.heavy) return { ok: false, reason: 'Este veículo não aceita troca de motor' };
     const price = r10((project ? 1800 : engine.value * 1.05 + 1800)), r = this.wallet.pay(price, `Oficina do Jorge — troca de motor: ${engine.name}`, method); if (!r.ok) return r;
     if (project) this.projects = this.projects.filter((x) => x !== project);
-    const old = v.mods.swap; if (old?.custom) this.projects.push(old.project);
+    const old = v.mods.swap, tank = v.fuel / v.spec.fuelCap; if (old?.custom) this.projects.push(old.project);
     v.setMods({ ...v.mods, swap: { ...engine, project: project ? { ...project } : undefined }, induction: 0, turboSize: 0, ...(engine.induction === 'na' ? { intercooler: 0, turboCore: 0, bov: 0, antilag: 0 } : {}) }); v.damage.engine = 0;
+    if (old?.electric || engine.electric) v.fuel = tank * v.spec.fuelCap; // tanque por bateria (ou o contrário): fica com a mesma carga
     return { ok: true, price };
   }
-  restoreEngine(v, method) { if (!v.mods.swap) return { ok: false, reason: 'O motor já é o original' }; const r = this.wallet.pay(1800, 'Oficina do Jorge — motor original de volta', method); if (!r.ok) return r; const old = v.mods.swap; if (old.custom && old.project) this.projects.push(old.project); v.setMods({ ...v.mods, swap: null }); return { ok: true }; }
+  restoreEngine(v, method) { if (!v.mods.swap) return { ok: false, reason: 'O motor já é o original' }; const r = this.wallet.pay(1800, 'Oficina do Jorge — motor original de volta', method); if (!r.ok) return r; const old = v.mods.swap, tank = v.fuel / v.spec.fuelCap; if (old.custom && old.project) this.projects.push(old.project); v.setMods({ ...v.mods, swap: null }); if (old.electric) v.fuel = tank * v.spec.fuelCap; return { ok: true }; }
 }
 export { SWAPS, defaultMods };

@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { Settings } from '../core/Settings.js';
 import { CarGeo, K } from './CarGeo.js';
 import { buildCarBody, SHAPES } from './CarBody.js';
-import { buildMoto, buildHeavy } from './HeavyBody.js';
+import { buildHeavy } from './HeavyBody.js';
 import { buildConcept, conceptReady, conceptRim, loadConcept } from './ConceptBody.js';
 import { buildWheel, DEFAULT_RIM } from './Wheels.js';
 import { engineGeometry } from './EngineBay.js';
@@ -26,11 +26,11 @@ import { supra } from './hero/supra.js';
 import { challenger } from './hero/challenger.js';
 import { roadster } from './hero/roadster.js';
 import { buildImported, importedReady, loadImported } from './hero/ImportedBody.js';
-import { makeCarMaterial, makeGlassMaterial, applyFinish } from './CarMaterial.js';
+import { makeCarMaterial, makeGlassMaterial, applyFinish, applyPattern } from './CarMaterial.js';
 import { drawLivery, liveryTexture, newLiveryCanvas } from './Livery.js';
 import { BRANDS } from './VehicleSpecs.js';
 import { lampColor, lampPoints } from './lamps.js';
-import { defaultMods } from './Tuning.js';
+import { defaultMods, DECALS } from './Tuning.js';
 
 export const MODEL_QUALITY = { physical: true, hiDist: 26, midDist: 95, lowDist: 420, hiQ: 2, livery: 1 };
 /** Carrocerias realistas (spec.hero). Cada carro novo do catálogo entra aqui com a própria ficha de desenho. */
@@ -43,12 +43,13 @@ const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math
 
 // ------------------------------------------------------------------ geometrias em cache
 const cache = new Map();
-const KIT = ['frontBumper', 'rearBumper', 'skirts', 'hood', 'fenders', 'spoiler', 'roof', 'exhaustTip', 'wingH', 'wingA', 'wingMat', 'canards', 'floor', 'rollcage', 'cage'];
+const KIT = ['frontBumper', 'rearBumper', 'skirts', 'hood', 'fenders', 'spoiler', 'roof', 'exhaustTip', 'wingH', 'wingA', 'wingMat', 'canards', 'floor', 'rollcage', 'cage', 'ev'];
+/** ev: carro a combustão convertido para elétrico na oficina (some o escapamento, entram as baterias no assoalho). */
 const kitOf = (m) => { const k = {}; for (const x of KIT) k[x] = m[x] || 0; return k; };
 let rimData, dirtyBuilds = 0;
 export const modelStats = () => ({ geos: cache.size, builds: dirtyBuilds });
 
-function tire(spec) { return spec.tw ? spec.tw : spec.style === 'moto' ? (spec.id === 'cobra1000' ? 0.17 : 0.13) : spec.style === 'truck' || spec.style === 'bus' ? 0.32 : clamp(0.19 + (spec.kw || 80) * 0.00022, 0.19, spec.model === 'concept' ? 0.35 : 0.31); }
+function tire(spec) { return spec.tw ? spec.tw : spec.style === 'truck' || spec.style === 'bus' ? 0.32 : clamp(0.19 + (spec.kw || 80) * 0.00022, 0.19, spec.model === 'concept' ? 0.35 : 0.31); }
 
 /** Junta malhas prontas (mesmos atributos) em uma só. parts: [{ geo, m: Matrix4 }]. */
 function joinGeo(parts) {
@@ -82,7 +83,7 @@ function bodyFor(spec, kit, q, wheels = null) {
   const key = `${spec.id}|${KIT.map((k) => kit[k]).join(',')}|${q}${wheels ? `|${wheels.key}` : ''}${modelReady(spec) ? '' : '|simples'}`; let e = cache.get(key);
   if (!e) {
     dirtyBuilds++;
-    const concept = spec.model === 'concept' && conceptReady(), src = spec.style === 'moto' ? buildMoto(spec, kit, q) : spec.style === 'truck' || spec.style === 'bus' ? buildHeavy(spec, kit, q) : spec.hero ? (!fileOf(spec) ? buildHero(spec, HEROES[spec.hero], kit, q) : modelReady(spec) ? buildImported(spec, HEROES[spec.hero], kit, q) : buildCarBody({ ...spec, style: 'gt' }, kit, q)) : concept ? buildConcept(spec, kit, q) : buildCarBody(spec, kit, q), G = src.groups;
+    const concept = spec.model === 'concept' && conceptReady(), src = spec.style === 'truck' || spec.style === 'bus' ? buildHeavy(spec, kit, q) : spec.hero ? (!fileOf(spec) ? buildHero(spec, HEROES[spec.hero], kit, q) : modelReady(spec) ? buildImported(spec, HEROES[spec.hero], kit, q) : buildCarBody({ ...spec, style: 'gt' }, kit, q)) : concept ? buildConcept(spec, kit, q) : buildCarBody(spec, kit, q), G = src.groups;
     if (q === 0) { // tudo em uma malha só
       const all = G.body; for (const n of ['door', 'doorGlass']) if (G[n]) { const m = src.doorAt ? new THREE.Matrix4().makeTranslation(...src.doorAt) : null; (n === 'door' ? all : G.glass).add(G[n], m); }
       if (G.steer) all.add(G.steer, new THREE.Matrix4().makeTranslation(...src.points.wheel)); const gl = G.glass; for (let i = 0; i < gl.c.length; i += 4) { gl.c[i] = 0.012; gl.c[i + 1] = 0.014; gl.c[i + 2] = 0.017; gl.c[i + 3] = K.gloss; } all.add(gl); src.groups = { body: all, glass: new CarGeo() };
@@ -163,8 +164,8 @@ export class VehicleModel {
 
   /** Aplica peças, cores, adesivos e altura. eff = especificação efetiva (clearance/track). */
   applyMods(mods, eff = this.spec) {
-    const old = this._kitKey, m = (this.mods = { ...defaultMods(), ...mods }), u = this.u; this.eff = eff;
-    applyFinish(this.mat, m.finish); this._color2(); u.uRim.value.set(m.rimColor); u.uCaliper.value.set(m.caliper); u.uAccent.value.set(m.interior ?? INTERIOR[this.spec.style] ?? 0x2b2d31); u.uHeadC.value.setRGB(...lampColor(this.spec, m.headTint).glass); u.uTail.value = [1, 0.42, 0.14][m.tailTint] ?? 1;
+    const old = this._kitKey, m = (this.mods = { ...defaultMods(), ...mods, ev: mods?.swap?.electric ? 1 : 0 }), u = this.u; this.eff = eff;
+    applyFinish(this.mat, m.finish); applyPattern(this.mat, m); this._color2(); u.uRim.value.set(m.rimColor); u.uCaliper.value.set(m.caliper); u.uAccent.value.set(m.interior ?? INTERIOR[this.spec.style] ?? 0x2b2d31); u.uHeadC.value.setRGB(...lampColor(this.spec, m.headTint).glass); u.uTail.value = [1, 0.42, 0.14][m.tailTint] ?? 1;
     const tint = [0.22, 0.42, 0.68, 0.9][m.tint] ?? 0.4; this.glassMat.opacity = tint; this.glassMat.color.setHex([0x1c2a26, 0x10151a, 0x07090b, 0x030404][m.tint] ?? 0x10151a);
     this.lowerOffset = (eff.clearance ?? this.spec.clearance) - this.spec.clearance;
     this._kitKey = KIT.map((k) => m[k]).join(','); if (old !== undefined && old !== this._kitKey) { for (const l of this.levels) this._drop(l); this.levels = []; const lv = this.level; this.level = -1; if (this._probe) { release(this._probe); this._probe = null; } this.setLevel(Math.max(0, lv)); }
@@ -180,19 +181,21 @@ export class VehicleModel {
   /** Vincos e frisos de fábrica: uma textura por modelo, dividida entre todos os carros iguais que estão perto. */
   _lines(on) {
     const S = this._stock; if (S?.used && (!on || S.key !== S.held.key)) { S.used = false; if (--S.held.refs === 0) { S.held.tex.dispose(); if (stockLivery.size > 8) stockLivery.delete(S.held.key); } S.held = null; }
-    if (!S || !S.key) return; if (!on) { this.u.uLivery.value = this._blank; return; } if (S.used) return;
-    let e = stockLivery.get(S.key); if (!e) { const c = newLiveryCanvas(MODEL_QUALITY.livery >= 2 ? 1 : 0.5); drawLivery(c.getContext('2d'), S.dims, null); stockLivery.set(S.key, (e = { key: S.key, tex: liveryTexture(c), refs: 0 })); } e.refs++; S.held = e; S.used = true; this.u.uLivery.value = e.tex;
+    if (!S || !S.key) return; if (!on) { this._tex(null); return; } if (S.used) return;
+    let e = stockLivery.get(S.key); if (!e) { const c = newLiveryCanvas(MODEL_QUALITY.livery >= 2 ? 1 : 0.5); drawLivery(c.getContext('2d'), S.dims, null); stockLivery.set(S.key, (e = { key: S.key, tex: liveryTexture(c), refs: 0 })); } e.refs++; S.held = e; S.used = true; this._tex(e.tex);
   }
   setPlate(p) { this.plate = p; this.refreshId(); }
 
+  /** Textura projetada na carroceria (linhas de porta, viatura). Sem ela, o material nem consulta a textura. */
+  _tex(t) { this.u.uLivery.value = t || this._blank; this.u.uLivOn.value = t ? 1 : 0; }
   _livery() {
-    const m = this.mods, custom = m.wrap || (m.stickers && m.stickers.length), concept = this.spec.model === 'concept', noLines = concept || this.moto || this.heavy || !!this.spec.hero;
+    const m = this.mods, custom = m.wrap === 90 || (DECALS && (m.wrap || m.stickers?.length)), concept = this.spec.model === 'concept', noLines = concept || this.moto || this.heavy || !!this.spec.hero;
     const s = this.spec, f = this.f, zF = f.zF ?? s.L / 2, zR = f.zR ?? -s.L / 2, dims = { zMid: (zF + zR) / 2, zHalf: (zF - zR) / 2 + 0.02, W2: s.W / 2 + 0.06, H: s.H, f: noLines ? null : f, shape: SHAPES[s.style] || HEROES[s.hero]?.shape };
     this.u.uDims.value.set(dims.zMid, dims.zHalf, dims.W2, dims.H);
     if (this._ownLivery) { this._ownLivery.dispose(); this._ownLivery = null; }
     if (!this._blank) this._blank = this.u.uLivery.value; const S = this._stock || (this._stock = { used: false, held: null }); S.key = custom || noLines ? null : `${s.id}:${m.fenders}`; S.dims = dims;
-    if (!custom) { this.u.uLivery.value = S.used && S.held.key === S.key ? S.held.tex : this._blank; this._lines(!!this._near); return; } this._lines(false);
-    const c = this._canvas || (this._canvas = newLiveryCanvas()); drawLivery(c.getContext('2d'), dims, m); this._ownLivery = liveryTexture(c); this.u.uLivery.value = this._ownLivery;
+    if (!custom) { this._tex(S.used && S.held.key === S.key ? S.held.tex : null); this._lines(!!this._near); return; } this._lines(false);
+    const c = this._canvas || (this._canvas = newLiveryCanvas()); drawLivery(c.getContext('2d'), dims, m); this._ownLivery = liveryTexture(c); this._tex(this._ownLivery);
   }
 
   _neon() {
@@ -203,7 +206,7 @@ export class VehicleModel {
 
   /** Cria (ou refaz) as rodas do nível detalhado/médio. */
   _wheels() {
-    const s = this.spec, m = this.mods, eff = this.eff, tw = tire(s) * (1 + 0.1 * m.fenders + 0.05 * m.stance + 0.05 * m.tireW), style = m.rims || DEFAULT_RIM[s.style] || (s.id === 'cobra1000' ? 3 : 1), mk = m.tireMark || 0, stock = this.heavy || this.moto, axles = this._axles || (this._axles = this._probeSrc().axles || [{ z: s.wheelBase / 2, front: true }, { z: -s.wheelBase / 2, front: false }]);
+    const s = this.spec, m = this.mods, eff = this.eff, tw = tire(s) * (1 + 0.1 * m.fenders + 0.05 * m.stance + 0.05 * m.tireW), style = m.rims || DEFAULT_RIM[s.style] || 1, mk = m.tireMark || 0, stock = this.heavy || this.moto, axles = this._axles || (this._axles = this._probeSrc().axles || [{ z: s.wheelBase / 2, front: true }, { z: -s.wheelBase / 2, front: false }]);
     if (rimData === undefined && conceptReady()) rimData = conceptRim();
     const key = `${style}:${m.rimSize}:${tw.toFixed(3)}:${eff.track}:${this.hiQ}:${mk}:${m.suspension}`; if (this._wheelKey === key) return; this._wheelKey = key; if (this.levels[2]) { this._drop(this.levels[2]); this.levels[2] = null; if (this.level === 2) { this.level = -1; this._redo = true; } }
     for (const w of this.wheels) this.root.remove(w.pivot); this.wheels = [];
@@ -290,8 +293,8 @@ export class VehicleModel {
   get hasHood() { return !(this.moto || this.heavy || this.spec.model === 'concept' || this.spec.style === 'van'); }
   /** Motor visível sob o capô, montado conforme as peças instaladas (só existe depois que o capô abre). */
   _engine(l) {
-    const m = this.mods, s = this.spec, sw = m.swap, ind = (m.induction && m.induction !== 0 ? m.induction : sw ? sw.induction : s.induction) || 'na', COVER = { small: [0.02, 0.02, 0.022], four: [0.42, 0.02, 0.02], six: [0.02, 0.05, 0.16], v8: [0.02, 0.09, 0.32], v12: [0.5, 0.05, 0.02], rotary: [0.3, 0.3, 0.32], boxer: [0.02, 0.02, 0.022] }, snd = sw?.sound || s.sound || (s.cyl === 4 ? 'four' : s.cyl < 4 ? 'small' : 'six');
-    const g = engineGeometry(l.entry.src.f.bay, { cyl: sw?.cyl || s.cyl, ind, sound: (sw?.cyl || s.cyl) === 6 && !['rotary', 'boxer'].includes(snd) ? ((s.hero && !s.straight) || s.style === 'gt' || s.style === 'limo' ? 'v6' : 'six') : snd, cover: s.hero && !sw ? HEROES[s.hero].cover : COVER[snd] || [0.05, 0.05, 0.055], cooler: ind !== 'na' && (m.intercooler > 0 || (s.induction || 'na') !== 'na'), cooling: m.cooling, intake: m.intake > 0, turbo: m.turboSize || 0, brace: m.suspension > 1 || m.rollcage > 0, electric: !!s.electric });
+    const m = this.mods, s = this.spec, sw = m.swap, ind = (m.induction && m.induction !== 0 ? m.induction : sw ? sw.induction : s.induction) || 'na', COVER = { small: [0.02, 0.02, 0.022], four: [0.42, 0.02, 0.02], six: [0.02, 0.05, 0.16], v8: [0.02, 0.09, 0.32], v12: [0.5, 0.05, 0.02], w16: [0.05, 0.05, 0.055], rotary: [0.3, 0.3, 0.32], boxer: [0.02, 0.02, 0.022] }, snd = sw?.sound || s.sound || (s.cyl === 4 ? 'four' : s.cyl < 4 ? 'small' : 'six');
+    const g = engineGeometry(l.entry.src.f.bay, { cyl: sw?.cyl || s.cyl, ind, sound: (sw?.cyl || s.cyl) === 6 && !['rotary', 'boxer'].includes(snd) ? ((sw ? sw.block === 'v6' : (s.hero && !s.straight) || s.style === 'gt' || s.style === 'limo') ? 'v6' : 'six') : snd, cover: s.hero && !sw ? HEROES[s.hero].cover : COVER[snd] || [0.05, 0.05, 0.055], cooler: ind !== 'na' && (m.intercooler > 0 || (s.induction || 'na') !== 'na'), cooling: m.cooling, intake: m.intake > 0, turbo: m.turboSize || 0, brace: m.suspension > 1 || m.rollcage > 0, electric: sw ? !!sw.electric : !!s.electric });
     if (l.engine) l.engine.geometry = g; else { l.engine = new THREE.Mesh(g, this.mat); l.engine.castShadow = l.engine.receiveShadow = true; l.group.add(l.engine); }
   }
 

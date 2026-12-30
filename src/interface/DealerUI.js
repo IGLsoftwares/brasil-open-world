@@ -17,15 +17,15 @@ export const colorsOf = () => PAINT_COLORS.map((c) => [c.hex, c.name]);
 
 export class DealerUI {
   constructor(game) { this.g = game; }
-  /** o: { spot, onClose, onBuy, onTest, expo } */
+  /** o: { spot, onClose, onBuy, onTest, expo, garage: aberta de dentro da garagem do jogador } */
   open(o = {}) {
     const g = this.g; this.o = o; this.st = { tab: 'comprar', group: 'esportivos', id: 'gtr', color: 0xf5f5f5, cmp: [], method: 'banco' }; g.showroom.open('loja', this._make(), true);
     this.p = g.ui.open({
       cls: 'dock', html: () => this.html(), onClose: () => { g.showroom.close(); o.onClose?.(); },
       on: {
-        tab: (t) => { this.st.tab = t; this.p.refresh(); this.p.box.scrollTop = 0; }, group: (x) => { this.st.group = x; this.pick(DEALER_GROUPS.find((q) => q.id === x).ids[0]); }, pick: (id) => this.pick(id), method: (m) => { this.st.method = m; this.p.refresh(); },
+        back: () => this.p.close(), tab: (t) => { this.st.tab = t; this.p.refresh(); this.p.box.scrollTop = 0; }, group: (x) => { this.st.group = x; this.pick(DEALER_GROUPS.find((q) => q.id === x).ids[0]); }, pick: (id) => this.pick(id), method: (m) => { this.st.method = m; this.p.refresh(); },
         color: (c) => { this.st.color = Number(c); this.st.tint = true; g.showroom.v.setColor(this.st.color); this.p.refresh(); }, cmp: () => { const c = this.st.cmp, i = c.indexOf(this.st.id); if (i >= 0) c.splice(i, 1); else { c.push(this.st.id); if (c.length > 3) c.shift(); } this.p.refresh(); }, uncmp: (id) => { this.st.cmp = this.st.cmp.filter((x) => x !== id); this.p.refresh(); },
-        buy: () => { const s = VEHICLE_SPECS[this.st.id], w = g.wallet; g.ui.confirm({ title: `Comprar ${s.name}?`, text: w.free ? 'Modo Livre: o carro é seu, sem custo.' : `Valor: ${money(s.price)}. Saldo depois da compra: ${money(w.total - s.price)}.`, yes: 'Comprar', onYes: () => { const r = o.onBuy(this.st.id, this.st.color, this.st.method); if (r.ok) { this.p.msg('É seu! Ao sair da loja, você já está ao volante.', 'cash'); } else this.p.msg(r.reason, 'err'); this.p.refresh(); } }); },
+        buy: () => { const s = VEHICLE_SPECS[this.st.id], w = g.wallet; g.ui.confirm({ title: `Comprar ${s.name}?`, text: w.free ? 'Modo Livre: o carro é seu, sem custo.' : `Valor: ${money(s.price)}. Saldo depois da compra: ${money(w.total - s.price)}.`, yes: 'Comprar', onYes: () => { const r = o.onBuy(this.st.id, this.st.color, this.st.method); if (r.ok) { this.p.msg(o.garage ? 'É seu! Já está guardado na sua garagem.' : 'É seu! Ao sair da loja, você já está ao volante.', 'cash'); } else this.p.msg(r.reason, 'err'); this.p.refresh(); } }); },
         test: () => { const id = this.st.id, c = this.st.color; g.ui.closeAll(); g.showroom.close(); o.onTest(id, c); },
         sell: (id) => { const e = g.dealer.owned().find((x) => x.data.id === id); g.ui.confirm({ title: `Vender ${e.spec.name}?`, text: `Você recebe ${money(resaleValue(e.spec, e.data))} na conta. Não dá para desfazer.`, yes: 'Vender', danger: true, onYes: () => { this.p.result(g.dealer.sell(e), (r) => `Vendido por ${money(r.value)}`); this.p.refresh(); } }); },
       },
@@ -36,8 +36,8 @@ export class DealerUI {
   pick(id) { this.st.id = id; if (!this.st.tint) this.st.color = VEHICLE_SPECS[id].color ?? this.st.color; /* cor de fábrica até o jogador escolher outra */ const g = this.g; g.showroom.setVehicle(this._make(), true); g.showroom.view('geral'); g.syncStage(); this.p.refresh(); }
 
   html() {
-    const s = this.st, g = this.g, o = this.o, w = g.wallet; const top = sign(o.expo ? 'Exposição' : 'Aurora Motors', '', o.expo ? '' : `<span class="money" data-raw>${w.free ? T('Livre') : money(w.total)}</span>`), tabs = [['comprar', o.expo ? 'Modelos' : 'Comprar'], ['comparar', `Comparar (${s.cmp.length})`], ...(o.expo ? [] : [['vender', 'Vender']])];
-    return `${top}<div class="tabs">${tabs.map(([k, l]) => `<button data-act="tab:${k}" class="${s.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div><div class="pad">${this[`t_${s.tab}`]()}</div>`;
+    const s = this.st, g = this.g, o = this.o, w = g.wallet; const top = sign(o.expo ? 'Exposição' : 'Aurora Motors', o.garage ? 'Na sua garagem' : '', o.expo ? '' : `<span class="money" data-raw>${w.free ? T('Livre') : money(w.total)}</span>`), tabs = [['comprar', o.expo ? 'Modelos' : 'Comprar'], ['comparar', `Comparar (${s.cmp.length})`], ...(o.expo ? [] : [['vender', 'Vender']])];
+    return `${top}<div class="tabs">${o.garage ? '<button data-act="back">‹ Garagem</button>' : ''}${tabs.map(([k, l]) => `<button data-act="tab:${k}" class="${s.tab === k ? 'on' : ''}">${l}</button>`).join('')}</div><div class="pad">${this[`t_${s.tab}`]()}</div>`;
   }
   t_comprar() {
     const s = this.st, w = this.g.wallet, c = VEHICLE_SPECS[s.id], p = performanceOf(s.id), B = BRANDS[c.brand], miss = this.o.expo ? 0 : w.missing(c.price), grp = DEALER_GROUPS.find((q) => q.id === s.group), K = (v, u) => `<div><b data-raw>${v}</b><small>${u}</small></div>`;

@@ -84,7 +84,7 @@ export class CarPhysics {
     this.nitroMax = s.nitro ? [0, 6, 9, 13][s.nitro] : 0; // segundos de uso
     if (this.nitro === 0 || this.nitro > this.nitroMax) this.nitro = this.nitroMax;
     // relações: a última marcha atinge a velocidade máxima perto do corte; a 1ª, ~27% dela
-    const n = s.gears, vTop = s.maxSpeed * 1.05, w = engine.redline * RPM * this.R, top1 = s.electric ? 1 : 0.27 + st.gearTrim * 0.05;
+    const n = s.gears, vTop = s.maxSpeed * 1.05, w = engine.redline * RPM * this.R, top1 = s.electric ? 1 : (s.low ?? 0.27) + st.gearTrim * 0.05; // low: alcance da 1ª na caixa instalada
     this.ratios = []; this._ideal = null;
     for (let g = 1; g <= n; g++) this.ratios.push((w / (vTop * (n === 1 ? 1 : Math.pow(top1, (n - g) / (n - 1))))) * st.finalDrive * clamp(st[`gr${g}`] ?? 1, 0.6, 1.6));
     const P = s.kw * 1000 * 0.88, V = s.maxSpeed;

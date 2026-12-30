@@ -747,7 +747,7 @@ export function generateCity(seed = 2025) {
   park(-50, -5.2, -Math.PI / 2, 'carrera', { owned: true, color: 0xb4babf, id: 'porsche-911' }); // do outro lado da rua: a fila do GT-R acaba no cruzamento
   park(-60, -5.2, -Math.PI / 2, 'f599', { owned: true, color: 0xc00d12, id: 'ferrari-599' }); // à frente do 911
   park(-40, 5.2, Math.PI / 2, 'popi', { owned: true, color: 0xc62828, id: 'carro-jogador' });
-  park(-30, 5.2, Math.PI / 2, 'cobra', { color: 0x1565c0 });
+  park(-30, 5.2, Math.PI / 2, 'popi', { color: 0x1565c0 });
   park(-70, -5.2, -Math.PI / 2, 'aurora', { color: 0xdedede });
   park(5.2, 30, Math.PI, 'serra', { color: 0x37474f });
   park(-5.2, -40, 0, 'faisca', { color: 0xf9a825 });
@@ -759,7 +759,7 @@ export function generateCity(seed = 2025) {
   park(roadCenter(1) + 5.2, roadCenter(6) + 30, Math.PI, 'popi', { color: 0x81d4fa });
   park(roadCenter(2) - 5.2, roadCenter(8) + 40, 0, 'tropeiro', { color: 0x8d6e63 });
   park(roadCenter(8) + 30, roadCenter(5) - 5.2, -Math.PI / 2, 'aurora', { color: 0x90a4ae });
-  park(roadCenter(3) + 40, roadCenter(10) - 5.2, -Math.PI / 2, 'cobra', { color: 0xd32f2f });
+  park(roadCenter(3) + 40, roadCenter(10) - 5.2, -Math.PI / 2, 'popi', { color: 0xd32f2f });
   park(-CITY.RING + 5, -200, Math.PI, 'faisca', { color: 0x1e88e5 });
   park(roadCenter(7) - 5.2, roadCenter(5) + 30, 0, 'serra', { color: 0x4e342e });
   L.spawn = { x: -52, z: 11, heading: Math.PI }; // de frente para a Av. Brasil Novo

@@ -32,9 +32,9 @@ export function engineGeometry(bay, e) {
   const rad = Math.min(0.075, L * 0.08), room = L - rad - 0.17; // espaço entre o painel e o radiador
   if (e.electric) { box(0, y0 + h * 0.42, Z(room * 0.5), xi * 1.3, h * 0.62, room * 0.72, 0.05, ALU); for (const s of [1, -1]) pipe([[s * 0.12, y0 + h * 0.72, Z(room * 0.2)], [s * 0.2, yT - 0.02, Z(room * 0.45)], [s * 0.26, y0 + h * 0.5, Z(room * 0.8)]], 0.014, [0.85, 0.26, 0.02, 0.5, 0]); }
   else {
-    const vee = e.cyl >= 6 && !['six'].includes(e.sound) || e.cyl >= 8, rot = e.sound === 'rotary', boxer = e.sound === 'boxer', banks = boxer ? 2 : vee ? 2 : 1, per = Math.ceil(e.cyl / banks), len = Math.min(room - 0.05, rot ? 0.42 : per * 0.114 + 0.1), zc = Z(0.05 + len / 2), y1 = y0 + h * 0.5, ps = len / per;
+    const w16 = e.cyl === 16, vee = e.cyl >= 6 && !['six'].includes(e.sound) || e.cyl >= 8, rot = e.sound === 'rotary', boxer = e.sound === 'boxer', banks = boxer ? 2 : vee ? 2 : 1, per = w16 ? 4 : Math.ceil(e.cyl / banks), len = Math.min(room - 0.05, rot ? 0.42 : per * (w16 ? 0.132 : 0.114) + 0.1), zc = Z(0.05 + len / 2), y1 = y0 + h * 0.5, ps = len / per;
     box(0, y0 + h * 0.28, zc, 0.42, h * 0.52, len, 0.03, IRON); // bloco
-    const heads = boxer ? [[xi * 0.62, y0 + h * 0.34, 0]] : vee ? [[0.172, y1 + h * 0.15, 0.6]] : [[0, y1 + h * 0.2, 0]];
+    const heads = boxer ? [[xi * 0.62, y0 + h * 0.34, 0]] : w16 ? [[0.115, y1 + h * 0.2, 0.34], [Math.min(0.3, xi * 0.7), y1 + h * 0.02, 1.02]] /* quatro bancadas de quatro cilindros */ : vee ? [[0.172, y1 + h * 0.15, 0.6]] : [[0, y1 + h * 0.2, 0]];
     for (const [hx, hy, tilt] of heads) for (const s of banks === 2 ? [1, -1] : [1]) {
       const r = [0, 0, -s * tilt]; box(s * hx, hy - 0.05, zc, 0.23, 0.1, len, 0.012, ALU, { rot: r }); box(s * hx + (tilt ? s * 0.025 : 0), hy + 0.012, zc, 0.2, 0.066, len * 0.97, 0.024, cover, { rot: r, seg: 2 });
       for (let k = 0; k < per; k++) { const z = zc + (k - (per - 1) / 2) * ps; box(s * hx + (tilt ? s * 0.043 : 0), hy + 0.044, z, 0.034, 0.03, 0.04, 0.006, RUB, { rot: r }); }
@@ -45,10 +45,10 @@ export function engineGeometry(bay, e) {
     if (sup) { box(px, py, zc, 0.19, 0.1, len * 0.82, 0.02, ALU, { seg: 2 }); for (let k = 0; k < 7; k++) box(px, py + 0.052, zc + (k - 3) * len * 0.105, 0.17, 0.012, 0.012, 0.003, ALU); G.lathe(px, py, zc + dir * (len * 0.41 + 0.03), [[-0.02, 0.05], [0.02, 0.05], [0.022, 0.018], [0.03, 0.002]], 18, K.trim, { axis: 'z', col: IRON }); }
     else { box(px, py, zc, 0.15, 0.095, len * 0.9, 0.04, ALU, { seg: 2 }); for (let k = 0; k < per; k++) for (const s of banks === 2 ? [1, -1] : [1]) { const z = zc + (k - (per - 1) / 2) * ps, hx = heads[0][0]; pipe(banks === 2 ? [[s * 0.04, py + 0.01, z], [s * 0.085, py - 0.01, z], [s * Math.min(hx, 0.13) * 0.85, y1 + h * 0.08, z]] : [[px + 0.03, py, z], [px + 0.12, py + 0.012, z], [-0.075, y1 + h * 0.14, z]], 0.018, ALU); } }
     // escape e turbos
-    const nt = e.ind === 'biturbo' ? 2 : e.ind === 'turbo' ? 1 : 0, sideX = Math.min(xi - 0.075, banks === 2 ? 0.37 : 0.27);
+    const nt = e.ind === 'quad' ? 4 : e.ind === 'biturbo' ? 2 : e.ind === 'turbo' ? 1 : 0, sideX = Math.min(xi - 0.075, banks === 2 ? 0.37 : 0.27);
     for (const s of banks === 2 ? [1, -1] : [1]) for (let k = 0; k < per; k++) { const z = zc + (k - (per - 1) / 2) * ps; pipe([[s * (banks === 2 ? 0.21 : 0.09), y1 + 0.01, z], [s * sideX, y1 - 0.02, z + dir * 0.02], [s * sideX, y0 + h * 0.3, zc + dir * len * 0.18]], 0.0145, HOT); }
     const fz = Z(room - 0.015);
-    for (let k = 0; k < nt; k++) { const s = nt === 2 ? (k ? -1 : 1) : 1, R = 0.06 * (1 + 0.16 * (e.turbo || 0)), x = s * sideX, y = y0 + h * 0.62, z = zc + dir * (len * 0.5 - (nt === 2 && banks === 1 ? k * 0.16 : 0)); const X = nt === 2 && banks === 1 ? sideX : x;
+    for (let k = 0; k < nt; k++) { const four = nt === 4, s = nt > 1 ? (k % 2 ? -1 : 1) : 1, R = (four ? 0.05 : 0.06) * (1 + 0.16 * (e.turbo || 0)), x = s * sideX, y = y0 + h * (four && banks === 1 && k % 2 ? 0.36 : 0.62), z = zc + dir * (len * 0.5 - (four ? (k >> 1) * 0.17 : nt === 2 && banks === 1 ? k * 0.16 : 0)); const X = nt > 1 && banks === 1 ? sideX : x;
       G.lathe(X, y, z - dir * 0.045, [[-0.03, R * 0.5], [-0.026, R * 1.12], [0.016, R * 1.12], [0.024, R * 0.4]], 18, K.trim, { axis: 'z', col: HOT }); G.lathe(X, y, z + dir * 0.03, [[-0.026, R * 0.4], [-0.02, R * 1.2], [0.022, R * 1.2], [0.03, R * 0.72], [0.062, R * 0.68], [0.06, R * 0.5]], 18, K.trim, { axis: 'z', col: PIPE });
       pipe([[X, y + R, z + dir * 0.03], [X * 0.92, Math.min(yT - 0.03, y + 0.15), z + dir * 0.05], [lerp(X, px, 0.6), Math.min(yT - 0.035, py + 0.09), lerp(z, zc, 0.35)], [px, Math.min(yT - 0.04, py + 0.05), zc + dir * len * 0.42]], 0.026, e.cooler ? PIPE : RUB);
       if (e.cooler) pipe([[X, y - R, z + dir * 0.04], [X * 1.02, y0 + h * 0.3, fz - dir * 0.02], [X * 0.8, y0 + 0.08, fz + dir * 0.03]], 0.024, PIPE); }

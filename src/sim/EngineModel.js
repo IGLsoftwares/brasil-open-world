@@ -1,5 +1,5 @@
 /**
- * EngineModel — modelo do motor: curva de torque, indução forçada (turbo, biturbo,
+ * EngineModel — modelo do motor: curva de torque, indução forçada (turbo, biturbo, quadriturbo,
  * supercharger), remapeamento (pressão, ponto de ignição, mistura, corte de giro),
  * batida de pino (knock) e calor. Módulo puro: roda no navegador e no Node (testes/servidor).
  */
@@ -12,6 +12,7 @@ export const INDUCTION = {
   na: { label: 'Aspirado', max: 0, lag: 0.1, spool: 0 },
   turbo: { label: 'Turbo', max: 1.6, lag: 0.42, spool: 0.42 },
   biturbo: { label: 'Biturbo', max: 1.8, lag: 0.24, spool: 0.32 },
+  quad: { label: 'Quadriturbo', max: 2.2, lag: 0.27, spool: 0.25 }, // dois pequenos enchem cedo, dois grandes seguram o giro alto
   super: { label: 'Supercharger', max: 1.1, lag: 0.05, spool: 0 },
 };
 /** Quanto cada bar de pressão acrescenta de torque. */

@@ -3,8 +3,8 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.11.0 · **Última atualização:** 30/12/2026
-**Situação:** 0.11 em teste pelo autor (oficinas, base da polícia e radares). Os carros do repositório 3D-Models continuam entrando um a um. Uno, Montana e L200 saíram da fila a pedido do autor.
+**Versão:** 0.12.0 · **Última atualização:** 30/12/2026
+**Situação:** 0.12 em andamento, uma parte por versão (ver "O que mudou na 0.12"). Os carros do repositório 3D-Models continuam entrando um a um. Uno, Montana e L200 saíram da fila a pedido do autor.
 
 ## Regras do trabalho (pedidas pelo autor)
 
@@ -34,6 +34,30 @@
 
 O código fica em `IGLsoftwares/brasil-open-world` (GitHub) e o projeto `brasil-open-world` da Vercel está ligado a ele: cada envio à `main` atualiza o site.
 O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `public`.
+
+## O que mudou na 0.12 — oficina, garagem e carros novos
+
+Pedido do autor em 30/12/2026: mais tunagem, motores e câmbios; concessionária na garagem; McLaren P1, Porsche 911 GT3 RS, Bugatti Super Sport e um carro de arrancada; peças de rali e mais body kits; pista de arrancada maior, mais clara e com estacionamento; tirar adesivos e moto. **Tudo sem mexer no que já está pronto.** Cada parte sai em uma versão, na ordem abaixo.
+
+| Versão | Parte | Situação |
+| --- | --- | --- |
+| 0.12.0 | Motores, câmbios, quadriturbo, loja na garagem, pinturas; saem adesivos e moto | pronta, em teste pelo autor |
+| 0.12.1 | Body kits, para-choques, saias, escapamentos, aerofólios e rali | a fazer |
+| 0.12.2 | Pista de arrancada: alongar, iluminar, estacionamento | a fazer |
+| 0.12.3 em diante | Carro de arrancada, 911 GT3 RS, McLaren P1, Bugatti, um por versão, modelados em código com as medidas reais | a fazer |
+
+### 0.12.0
+
+**Motores.** A troca de motor virou famílias: 4 em linha, 6 em linha (1JZ e 2JZ), V6, V8, V10, V12, W16, elétrico e rotativo, 25 ao todo. Elétrico troca o tanque por bateria e esconde as peças de combustão. A bancada ganhou os blocos W16, 1JZ e 2JZ. O W16 tem voz própria.
+**Pressão.** Turbo, biturbo, supercharger e agora quadriturbo.
+**Câmbios.** Arrancada de 3 marchas, manual de 5 e 6, corrida de 7, dupla embreagem de 7, automático de 8 e 10.
+**Garagem.** A concessionária abre de dentro da garagem pessoal: o carro comprado fica guardado nela, o vendido sai dela.
+**Pintura.** 15 desenhos calculados pela posição na lataria, sem textura: não cortam nem serrilham em carro nenhum. Cada um tem cor, posição, largura e material (igual, fosco, brilhante, fibra). Cinco acabamentos novos e 34 cores prontas. Os rivais das corridas usam os mesmos desenhos.
+**Adesivos e plotagem saíram** a pedido do autor, para o futuro. O defeito: o desenho trocava de lado conforme a curva da lataria e aparecia cortado. O código está guardado atrás de `DECALS = false` em `vehicles/Tuning.js`, e os adesivos de partidas antigas continuam salvos, sem aparecer.
+**Moto saiu** da loja, das ruas, do trânsito e das vagas. Quem tinha uma recebe o valor de volta ao abrir a partida (`dropRetired` em `economy/Dealership.js`).
+
+**Conferido:** os 34 veículos sem peça e com as peças antigas têm a mesma ficha da 0.11 (zero diferenças); troca por todas as famílias de motor e volta ao original; W16 quadriturbo montado na bancada (2.245 cv), instalado e salvo; loja da garagem no PC e no celular; partida antiga com adesivos e com moto (dirigindo, na rua e na garagem); robô que aperta todos os botões; provas do Anel, Centro, serra, 201 m e 402 m; inglês e espanhol.
+**Não testado:** aparelhos reais.
 
 ## O que mudou na 0.11 — oficinas, polícia e radares
 
@@ -481,7 +505,7 @@ O artefato jogável (privado) usa os mesmos arquivos; só o `index.html` muda, p
 
 ## Próximo passo
 
-1. Teste da 0.11 pelo autor (oficinas novas, base da polícia e radares), de preferência no celular (F3 ou Configurações → Gráficos → Painel de desempenho mostra o FPS).
+1. Seguir a tabela da seção "O que mudou na 0.12", uma parte por versão, testada e publicada antes da próxima.
 2. Carros da lista de https://github.com/Vivekkk-1/3D-Models, um por vez e sem mexer no que já está pronto: Concept Car 037, Supra A80, Challenger R/T e Tesla Roadster prontos. Faltam GT40, M8 e M5 (modelos escolhidos na seção da 0.10, falta o autor baixar). Lancia 037, X6M e Bolide ficam de fora, por decisão do autor.
    - Decisão pendente para esses seis (e para trocar ou não o Supra e o Challenger): versão redesenhada fiel, ou um arquivo com autor e licença claros do mesmo carro. Não copiar malha tirada de jogo comercial para o repositório público.
    - Os arquivos têm de 200 a 800 mil triângulos: precisam ser muito simplificados antes de entrar.

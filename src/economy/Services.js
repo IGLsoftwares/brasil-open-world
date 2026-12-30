@@ -14,6 +14,13 @@ export const PAINT_COLORS = [
   { hex: 0xf9a825, name: 'Amarelo Ipê' }, { hex: 0x6a1b9a, name: 'Roxo Açaí' }, { hex: 0xef6c00, name: 'Laranja Pôr do Sol' },
   { hex: 0x00897b, name: 'Turquesa Noronha' },
 ];
+/** Catálogo da oficina, por família de cor. */
+export const PAINT_FAMILIES = [
+  { label: 'Claras e cinzas', colors: [[0xf5f5f5, 'Branco Polar'], [0xe9e4d6, 'Branco Pérola'], [0xd9cdb4, 'Areia'], [0x9aa0a6, 'Prata Lunar'], [0x868b8f, 'Cinza Cimento'], [0x5a6066, 'Cinza Chumbo'], [0x3b4046, 'Grafite'], [0x1d1d1f, 'Preto Ônix']] },
+  { label: 'Quentes', colors: [[0xc62828, 'Vermelho Urucum'], [0xe21b1b, 'Vermelho Corrida'], [0x7a1012, 'Vinho'], [0xef6c00, 'Laranja Pôr do Sol'], [0xff8a1f, 'Laranja Papaia'], [0xf9a825, 'Amarelo Ipê'], [0xffe01f, 'Amarelo Limão'], [0xc9a15a, 'Dourado'], [0x8a4b24, 'Cobre'], [0x5a3b24, 'Marrom Café']] },
+  { label: 'Frias', colors: [[0x1565c0, 'Azul Atlântico'], [0x122c6b, 'Azul Meia-Noite'], [0x5aa9e6, 'Azul Céu'], [0x2f6df0, 'Azul Elétrico'], [0x00897b, 'Turquesa Noronha'], [0x9fd8cb, 'Verde Água'], [0x2e7d32, 'Verde Mata'], [0x0b3d2a, 'Verde Inglês'], [0x9ad13c, 'Verde-limão'], [0x6b7a3a, 'Verde Oliva']] },
+  { label: 'Vibrantes', colors: [[0x6a1b9a, 'Roxo Açaí'], [0x3f1d78, 'Roxo Noite'], [0xb49ae0, 'Lilás'], [0xe0389a, 'Rosa Choque'], [0xf4a6c0, 'Rosa Claro'], [0x00c2d6, 'Ciano']] },
+];
 
 export function refuel(wallet, vehicle, liters, method) {
   const space = vehicle.spec.fuelCap - vehicle.fuel;

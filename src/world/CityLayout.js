@@ -113,6 +113,7 @@ export function buildSignList() {
   STREETS_V.forEach((t, i) => add(`v${i}`, t, 'street'));
   STREETS_H.forEach((t, i) => add(`h${i}`, t, 'street'));
   add('DEV', 'DESENVOLVIDO POR LUAN • WISETECH', 'plaque'); // assinatura do jogo; novas placas entram daqui para baixo, para não trocar a cor das antigas
+  for (const [k, t, s] of [['MANSAO', 'MANSÃO DA WISETECH', 'plaque'], ['GURIS_WT', 'GURIS DA WISETECH', 'plaque'], ['GURIS_FBN', 'GURIS DA FBN', 'plaque'], ['PREFEITURA', 'PREFEITURA MUNICIPAL', 'stone'], ['HOSPITAL', 'HOSPITAL', 'health'], ['POENTE', 'RODOVIA DO POENTE', 'road']]) add(k, t, s);
   return { list, index };
 }
 export const SIGNS = buildSignList();

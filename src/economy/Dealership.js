@@ -20,7 +20,7 @@ export function dropRetired(d) {
   d.vehicles = keep(d.vehicles); d.garage = keep(d.garage); return back;
 }
 /** Carros parados que chegaram com um lugar novo: uma partida salva antes recebe cada grupo uma única vez. */
-export const PARKED_LATER = [['dragPark']];
+export const PARKED_LATER = [['dragPark'], ['mansao']];
 const GIFT_IDS = new Set([...GIFTS, ...STORED_GIFTS].map(([, id]) => id));
 /** O carro guardado, no mesmo formato de um veículo salvo. */
 export const storedCar = ([, id, type, color]) => ({ id, type, color, x: 0, z: 0, heading: 0, plate: randomPlate(), owned: true, fuel: VEHICLE_SPECS[type].fuelCap, dirt: 0, odo: 0, mods: {}, setup: {} });
@@ -97,9 +97,13 @@ export class Dealership {
     this.game.garage.push(v.serialize()); this.game.vehicles.remove(v);
     return { ok: true };
   }
-  retrieve(data, spot) {
+  /** Vagas de um estacionamento (mansão): livres, ou os carros do jogador parados nelas. */
+  lotFree(lot) { const V = this.game.vehicles.vehicles; return lot.filter((s) => !V.some((v) => Math.hypot(v.pos.x - s.x, v.pos.z - s.z) < 2.6)); }
+  lotCars(lot) { return this.game.vehicles.vehicles.filter((v) => v.owned && !v.testDrive && v !== this.game.player.vehicle && lot.some((s) => Math.hypot(v.pos.x - s.x, v.pos.z - s.z) < 2.6)); }
+  /** Tira da coleção para a rua. Com `lot`, o carro nasce na primeira vaga livre do estacionamento. */
+  retrieve(data, spot, lot) {
     const i = this.game.garage.findIndex((d) => d.id === data.id); if (i < 0) return { ok: false, reason: 'Veículo não encontrado' };
     this.game.garage.splice(i, 1);
-    return { ok: true, vehicle: this.game.vehicles.spawn(data.type, { ...data, ...this.freeSpot(spot) }) };
+    return { ok: true, vehicle: this.game.vehicles.spawn(data.type, { ...data, ...((lot && this.lotFree(lot)[0]) || this.freeSpot(spot)) }) };
   }
 }

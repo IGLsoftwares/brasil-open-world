@@ -6,6 +6,7 @@
  * objetos. RegionMeshes transforma isso em malhas; física, GPS, mapa e corridas usam os mesmos números.
  */
 import { smoothstep, fbm, clamp, hash2, mulberry32 } from '../core/MathUtils.js';
+import { WEST_ROADS, WEST_PADS, WEST_FLAT, WEST_ZONES, WEST_LABELS, islandAt, populateWest, drawWest, drawWestTop } from './West.js';
 
 const STEP = 5;
 /** Traçados: pontos [x, z, altura?]. kind: normal | ponte | tunel (por trecho, em metros). */
@@ -19,6 +20,7 @@ const DEFS = [
   { id: 'deserto', name: 'Rota das Dunas', w: 9, follow: [[1126, 440], [768, 296]], surf: 'terra', closed: true, pts: [[1126, 440], [1070, 392], [990, 398], [916, 428], [836, 408], [776, 352], [768, 282], [822, 222], [900, 236], [968, 196], [1040, 156], [1130, 170], [1206, 224], [1222, 310], [1190, 396]] },
   { id: 'acessoDrag', name: 'Estrada do Dragódromo', w: 11, surf: 'asfalto', lamps: true, pts: [[0, -744], [36, -750], [76, -758], [118, -760]] },
   { id: 'acessoDeserto', name: 'Estrada do Deserto', w: 10, surf: 'asfalto', pts: [[628, 288], [680, 290], [730, 294], [768, 296]] },
+  ...WEST_ROADS,
 ];
 
 const cat = (a, b, c, d, t) => { const t2 = t * t, t3 = t2 * t; return 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (3 * b - a - 3 * c + d) * t3); };
@@ -41,6 +43,7 @@ export const PADS = [
   { id: 'dragRetorno', x0: 200, x1: 1570, z0: -744, z1: -736, surf: 'asfalto' }, { id: 'dragVolta', x0: 1132, x1: 1170, z0: -751.5, z1: -744, surf: 'asfalto' }, { id: 'dragVolta2', x0: 1532, x1: 1570, z0: -751.5, z1: -744, surf: 'asfalto' },
   { id: 'dragVagas', x0: 112, x1: 234, z0: -734, z1: -692, surf: 'asfalto' }, // estacionamento: aberto para o pátio dos carros
   { id: 'dragPosto', x0: 44, x1: 112, z0: -804, z1: -758, surf: 'concreto', late: true }, // posto: encosta na estrada e no pátio da arrancada
+  ...WEST_PADS,
 ];
 /** Medidas do dragódromo: as duas raias seguem para +X. line = linha de largada (bico do carro). */
 export const DRAG = { z: -760, x: 230, line: 232.4, lane: 4, tree: 243, half: 201.2, full: 402.3, long: 804.7, board: 700, board2: 1100, end: 1650, park: { x0: 121, cols: 38, w: 2.7, d: 5.2, rows: [[-727, 1], [-716.6, -1], [-709.2, 1], [-698.8, -1]] } };
@@ -49,7 +52,7 @@ export const EAST = { x1: 1700, z0: -1100, z1: -500 };
 /** Boxes do autódromo: pista de serviço paralela à reta e as oito vagas das equipes. */
 export const PIT = { x0: 721, x1: 748.4, z0: -300, z1: -8, box: (i) => ({ x: 729, z: -50 - i * 25 }), path: [[784, 41], [768, 24], [757, 6], [747, -14], [742, -36], [741, -60], [741, -232], [743, -246], [749, -262], [756, -284], [760, -312], [760, -340]] };
 const padById = (id) => PADS.find((p) => p.id === id);
-const FLAT = [[90, 1672, -808, -704, 60], [-660, 500, -1210, -940, 70], [666, 1256, -676, 84, 60], [-60, 60, -960, -640, 60]];
+const FLAT = [[90, 1672, -808, -704, 60], [-660, 500, -1210, -940, 70], [666, 1256, -676, 84, 60], [-60, 60, -960, -640, 60], WEST_FLAT];
 
 // ------------------------------------------------------------------ índice espacial das estradas
 const CELL = 40, index = new Map(), key = (i, j) => i * 4096 + j;
@@ -89,15 +92,17 @@ export function regionSurface(x, z) {
 }
 /** Altura do piso pavimentado sobre a malha (ou null). grid = altura do terreno ali. */
 export function regionGround(x, z, grid) {
+  const isle = islandAt(x, z); if (isle !== null) return isle;
   const r = roadAt(x, z, 11); if (r) { const e = r.road.w / 2, y = r.y + 0.03; if (r.d <= e + (r.p.tunnel || r.p.bridge ? 1.2 : 0)) return y; if (r.d < e + 2.4 && !r.p.bridge) { const k = (r.d - e) / 2.4; return y * (1 - k) + grid * k; } } const p = padAt(x, z); return p ? (p.y || 0) + 0.02 : grid;
 }
 /** Piso acrescentado depois (late): quem sorteia plantas pula só o que cairia nele, sem mudar o resto do sorteio. */
 export const onLatePad = (x, z, m = 1.5) => PADS.some((p) => p.late && x > p.x0 - m && x < p.x1 + m && z > p.z0 - m && z < p.z1 + m);
 /** Livre para árvores e objetos soltos? */
-export function regionFree(x, z, m = 5) { if (x > -600 && x < 600 && z > -600) return true; const r = roadAt(x, z, 26); if (r && r.d < r.road.w / 2 + m) return false; for (const p of PADS) if (!p.late && x > p.x0 - m && x < p.x1 + m && z > p.z0 - m && z < p.z1 + m) return false; if (x > 676 && z > -690 && z < 74) { const k = roadAt(x, z, 34); if (k && k.d < 16) return false; } if (x > 100 && x < 1664 && z > -800 && z < -706) return false; return !(x > -620 && x < 470 && z > -1160 && z < -880) && !(x > 668 && x < 756 && z > -340 && z < 70); }
+const LATE = new Set(ROADS.filter((r) => r.late).flatMap((r) => r.pts)), isLate = (p) => LATE.has(p);
+export function regionFree(x, z, m = 5) { if (x > -600 && x < 600 && z > -600) return true; const r = roadAt(x, z, 26, isLate); if (r && r.d < r.road.w / 2 + m) return false; for (const p of PADS) if (!p.late && x > p.x0 - m && x < p.x1 + m && z > p.z0 - m && z < p.z1 + m) return false; if (x > 676 && z > -690 && z < 74) { const k = roadAt(x, z, 34, isLate); if (k && k.d < 16) return false; } if (x > 100 && x < 1664 && z > -800 && z < -706) return false; return !(x > -620 && x < 470 && z > -1160 && z < -880) && !(x > 668 && x < 756 && z > -340 && z < 70); }
 
-const ZONES = [['Dragódromo da WiseTech', 44, 1690, -806, -686], ['Autódromo da WiseTech', 660, 1270, -680, 90], ['Aeroporto da Baía', -640, 480, -1200, -870], ['Serra Azul', -1300, -690, -1300, -440], ['Deserto das Dunas', 690, 1300, 100, 487], ['Ponte da Baía', 610, 1200, 487, 740]];
-export const LABELS = [['Dragódromo da WiseTech', 640, -690], ['Autódromo da WiseTech', 1020, -128], ['Aeroporto da Baía', -60, -1150], ['Serra Azul', -960, -990], ['Deserto das Dunas', 990, 300], ['Ponte da Baía', 880, 740]];
+const ZONES = [...WEST_ZONES, ['Dragódromo da WiseTech', 44, 1690, -806, -686], ['Autódromo da WiseTech', 660, 1270, -680, 90], ['Aeroporto da Baía', -640, 480, -1200, -870], ['Serra Azul', -1300, -690, -1300, -440], ['Deserto das Dunas', 690, 1300, 100, 487], ['Ponte da Baía', 610, 1200, 487, 740]];
+export const LABELS = [...WEST_LABELS, ['Dragódromo da WiseTech', 640, -690], ['Autódromo da WiseTech', 1020, -128], ['Aeroporto da Baía', -60, -1150], ['Serra Azul', -960, -990], ['Deserto das Dunas', 990, 300], ['Ponte da Baía', 880, 740]];
 /** Nome do lugar: região e, se estiver numa estrada, o nome dela. */
 export function placeAt(x, z) { const r = roadAt(x, z, 10); let zone = null; for (const [n, x0, x1, z0, z1] of ZONES) if (x > x0 && x < x1 && z > z0 && z < z1) { zone = n; break; } if (!r && !zone) return null; return { zone, road: r && r.d < r.road.w / 2 + 1 ? r.road.name : null }; }
 export function inTunnel(x, z) { const r = roadAt(x, z, 7); return !!r && r.p.tunnel; }
@@ -105,8 +110,8 @@ export function inTunnel(x, z) { const r = roadAt(x, z, 7); return !!r && r.p.tu
 /** Desenha as regiões no mapa. */
 export function drawMap(g, w2c, S) {
   const R = (x0, z0, x1, z1, c) => { const [a, b] = w2c(x0, z0); g.fillStyle = c; g.fillRect(a, b, (x1 - x0) * S, (z1 - z0) * S); }; const soft = (x, z, r, c) => { const [a, b] = w2c(x, z), gr = g.createRadialGradient(a, b, r * S * 0.2, a, b, r * S); gr.addColorStop(0, c); gr.addColorStop(1, c.replace(/[\d.]+\)$/, '0)')); g.fillStyle = gr; g.fillRect(a - r * S, b - r * S, r * 2 * S, r * 2 * S); };
-  g.save(); g.beginPath(); g.rect(...w2c(-1300, -1300), 2600 * S, 1788 * S); g.clip(); soft(-1000, -920, 380, 'rgba(128,122,104,.95)'); soft(990, 300, 340, 'rgba(204,170,112,1)'); { const [a, b] = w2c(OASIS.x, OASIS.z); g.fillStyle = '#3f8ea0'; g.beginPath(); g.arc(a, b, (OASIS.r + 3) * S, 0, 6.29); g.fill(); } g.restore(); for (const p of PADS) R(p.x0, p.z0, p.x1, p.z1, p.surf === 'pista' || p.surf === 'arrancada' ? '#2a2e31' : p.surf === 'areia' ? '#cdb27a' : '#6d716e');
-  for (const r of ROADS) { const line = (w, c) => { g.beginPath(); r.pts.forEach((p, i) => { const [a, b] = w2c(p.x, p.z); if (i) g.lineTo(a, b); else g.moveTo(a, b); }); if (r.closed) g.closePath(); g.lineWidth = w * S; g.strokeStyle = c; g.lineJoin = g.lineCap = 'round'; g.stroke(); }; line(r.w + 7, 'rgba(20,24,26,.6)'); line(r.w + 3, r.surf === 'terra' ? '#b98d5a' : r.surf === 'pista' ? '#f0efe9' : '#e2c04c'); }
+  g.save(); g.beginPath(); g.rect(...w2c(-1300, -1300), 2600 * S, 1788 * S); g.clip(); soft(-1000, -920, 380, 'rgba(128,122,104,.95)'); soft(990, 300, 340, 'rgba(204,170,112,1)'); { const [a, b] = w2c(OASIS.x, OASIS.z); g.fillStyle = '#3f8ea0'; g.beginPath(); g.arc(a, b, (OASIS.r + 3) * S, 0, 6.29); g.fill(); } g.restore(); drawWest(R); for (const p of PADS) R(p.x0, p.z0, p.x1, p.z1, p.surf === 'pista' || p.surf === 'arrancada' ? '#2a2e31' : p.surf === 'areia' ? '#cdb27a' : p.tint ? '#bdb5a4' : '#6d716e'); drawWestTop(R);
+  for (const r of ROADS) { const line = (w, c) => { g.beginPath(); r.pts.forEach((p, i) => { const [a, b] = w2c(p.x, p.z); if (i) g.lineTo(a, b); else g.moveTo(a, b); }); if (r.closed) g.closePath(); g.lineWidth = w * S; g.strokeStyle = c; g.lineJoin = g.lineCap = 'round'; g.stroke(); }; if (r.plain) { line(r.w, '#bdb5a4'); continue; } line(r.w + 7, 'rgba(20,24,26,.6)'); line(r.w + 3, r.surf === 'terra' ? '#b98d5a' : r.surf === 'pista' ? '#f0efe9' : '#e2c04c'); }
 }
 
 /** Muretas, guarda-corpos e paredes do túnel como colisores; devolve também os trechos para desenhar. */
@@ -200,10 +205,10 @@ export function populateRegions(L, h) {
   const tree = (x, z, type, s) => { L.trees.push({ x, z, y: sample(x, z) - 0.05, type, s }); L.colliders.push({ type: 'circle', x, z, r: 0.45 * Math.min(1.4, s), h: 400 }); }; for (let k = 0; k < 760; k++) { const x = -1290 + rng() * 620, z = -1290 + rng() * 850; if (!regionFree(x, z, 5) || fbm(x * 0.01, z * 0.01, 2, 41) < 0.42) continue; tree(x, z, sample(x, z) > 34 || rng() < 0.4 ? 'pine' : 'tree', 1 + rng() * 0.9); } const cacti = []; for (let k = 0; k < 170; k++) { const x = 700 + rng() * 580, z = 110 + rng() * 350; if (!regionFree(x, z, 4) || desertK(x, z) < 0.6) continue; cacti.push({ x, z, y: sample(x, z), s: 0.8 + rng() * 1.1, r: rng() * 6.28 }); L.colliders.push({ type: 'circle', x, z, r: 0.35, h: 30 }); }
   // --- pedras grandes
   const rocks = []; for (let k = 0; k < 260; k++) { const a = k % 2, x = a === 0 ? 700 + rng() * 580 : -1290 + rng() * 620, z = a === 0 ? 110 + rng() * 350 : -1280 + rng() * 800, s = 0.6 + rng() ** 3 * 4.2; if (!regionFree(x, z, 4 + s)) continue; rocks.push({ x, z, y: sample(x, z) - s * 0.25, s, r: rng() * 6.28, desert: a === 0 }); if (s > 1) L.colliders.push({ type: 'circle', x, z, r: s * 0.85, h: 400 }); }
-  const camp = desert(L, h, cacti, rocks, sign);
+  const camp = desert(L, h, cacti, rocks, sign), west = populateWest(L, { ...h, sign, roadAt, padAt, roads: ROADS }, [L.trees, rocks]);
   // --- luminárias das estradas novas
   for (const r of ROADS) if (r.lamps) for (let i = 4; i < r.pts.length; i += 7) { const p = r.pts[i], s = (i / 7) % 2 < 1 ? 1 : -1, o = s * (r.w / 2 + 0.6); L.lamps.push({ x: p.x + p.dz * o, z: p.z - p.dx * o, dir: [-p.dz * s, p.dx * s], tall: true, y: p.y }); } for (let i = 0; i < 6; i++) L.lamps.push({ x: 803, z: -396 + i * 34, dir: [1, 0], tall: true }, { x: 752.5, z: -40 - i * 56, dir: [1, 0], tall: true });
   trackLights(L);
-  return { roads: ROADS.map((r) => ({ pts: (r.closed ? [...r.pts, r.pts[0]] : r.pts).filter((p, i, a) => i % 4 === 0 || i === a.length - 1).map((p) => [p.x, p.z]), weight: r.surf === 'terra' ? 1.35 : r.id === 'circuito' ? 1.6 : 1 })), pads: PADS, rails: B.rails, floods: L.floods, stands, brakes: brakeMarks(), camp, cacti, rocks, pois: [], labels: LABELS, placeAt, inTunnel, roadAt, drawMap };
+  return { roads: ROADS.map((r) => ({ pts: (r.closed ? [...r.pts, r.pts[0]] : r.pts).filter((p, i, a) => i % 4 === 0 || i === a.length - 1).map((p) => [p.x, p.z]), weight: r.surf === 'terra' ? 1.35 : r.id === 'circuito' ? 1.6 : 1 })), pads: PADS, rails: B.rails, floods: L.floods, stands, brakes: brakeMarks(), camp, west, cacti, rocks, pois: [], labels: LABELS, placeAt, inTunnel, roadAt, drawMap };
 }
 export { hash2 };

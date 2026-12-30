@@ -5,8 +5,8 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.14.6 · **Última atualização:** 30/12/2026
-**Situação:** 0.14.6 publicada, esperando o teste do autor. Fila: mapa maior, com rodovia, prefeitura, hospital, praça, rotatória e a Mansão da WiseTech, no desenho da foto que o autor mandou: casa de telha no fundo, caminho central com rotatória, portão, garagem à esquerda, poucas árvores (0.15; as referências "Guris da WiseTech" e "Guris da FBN" ficam só na mansão). Os carros de arquivo do repositório 3D-Models aguardam o autor baixar os modelos. Montana e L200 saíram da fila a pedido do autor; o Uno voltou, também a pedido, no lugar do Pópi Turbo.
+**Versão:** 0.15.0 · **Última atualização:** 30/12/2026
+**Situação:** 0.15.0 publicada, esperando o teste do autor. Os pedidos da fila estão feitos. Os carros de arquivo do repositório 3D-Models aguardam o autor baixar os modelos. Montana e L200 saíram da fila a pedido do autor; o Uno voltou, também a pedido, no lugar do Pópi Turbo.
 
 ## Regras do trabalho (pedidas pelo autor)
 
@@ -36,6 +36,32 @@
 
 O código fica em `IGLsoftwares/brasil-open-world` (GitHub) e o projeto `brasil-open-world` da Vercel está ligado a ele: cada envio à `main` atualiza o site.
 O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `public`.
+
+## O que mudou na 0.15.0 — bairro a oeste e Mansão da WiseTech
+
+Pedido: "estender um pouco mais o mapa, colocar rodovia, colocar a prefeitura, hospital, praça, a rotatória", mais a "mansão da WiseTech" no desenho da foto, com estacionamento "para spawnar os carros lá". Skills usadas: `level-design`, `procedural-gen` e `performance-optimization`.
+
+**Onde fica:** a oeste do Anel, em um terreno que estava vazio. O limite do mapa (1.300 m) não mudou.
+
+- **Ruas:** rotatória com obelisco, Rodovia do Poente (volta pelo oeste e desce até a orla), avenida da praça e rua da mansão. Todas entram no GPS e no mapa.
+- **Prédios:** Prefeitura, Hospital com heliponto e marquise, Praça Central com coreto, e oito casas simples.
+- **Mansão da WiseTech:** muro, portão aberto, caminho central com rotatória, casa comprida de telha no fundo, pergolados, garagem à esquerda e poucas árvores. As referências "Guris da WiseTech" e "Guris da FBN" ficam **só ali**, como o autor pediu.
+- **Estacionamento da mansão:** oito vagas. O ponto de garagem abre a mesma coleção da cidade, com "Encher as vagas", "Deixar em uma vaga" e "Guardar todos". Carro retirado ali nasce ali. Os carros nas vagas ficam salvos na partida.
+- **Sem trânsito** no bairro novo.
+
+**Otimização.** O bairro usa duas malhas próprias mais as do chão, e nenhuma textura nova. Os postes do mapa inteiro passaram a ser agrupados em setores de 320 m (antes 190), e as faixas pintadas das regiões somem depois de 260 m. Chamadas de desenho / mil triângulos, 0.14.6 → 0.15.0, sem trânsito:
+
+| Lugar | Baixo | Médio |
+|---|---|---|
+| Centro | 147/131 → 143/142 | 180/168 → 176/181 |
+| Anel, lado oeste | 100/67 → 108/91 | 153/100 → 159/125 |
+| Autódromo | 100/84 → 95/85 | 137/108 → 128/109 |
+| Dragódromo | 91/62 → 85/65 | 124/82 → 109/83 |
+| Portão da mansão (antes vazio) | 53/48 → 70/67 | 62/57 → 80/87 |
+
+**Conferido:** rota do GPS dirigida até a mansão, o hospital, a prefeitura e a rodovia sem nenhuma batida; vagas enchidas, esvaziadas, salvas e reabertas; partida antiga; PC e celular nas duas posições; os rivais de três provas antigas (avenida, autódromo, rali) fazem exatamente os mesmos tempos. Não foi testado em aparelhos reais.
+
+**Código:** `src/world/West.js` (medidas, ruas, luzes, pontos), `src/world/WestMeshes.js` (desenho) e `LOT` (vagas). As placas do jogo ocupam todos os espaços do atlas: a próxima placa nova pede aumentar o atlas em `TextureFactory.signAtlas`. `L.glows` são luzes de fachada sem poste.
 
 ## O que mudou na 0.14.6 — Deserto das Dunas
 

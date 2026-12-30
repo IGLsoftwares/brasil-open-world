@@ -121,6 +121,8 @@ function signAtlas(aniso) {
     if (s.style === 'street') { bg = '#1b6b3a'; glow = false; }
     if (s.style === 'road') { bg = '#1f5f2f'; }
     if (s.style === 'police') { bg = '#14377d'; }
+    if (s.style === 'stone') { bg = '#e6dcc4'; fg = '#4a3f2c'; }
+    if (s.style === 'health') { bg = '#0b6a8a'; }
     if (s.style === 'plaque') { bg = '#1b1f22'; fg = '#ffc51f'; }
     if (s.style === 'special') bg = ['#b5179e', '#0077b6', '#e85d04', '#2b9348', '#003566', '#14213d', '#386641', '#6d597a', '#9d0208', '#005f73', '#3a0ca3'][i % 11];
     g.fillStyle = bg;

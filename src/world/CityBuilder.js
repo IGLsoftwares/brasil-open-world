@@ -161,6 +161,7 @@ export class CityBuilder {
   _lightMap(L) {
     const src = L.lamps.map((l) => { const a = l.tall ? 2.6 : 1.8, n = Math.hypot(...l.dir) || 1; return { x: l.x + (l.dir[0] / n) * a, z: l.z + (l.dir[1] / n) * a, y: l.y ?? groundHeight(l.x, l.z), r: l.tall ? 27 : 21, k: l.k ?? (l.tall ? 0.9 : 0.72) }; });
     for (const f of L.floods || []) src.push({ x: f.tx, z: f.tz, y: 0, r: f.r, k: f.k, flood: true }); for (const l of L.lamps) if (l.white) src.push({ x: l.x + l.dir[0] * 6, z: l.z + l.dir[1] * 6, y: 0, r: 40, k: l.white, flood: true });
+    for (const l of L.glows || []) src.push({ y: 0, r: 15, k: 0.5, ...l }); // luz de fachada, sem poste
     for (const s of L.stations) for (let i = -1; i <= 1; i++) src.push({ x: s.x, z: s.z + i * s.d * 0.33, y: s.y, r: 17, k: 0.85, always: true });
     for (const s of L.shops) if (s.kind === 'oficina') for (const i of [-1, 1]) src.push({ x: s.front === 'S' ? s.x + i * 7 : s.x - s.w / 2 - 3.5, z: s.front === 'S' ? s.z + s.d / 2 + 3.5 : s.z + i * 7, y: 0, r: 11, k: 0.55, always: true });
     for (const p of L.pois) if (p.type === 'policia') for (const [dx, dz] of [[-28, -3], [-9, -8.5], [9, -3]]) src.push({ x: p.x + dx, z: p.z + dz, y: 0, r: 15, k: 0.5, always: true });
@@ -309,7 +310,7 @@ export class CityBuilder {
     });
     for (const im of [poles, heads]) { // em setores; a luminária acesa continua visível de longe
       im.castShadow = im !== heads;
-      for (const s of splitInstances(im, 190, { far: im === heads ? 6 : 2.2 })) this.root.add(s);
+      for (const s of splitInstances(im, 320, { far: im === heads ? 6 : 2.2 })) this.root.add(s);
     }
     // Luz volumétrica: cone aditivo sob cada luminária (visível à noite, mais forte com neblina/chuva)
     const coneG = new THREE.CylinderGeometry(0.25, 3.2, 1, 8, 1, true);

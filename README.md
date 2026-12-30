@@ -3,7 +3,7 @@
 Jogo 3D de carros para navegador, na **Cidade WiseTech**, uma cidade brasileira fictícia: corridas de rua, arrancadas, drift e personalização. A cidade é o cenário. HTML5, CSS3, JavaScript em módulos ES e
 Three.js (WebGL 2). Roda em computador e celular.
 
-**Versão 0.14.6.** O andamento das etapas de realismo está em [PROGRESSO.md](PROGRESSO.md). A seção "O que ainda não existe" diz o que falta do plano.
+**Versão 0.15.0.** O andamento das etapas de realismo está em [PROGRESSO.md](PROGRESSO.md). A seção "O que ainda não existe" diz o que falta do plano.
 
 ## Como executar
 
@@ -77,7 +77,7 @@ São sete endereços: Setor de Postos e Oficinas (dois), Centro, Centro Norte, V
 **Radares e Base da Polícia:** 17 radares nas avenidas, no Anel, na serra e na estrada do aeroporto (limites de 60, 80 e 110 km/h), com placa antes e aviso do limite ao lado do minimapa. No modo Carreira, passar acima do limite dá multa;
 na Base da Polícia, na Av. Brasil Novo, ela sai com 40% de desconto. No modo Livre o radar só avisa, e em corrida ele não vale. Em Configurações → Mundo dá para deixar só o aviso ou desligar.
 
-**Mundo.** Cidade de 10 × 10 quarteirões, à noite por padrão, com janelas acesas, letreiros, neon e postes; pouco trânsito e semáforos. Em volta: serra com túnel e mirante, deserto,
+**Mundo.** Cidade de 10 × 10 quarteirões, à noite por padrão, com janelas acesas, letreiros, neon e postes; pouco trânsito e semáforos. A oeste: rotatória, Rodovia do Poente, prefeitura, hospital, praça e a Mansão da WiseTech, com estacionamento para 8 carros da coleção. Em volta: serra com túnel e mirante, deserto,
 praia, ponte, autódromo, pista de pouso, porto e zona rural. Chuva e neblina. Em Configurações → Mundo dá para voltar ao ciclo de dia e noite ou jogar sempre de dia. Não há pedestres.
 
 **18 provas:** circuito, sprint, arrancada de rua (até quatro carros lado a lado), contra o relógio, rali e drift, mais o **dragódromo** (201, 402 e 804 m, com semáforo, tempo de reação e

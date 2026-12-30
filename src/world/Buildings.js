@@ -39,7 +39,7 @@ export class Buildings {
     const s = this._sector(b.x, b.z), r = (n) => hash2(i * 7 + n, n * 13 + 5), seed = r(1), y0 = b.y0; let style, gH = 0;
     if (b.facade === 'office') { style = b.h > 60 ? (r(2) < 0.7 ? 0 : 2) : b.h < 12 ? 2 : [0, 1, 2][Math.floor(r(2) * 3)]; gH = b.h < 12 ? b.h : 4.3; }
     else if (b.facade === 'apartment') { style = b.h < 6 ? 3 : r(2) < 0.62 ? 3 : r(2) < 0.8 ? 1 : 4; gH = 4.2; }
-    else if (b.facade === 'warehouse') style = 6; else style = b.color === 0xf7f1e3 ? 7 : b.color === BRICK || (r(2) < 0.12 && b.h > 5) ? 4 : 5;
+    else if (b.facade === 'warehouse') style = 6; else style = b.color === 0xf7f1e3 ? 7 : b.color === BRICK || (r(2) < 0.12 && b.h > 5) ? 4 : 5; if (b.look !== undefined) style = b.look; // acabamento escolhido no projeto do prédio, sem sorteio
     if (gH && b.h - gH < 2.4) gH = b.h; const c = style === 0 ? GLASS[Math.floor(r(3) * GLASS.length)] : style === 1 || style === 2 ? GREY[Math.floor(r(3) * GREY.length)] : b.color; b.style = style;
     if (style <= 2 && b.h > 34) { // torre com recuo no topo, casa de máquinas e antena com a luz vermelha
       const lo = gH + Math.round((b.h * (0.55 + r(4) * 0.25) - gH) / 3.6) * 3.6, k = 0.74 + r(5) * 0.14, ox = (r(6) - 0.5) * b.w * (1 - k), oz = (r(7) - 0.5) * b.d * (1 - k); this._wall(s, b.x, y0, b.z, b.w, lo, b.d, c, style, seed, gH); this._wall(s, b.x + ox, y0 + lo, b.z + oz, b.w * k, b.h - lo, b.d * k, c, style, seed + 0.01, 0);

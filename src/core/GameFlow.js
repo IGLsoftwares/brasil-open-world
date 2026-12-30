@@ -105,13 +105,18 @@ export const GameFlow = {
   _returnTest(v) { this.vehicles.remove(v); this._before = null; this.hud.setTimer(null); },
   openGarage(poi, near) {
     let last = null; const show = (sel) => { this._freeze(); this.garageUI.open({
-      near, sel, onShop: () => shop(), onStore: () => { const car = near, mine = this.player.vehicle === car; if (mine) this._leaveVehicle(); const r = this.dealer.store(car); if (r.ok) { this.garageUI.o.near = near = null; last = this.garage[this.garage.length - 1]; } else if (mine) this.enterVehicle(car); return r; },
-      onRetrieve: (d) => { const r = this.dealer.retrieve(d, poi.spawn); this.stage.show(false); this.resume(); if (r.ok) { this.switchCar(r.vehicle); this.saveGame(); } return r; },
+      near, sel, lot: poi.lot && {
+        size: poi.lot.length, free: () => this.dealer.lotFree(poi.lot).length, cars: () => this.dealer.lotCars(poi.lot).length,
+        park: (d) => (this.dealer.lotFree(poi.lot).length ? this.dealer.retrieve(d, poi.spawn, poi.lot) : { ok: false, reason: 'Todas as vagas estão ocupadas' }),
+        fill: () => { let n = 0; while (this.garage.length && this.dealer.lotFree(poi.lot).length) { if (!this.dealer.retrieve(this.garage[0], poi.spawn, poi.lot).ok) break; n++; } return n; },
+        clear: () => { let n = 0; for (const v of this.dealer.lotCars(poi.lot)) if (this.dealer.store(v).ok) n++; return n; },
+      }, onShop: () => shop(), onStore: () => { const car = near, mine = this.player.vehicle === car; if (mine) this._leaveVehicle(); const r = this.dealer.store(car); if (r.ok) { this.garageUI.o.near = near = null; last = this.garage[this.garage.length - 1]; } else if (mine) this.enterVehicle(car); return r; },
+      onRetrieve: (d) => { const r = this.dealer.retrieve(d, poi.spawn, poi.lot); this.stage.show(false); this.resume(); if (r.ok) { this.switchCar(r.vehicle); this.saveGame(); } return r; },
       // guardou e fechou sem escolher outro: sai com o mesmo
       onClose: () => { this.stage.show(false); if (!this.player.vehicle) back(); this.saveGame(); this.resume(); },
     }); };
     // sem carro na rua: volta para o que foi guardado agora, para outro da coleção ou para o mais perto
-    const back = () => { const d = this.garage.includes(last) ? last : this.garage[0]; if (d) this.enterVehicle(this.dealer.retrieve(d, poi.spawn).vehicle); else this._ensureCar(); };
+    const back = () => { const d = this.garage.includes(last) ? last : this.garage[0]; if (d) this.enterVehicle(this.dealer.retrieve(d, poi.spawn, poi.lot).vehicle); else this._ensureCar(); };
     // a concessionária dentro da garagem: a compra entra na coleção; fechar a loja volta para a garagem
     const shop = () => { let got = null; this._freeze(); this.dealerUI.open({
       garage: true, onBuy: (id, color, method) => { const r = this.dealer.buyStored(id, color, method); if (r.ok) { got = r.data.id; this.saveGame(); } return r; }, onClose: () => show(got || last?.id),

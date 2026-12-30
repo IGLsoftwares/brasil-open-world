@@ -7,7 +7,7 @@ import { paint } from './icons.js';
 import { T } from '../core/I18n.js';
 
 export const EXT = 1300, EXT_E = 1700, F = '"Barlow Condensed", "Arial Narrow", sans-serif';
-export const POI_STYLE = { posto: '#d98200', oficina: '#1f6fb5', concessionaria: '#b32f22', garagem: '#2f4fb0', policia: '#14377d', corrida: '#1a1c1e', aero: '#2d6f73', montanha: '#6a5236', sol: '#b0761c' };
+export const POI_STYLE = { posto: '#d98200', oficina: '#1f6fb5', concessionaria: '#b32f22', garagem: '#2f4fb0', policia: '#14377d', corrida: '#1a1c1e', aero: '#2d6f73', montanha: '#6a5236', sol: '#b0761c', prefeitura: '#7a5c1e', hospital: '#0b6a8a', praca: '#3f7a35' };
 
 export class MapRenderer {
   constructor(layout, scale = 0.75) { this.layout = layout; this.S = scale; this.size = Math.round(EXT * 2 * scale); this.wide = Math.round((EXT + EXT_E) * scale); /* a leste o mapa vai até a ponta do dragódromo */ this.base = document.createElement('canvas'); this.base.width = this.wide; this.base.height = this.size; this.waypoint = null; this.gps = null; this.track = null; this._draw(); }

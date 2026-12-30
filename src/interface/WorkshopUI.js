@@ -8,7 +8,8 @@ import { T, translate } from '../core/I18n.js';
 import { dyno } from './charts.js';
 import { SetupTab } from './SetupTab.js';
 import { PARTS, VISUAL, FINISHES, PATTERNS, PAT_MATS, DECALS, WRAPS, STICKERS, STICKER_ZONES, COSMETIC_PRICE, performance as perf, performanceCached, resolve, SWAPS, ENGINE_FAMILIES, BLOCKS, ENGINE_STEPS, TIERS, stepCount, enginePartPrice, INDUCTION, partsValue } from '../vehicles/Tuning.js';
-import { fits, shopSpec, optionsFor, visualOptions, requirement, compose, wingAdjust } from '../economy/Workshop.js';
+import { fits, shopSpec, optionsFor, visualOptions, requirement, compose, wingAdjust, kitItems, KITS, KIT_KEYS } from '../economy/Workshop.js';
+import { VISUAL_GROUP, VISUAL_GROUPS } from '../vehicles/KitData.js';
 import { VIEWS, viewsOf } from '../render/Showroom.js';
 import { PAINT_FAMILIES } from '../economy/Services.js';
 import { EngineBench } from '../workshop/EngineBench.js';
@@ -18,6 +19,7 @@ const DUO = [[0x15171a, 'Preto'], [0xf5f5f5, 'Branco'], [0x9aa0a6, 'Prata'], [0x
 const TABS = { pecas: 'Desempenho', visual: 'Visual', pintura: 'Pintura', ...(DECALS ? { adesivos: 'Adesivos' } : {}), acerto: 'Acerto', motor: 'Motor', reparo: 'Reparo', ficha: 'Ficha' };
 /** Vista do carro que mostra cada peça. */
 const FOCUS = {
+  lampPod: 'frente', skid: 'baixo', flaps: 'lado', roofScoop: 'cima', hbrake: 'interior',
   frontBumper: 'frente', canards: 'frente', headTint: 'frente', rearBumper: 'traseira', tailTint: 'traseira', skirts: 'lado', tint: 'lado', hood: 'frente', roof: 'cima', cage: 'interior', rollcage: 'interior', interior: 'interior', fenders: 'rodaT', stance: 'rodaT',
   spoiler: 'asa', wingMat: 'asa', wing: 'asa', exhaustTip: 'escape', exhaust: 'escape', rims: 'rodaD', rimSize: 'rodaD', rimColor: 'rodaD', tireMark: 'rodaD', tires: 'rodaD', tireW: 'rodaD', brakes: 'rodaD', caliper: 'rodaD', steerKit: 'rodaD', suspension: 'lado',
   floor: 'baixo', diff: 'baixo', drive: 'baixo', trans: 'baixo', intake: 'motor', cams: 'motor', internals: 'motor', induction: 'motor', turboSize: 'motor', turboCore: 'motor', bov: 'motor', antilag: 'motor', intercooler: 'motor', cooling: 'motor', fuel: 'motor', ecu: 'motor', neon: 'geral', paint: 'geral', wrap: 'lado', pattern: 'geral', finish: 'geral', color2: 'geral',
@@ -31,7 +33,7 @@ export class WorkshopUI {
   constructor(game) { this.g = game; this.setup = new SetupTab(this); }
 
   open(v, { onClose, tab = 'pecas' } = {}) {
-    const g = this.g; this.v = v; this.W = g.workshop; this._look = null; this.st = { tab, group: 'motor', sgroup: 'chassi', pend: {}, method: 'banco', vis: 'frontBumper', sel: -1, zone: 'sides', setup: { ...v.setup } }; g.showroom.open('oficina', v);
+    const g = this.g; this.v = v; this.W = g.workshop; this._look = null; this.st = { tab, group: 'motor', vgroup: 'kits', sgroup: 'chassi', pend: {}, method: 'banco', vis: 'frontBumper', sel: -1, zone: 'sides', setup: { ...v.setup } }; g.showroom.open('oficina', v);
     this.p = g.ui.open({
       cls: 'dock shop', html: () => this.html(), after: () => this.after(), on: { ...this.actions(), ...this.setup.actions() }, input: { ...this.inputs(), ...this.setup.inputs() },
       onBack: () => { if (this.st.proj) { this._leaveBench(); this.p.refresh(); return true; } if (this.items.length || (this.owned && this.setup.dirty)) { this._askLeave(); return true; } return false; },
@@ -57,6 +59,13 @@ export class WorkshopUI {
   look(id) { if (!id || this._look === id) return; this._look = id; if (this.g.showroom.viewId !== id && viewsOf(this.v).some(([k]) => k === id)) { this.g.showroom.view(id); this.g.syncStage(); } }
   add(id, q) { delete this.st.pend[id]; this.st.pend[id] = q; this._prune(); const f = q.item || q.key; this.g.showroom.fx = ['headTint', 'tailTint'].includes(f) ? { lights: true } : null; this.look(FOCUS[f]); this.show(); }
   drop(id) { delete this.st.pend[id]; this._prune(); this.show(); }
+  /** Uma peça escolhida, do jeito que a prévia e o caixa usam. */
+  _item(kind, key, opt) { const v = this.v, W = this.W, D = (kind === 'part' ? PARTS : VISUAL)[key]; return { id: `${kind}:${key}`, kind, key, opt, price: opt ? W.priceOf(v, kind, key, opt) : 0, stock: kind === 'part' && opt ? !!W.inStock(v, key, opt) : false, label: `${T(D.label)}: ${T(D.options.find((o) => o.id === opt).label)}` }; }
+  /** Kit pronto na prévia (de novo no mesmo botão, sai). null = peças originais. */
+  _pickKit(k) {
+    const P = this.st.pend, L = kitItems(this.v, k), on = L.length && L.every((q) => P[`visual:${q.key}`]?.opt === q.opt); for (const x of [...KIT_KEYS, 'wingMat']) delete P[`visual:${x}`];
+    if (!on) for (const q of L) { const it = this._item('visual', q.key, q.opt); P[it.id] = it; } this._prune(); this.g.showroom.fx = null; this._look = null; this.look('geral'); this.show(); this.p.refresh();
+  }
   /** Tirar o turbo da lista também tira o que dependia dele. */
   _prune() { for (const [k, q] of Object.entries(this.st.pend)) { if (q.kind === 'cos') continue; const why = requirement(this.v, q.key, q.opt, this.mods()); if (why) { delete this.st.pend[k]; this.p.msg(`${q.label}. ${T(why)}`, 'err'); } } }
   /** Motor novo no carro: tira da prévia o que deixou de servir nele. */
@@ -109,9 +118,16 @@ export class WorkshopUI {
       <p class="hint">Comprando pelo celular, na AutoPeças Online, a mesma peça sai 15% mais barata e chega em 45 segundos.</p>`;
   }
   tab_visual() {
-    const v = this.v, M = this.mods(), keys = Object.keys(VISUAL).filter((k) => fits(shopSpec(v), 'visual', k) && (k !== 'cage' || M.rollcage) && (k !== 'wingMat' || (M.spoiler && M.spoiler !== 5))); if (!keys.length) return '<p>Este veículo não aceita peças de carroceria.</p>';
+    const v = this.v, M = this.mods(), all = Object.keys(VISUAL).filter((k) => fits(shopSpec(v), 'visual', k) && (k !== 'cage' || M.rollcage) && (k !== 'wingMat' || (M.spoiler && M.spoiler !== 5))); if (!all.length) return '<p>Este veículo não aceita peças de carroceria.</p>';
+    const of = (k) => VISUAL_GROUP[k] || 'corpo', tabs = VISUAL_GROUPS.filter(([g]) => (g === 'kits' ? all.includes('frontBumper') : all.some((k) => of(k) === g))), on = tabs.some(([g]) => g === this.st.vgroup) ? this.st.vgroup : tabs[0][0], keys = all.filter((k) => of(k) === on);
     const wing = wingAdjust(M) ? `<div class="item"><div class="t"><b>Regulagem da asa</b><small>Mais ângulo segura mais em curva e tira velocidade</small>${field('Altura', range('wing:wingH', M.wingH || 0, -3, 5, 1, num(M.wingH || 0)))}${field('Ângulo', range('wing:wingA', M.wingA || 0, -2, 6, 1, num(M.wingA || 0)))}</div></div>` : '';
-    return keys.map((k) => { const L = visualOptions(v.baseSpec, k, M); return L.length > 1 ? `<div class="item"><div class="t"><b>${VISUAL[k].label}</b>${this._opts('visual', k, L)}</div></div>${k === 'spoiler' ? wing : ''}` : ''; }).join('');
+    return seg('vgroup', tabs, on) + (on === 'kits' ? this._kits(M) : keys.map((k) => { const L = visualOptions(v.baseSpec, k, M); return L.length > 1 ? `<div class="item"><div class="t"><b>${VISUAL[k].label}</b>${VISUAL[k].desc ? `<small>${VISUAL[k].desc}</small>` : ''}${this._opts('visual', k, L)}</div></div>${k === 'spoiler' ? wing : ''}` : ''; }).join(''));
+  }
+  /** Kits prontos: um toque põe o conjunto na prévia; dá para tirar ou trocar peça por peça antes de pagar. */
+  _kits(M) {
+    const v = this.v, sum = (L) => L.reduce((a, q) => a + (q.opt ? this.W.priceOf(v, 'visual', q.key, q.opt) : 0), 0), back = kitItems(v, null);
+    return `<p class="hint">O conjunto entra na prévia. Antes de pagar, troque ou tire qualquer peça nas outras seções.</p>${KITS.map((k) => { const L = kitItems(v, k), fit = Object.keys(k.set).filter((x) => fits(shopSpec(v), 'visual', x)), on = fit.length && fit.every((x) => (M[x] || 0) === k.set[x] || !visualOptions(v.baseSpec, x, M).some((o) => o.id === k.set[x])), n = L.length; if (fit.filter((x) => visualOptions(v.baseSpec, x, v.mods).some((o) => o.id === k.set[x])).length < 3) return ''; /* conjunto que quase não serve neste carro */ return `<div class="item"><div class="t"><b>${k.label}</b><small>${k.desc}</small><small>${n ? `${n} ${n > 1 ? T('peças') : T('peça')} · ${this.pr(sum(L))}` : 'Já está no carro'}</small></div><button class="btn sm ${on && n ? 'primary' : ''}" data-act="kit:${k.id}" ${n ? '' : 'disabled'} aria-pressed="${!!(on && n)}">${on && n ? 'Em prévia' : 'Ver no carro'}</button></div>`; }).join('')}
+      ${back.length ? '<div class="item"><div class="t"><b>Original de fábrica</b><small>Tira os kits e devolve as peças originais, sem custo</small></div><button class="btn sm" data-act="kit:0">Voltar ao original</button></div>' : ''}`;
   }
   tab_pintura() {
     const s = this.st, v = this.v, M = this.mods(), col = this.color(), two = v.baseSpec.color2 != null || v.baseSpec.style === 'bus' || M.roof === 3, P = COSMETIC_PRICE, pr = (k) => `<small>${this.pr(P[k])}</small>`;
@@ -199,11 +215,11 @@ export class WorkshopUI {
       re();
     }; this._cos = cos;
     return {
-      noop: () => {}, trans: () => g.menus.drivetrain(this.v, () => re()), tab: (t) => { s().tab = t; if (!this.items.length || t === 'motor' || t === 'acerto') this.look(TAB_VIEW[t]); else this._look = null; re(); this.p.box.scrollTop = 0; }, view: (id) => { this._look = id; g.showroom.view(id); g.syncStage(); }, group: (x) => { s().group = x; re(); }, fam: (x) => { s().fam = x; re(); }, zone: (x) => { s().zone = x; this.look(ZONE_VIEW[x]); re(); },
+      noop: () => {}, trans: () => g.menus.drivetrain(this.v, () => re()), tab: (t) => { s().tab = t; if (!this.items.length || t === 'motor' || t === 'acerto') this.look(TAB_VIEW[t]); else this._look = null; re(); this.p.box.scrollTop = 0; }, view: (id) => { this._look = id; g.showroom.view(id); g.syncStage(); }, group: (x) => { s().group = x; re(); }, vgroup: (x) => { s().vgroup = x; re(); }, kit: (id) => this._pickKit(id === '0' ? null : KITS.find((k) => k.id === id)), fam: (x) => { s().fam = x; re(); }, zone: (x) => { s().zone = x; this.look(ZONE_VIEW[x]); re(); },
       opt: (a) => {
         const [kind, key, raw] = a.split(':'), opt = isNaN(Number(raw)) ? raw : Number(raw), D = (kind === 'part' ? PARTS : VISUAL)[key], id = `${kind}:${key}`; if ((v().mods[key] || 0) === opt || s().pend[id]?.opt === opt) { this.drop(id); this.look(FOCUS[key]); re(); return; }
         const why = requirement(v(), key, opt, this.mods()); if (why) { this.p.msg(why, 'err'); return; }
-        const stock = kind === 'part' && opt ? !!W().inStock(v(), key, opt) : false; this.add(id, { id, kind, key, opt, price: opt ? W().priceOf(v(), kind, key, opt) : 0, stock, label: `${T(D.label)}: ${T(D.options.find((o) => o.id === opt).label)}` }); re();
+        this.add(id, this._item(kind, key, opt)); re();
       },
       buy: () => this.buy(), cancel: () => { this.cancel(); re(); }, drop: (id) => { this.drop(id); re(); },
       col: (a) => { const [item, key, val] = a.split(':'); cos(item, key, Number(val)); }, cos: (a) => { const [item, key, val] = a.split(':'); cos(item, key, Number(val)); },

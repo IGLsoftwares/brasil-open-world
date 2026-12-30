@@ -5,11 +5,13 @@
 import { K } from '../CarGeo.js';
 import { lerp, clamp } from './Surface.js';
 import { raceWing, wingKind, canards, raceTips } from '../RaceParts.js';
+import { bodyKit, drawTips, hasKit, newTips } from '../BodyKit.js';
 const PI = Math.PI;
 
 /** Saídas de escape (os dois lados), conforme a ponteira escolhida na oficina. */
 export function exhaustPoints(c) {
   const { D, f, kit, spec } = c, o = kit.exhaustTip || 0; if (spec.electric || kit.ev) return []; const E = D.exhaust, y = E[0][1], z = (x) => E[0][2] ?? f.rearZ(x, y); if (o === 0) return D.single ? E.map((e) => e.slice(0, 3)) : E.flatMap((e) => [[e[0], e[1], e[2]], [-e[0], e[1], e[2]]]);
+  if (o > 7) return newTips(o, { x: E[0][0], y, z: (x) => z(Math.abs(x)), f, sill: D.sillY });
   if (o === 7) return [[0, y + 0.05, z(0)], [0.118, y + 0.02, z(0)], [-0.118, y + 0.02, z(0)]]; if (o === 5) return [[-E[0][0], y, z(0.5)]]; if (o === 6) return [[E[0][0], y, z(0.5)], [-E[0][0], y, z(0.5)]];
   if (o === 1) return [[E[0][0], y, z(0.5)], [-E[0][0], y, z(0.5)]]; if (o === 2) { const x = E[0][0]; return [x + 0.02, x - 0.13].flatMap((k) => [[k, y, z(k)], [-k, y, z(k)]]); }
   if (o === 3) return [[0.075, y + 0.02, z(0)], [-0.075, y + 0.02, z(0)]]; const zz = c.aR + c.Ra + 0.12; return [[f.xSide(zz, 0.2) + 0.02, 0.17, zz]];
@@ -53,13 +55,20 @@ export function heroKit(c) {
   if (hd === 1 || hd === 4) { const w = hd === 4 ? 0.3 : 0.21, hh = hd === 4 ? 0.075 : 0.06, z2 = z1 + (hd === 4 ? 0.62 : 0.42), n = hi ? 10 : 6, e = (x) => Math.sqrt(Math.min(1, (1 - Math.abs(x) / w) * 5)); HB.grid(n, 6, (i, j) => { const x = lerp(-w, w, i / n), t = j / 6, z = lerp(z1, z2, t); return [x, H(x, z) + hh * sm(Math.min(1, t / 0.65)) * e(x) + 0.002, z]; }, D.topK ?? K.paint, { ref: [0, 0.4, z1] }); HB.grid(n, 1, (i, j) => { const x = lerp(-w * 0.93, w * 0.93, i / n); return [x, H(x, z2) + (j ? hh * e(x) : -0.01), z2 + 0.002]; }, K.trim, { ref: [0, 0.4, 0] }); }
   if (hd === 2 || hd === 3) for (const s of [1, -1]) for (let k = 0; k < 4; k++) { const z = aF - 0.12 + k * 0.07; HB.grid(3, 1, (i, j) => { const x = s * (0.17 + 0.2 * (i / 3)); return [x, H(x, z) + (j ? 0.004 : 0.02), z + j * 0.045]; }, K.gloss, { ref: [0, 0.3, z] }); }
   // ---- traseira
-  if (rb) { const w = [0, 0.62, 0.7, 0.6][rb], y0 = D.lowR ?? 0.2, hh = [0, 0.14, 0.17, 0.1][rb], kd = rb === 2 ? K.carbon : K.gloss, n = hi ? 16 : 8, zz = (x) => f.rearZ(Math.min(Math.abs(x), D.xR), y0 + 0.16); B.grid(n, 3, (i, j) => { const x = lerp(-w, w, i / n); return [x, y0 - 0.05 + [0.05, 0, 0, 0.012][j], zz(x) + [0.03, -0.05, 0.4, 0.4][j]]; }, kd, { ref: [0, 0.4, zR + 0.5] }); if (mid) for (let k = 0; k < (rb === 2 ? 7 : 5); k++) { const x = lerp(-w * 0.86, w * 0.86, k / (rb === 2 ? 6 : 4)); if (D.exhaust[0] && Math.abs(Math.abs(x) - D.exhaust[0][0]) < 0.07) continue; B.rbox(x, y0 - 0.02 + hh * 0.3, zz(x) + 0.02, 0.01, hh, 0.22, 0.003, kd, { seg: 1 }); } if (rb === 3) B.tube([[-0.55, y0 + 0.12, zR - 0.04], [0.55, y0 + 0.12, zR - 0.04]], 0.028, 8, K.accent); }
+  if (rb && rb < 4) { const w = [0, 0.62, 0.7, 0.6][rb], y0 = D.lowR ?? 0.2, hh = [0, 0.14, 0.17, 0.1][rb], kd = rb === 2 ? K.carbon : K.gloss, n = hi ? 16 : 8, zz = (x) => f.rearZ(Math.min(Math.abs(x), D.xR), y0 + 0.16); B.grid(n, 3, (i, j) => { const x = lerp(-w, w, i / n); return [x, y0 - 0.05 + [0.05, 0, 0, 0.012][j], zz(x) + [0.03, -0.05, 0.4, 0.4][j]]; }, kd, { ref: [0, 0.4, zR + 0.5] }); if (mid) for (let k = 0; k < (rb === 2 ? 7 : 5); k++) { const x = lerp(-w * 0.86, w * 0.86, k / (rb === 2 ? 6 : 4)); if (D.exhaust[0] && Math.abs(Math.abs(x) - D.exhaust[0][0]) < 0.07) continue; B.rbox(x, y0 - 0.02 + hh * 0.3, zz(x) + 0.02, 0.01, hh, 0.22, 0.003, kd, { seg: 1 }); } if (rb === 3) B.tube([[-0.55, y0 + 0.12, zR - 0.04], [0.55, y0 + 0.12, zR - 0.04]], 0.028, 8, K.accent); }
   if (kit.canards && mid) canards(B, f, kit.canards, aF + Ra + 0.36, aF + Ra + 0.04, [0.36, 0.52]);
   // ---- escape
-  const side = kit.exhaustTip === 4; if (mid && kit.exhaustTip > 4) raceTips(B, exhaustPoints(c), kit.exhaustTip, hi); else if (mid) for (const [x, y, z] of exhaustPoints(c)) tip(B, x, y, z, D.tipR * [1, 1.1, 0.95, 1, 0.85][kit.exhaustTip || 0], hi, side);
+  const side = kit.exhaustTip === 4; if (mid && kit.exhaustTip > 7) drawTips(B, exhaustPoints(c), kit.exhaustTip, hi); else if (mid && kit.exhaustTip > 4) raceTips(B, exhaustPoints(c), kit.exhaustTip, hi); else if (mid) for (const [x, y, z] of exhaustPoints(c)) tip(B, x, y, z, D.tipR * [1, 1.1, 0.95, 1, 0.85][kit.exhaustTip || 0], hi, side);
   // ---- aerofólio
   const sp = kit.spoiler || 0, dz = c.deck(0, 1), y0 = dz[1], w0 = D.deckW, zd = (x) => dz[2] + 0.1 * (x / w0) ** 2; if (sp === 0) D.wing?.(c); else if (sp >= 6 && sp <= 8) raceWing(B, sp, { w: w0 * 1.08, y0, z: dz[2], foot: (x, z) => c.deck(clamp(Math.abs(x) / w0, 0, 1), clamp((c.deck(0, 0)[2] - z) / (c.deck(0, 0)[2] - dz[2]), 0, 1))[1] - 0.012 }, kit, hi);
   else if (sp === 1 || sp === 2) { const h = sp === 1 ? 0.035 : 0.1, n = hi ? 18 : 8; B.grid(n, 4, (i, j) => { const x = lerp(-1, 1, i / n) * w0, e = 1 - Math.abs(x / w0) ** 6 * 0.7; return [x, y0 + [-0.006, 0.4 * h, h, h - 0.012, -0.03][j] * (j ? e : 1) - 0.01 * (x / w0) ** 2, zd(x) + [0.26, 0.12, -0.03, -0.045, -0.01][j]]; }, wingKind(kit, K.paint), { ref: [0, y0 - 0.08, dz[2] + 0.1] }); }
   else if (sp === 3 || sp === 4) { const w = w0 * 1.12, y = y0 + 0.28 + (kit.wingH || 0) * 0.02, z = dz[2] + 0.06, ch = 0.29, ang = 0.1 + (kit.wingA || 0) * 0.035; blade(B, w, ch, 0.024, ang, () => y, (x) => z - 0.03 * (x / w) ** 2, wingKind(kit, K.carbon), hi ? 18 : 8, hi ? 12 : 7); B.rbox(w, y - 0.03, z - 0.03, 0.01, 0.2, ch * 1.15, 0.004, wingKind(kit, K.carbon), { mirror: true, seg: 1 }); const x = 0.44; if (sp === 4) B.tube([[x, y0 - 0.02, z + 0.26], [x, y + 0.08, z + 0.2], [x, y + 0.11, z + 0.08], [x, y + 0.016, z + 0.01]], 0.013, 6, K.gloss, { mirror: true }); else B.rbox(x, (y0 + y) / 2 - 0.02, z + 0.04, 0.014, y - y0 + 0.03, 0.13, 0.004, K.gloss, { mirror: true, seg: 1 }); }
-  void spec; void q;
+  // ---- segunda leva de peças (BodyKit)
+  if (hasKit(kit)) { const foot = (x, z) => c.deck(clamp(Math.abs(x) / w0, 0, 1), clamp((c.deck(0, 0)[2] - z) / (c.deck(0, 0)[2] - dz[2]), 0, 1))[1] - 0.012, R = c.roofOf || heroRoof(c);
+    bodyKit({ B, LB: B, f, kit, q, W: spec.W, xL, yL, xR: D.xR, yR: D.lowR ?? 0.2, sill: D.sillY, wing: { w: w0 * 1.04, y0, z: dz[2], foot }, roof: R, roofF: R && { w: R.wf, y: R.top(0, R.zf - 0.08), z: R.zf - 0.08 }, hoodY: H }); }
+}
+/** Teto das carrocerias de código realista: largura, bordas e altura em qualquer ponto. */
+function heroRoof(c) {
+  if (!c.roof) return null; const a = c.roof(0, 0), b = c.roof(0, 1), v = (z) => clamp((a[2] - z) / (a[2] - b[2]), 0, 1), top = (x, z) => c.roof(clamp(Math.abs(x) / c.roof(1, v(z))[0], 0, 1), v(z))[1], e = c.roof(1, 1);
+  return { w: e[0], wf: c.roof(1, 0)[0], y: b[1], z: b[2], zf: a[2], at: (x) => top(x, b[2]), top };
 }

@@ -12,11 +12,12 @@ import { buildBay } from '../EngineBay.js';
 import { rollCage, underbody } from '../RaceParts.js';
 import { Net, arch, carve, lattice, coons, lerp, clamp, panel, seam, sheet, span, sweep } from './Surface.js';
 import { heroKit, exhaustPoints } from './HeroKit.js';
+import { FENDER_NET } from '../KitData.js';
 const PI = Math.PI, MIRROR = new THREE.Matrix4().makeScale(-1, 1, 1), sm = (a, b, x) => { const t = clamp((x - a) / (b - a || 1e-6), 0, 1); return t * t * (3 - 2 * t); };
 export { sm };
 
 export function buildHero(spec, D, kit = {}, q = 2) {
-  const hi = q === 2, mid = q > 0, net = new Net(D.net(kit), D.crease), cab = new Net(D.cabin(), D.cabCrease), { W, H } = spec, wb = spec.wheelBase, aF = wb / 2, aR = -wb / 2, R = spec.wheelR, Ra = D.arch, I = net.I, J = net.J, gI = cab.I, gJ = cab.J, roofK = kit.roof === 1 ? K.carbon : kit.roof === 2 ? K.gloss : kit.roof === 3 ? K.paint2 : D.topK ?? K.paint;
+  const hi = q === 2, mid = q > 0, net = new Net(D.net(kit.fenders > 2 ? { ...kit, fenders: FENDER_NET[kit.fenders] } : kit), D.crease), cab = new Net(D.cabin(), D.cabCrease), { W, H } = spec, wb = spec.wheelBase, aF = wb / 2, aR = -wb / 2, R = spec.wheelR, Ra = D.arch, I = net.I, J = net.J, gI = cab.I, gJ = cab.J, roofK = kit.roof === 1 ? K.carbon : kit.roof === 2 ? K.gloss : kit.roof === 3 ? K.paint2 : D.topK ?? K.paint;
   const ds = [0.8, 1.7, 3.1][q], dt = [0.45, 0.85, 1.75][q], L = new CarGeo(), DL = new CarGeo(), GL = new CarGeo(), DG = new CarGeo(); // L: metade esquerda
   const holes = [arch(net, aF, R, Ra), arch(net, aR, R, Ra)], c = { net, cab, spec, D, kit, q, hi, mid, L, DL, GL, DG, K, holes, seams: [], aF, aR, R, Ra, I, J };
   // ---- medidas usadas pelo resto do jogo
@@ -71,7 +72,7 @@ export function buildHero(spec, D, kit = {}, q = 2) {
   B.add(L); B.add(L, MIRROR); if (DL.i.length) B.add(DL, MIRROR); G.glass.add(GL).add(GL, MIRROR); if (DG.i.length) G.glass.add(DG, MIRROR);
   const sh = { ...D.shape, cowl: D.beltY - 0.03, crown: 0.03, drop: 0.06 }, edge = (z) => net.p(sSide(z), J); if (mid) { const fi = { ...f, ...(D.midEngine ? { zRG: D.bayZ + 0.07 } : {}), halfW: (z) => Math.min(f.halfW(z), edge(z)[0] + (D.inW ?? 0.1)), top: (z) => Math.min(f.top(z), edge(z)[1] - 0.02) }; interior(G, fi, sh, spec, hi); Object.assign(f, { cluster: fi.cluster, screen: fi.screen, shifter: fi.shifter }); } // o interior cabe dentro da cabine
   if (!hi) { delete G.door; delete G.doorGlass; }
-  if (hi) underbody(B, { ...f, low: () => f.yb }, { drive: spec.drive, rear: D.midEngine, electric: kit.ev, floor: kit.floor, tips: exhaustPoints(c), side: kit.exhaustTip === 4, big: kit.exhaustTip === 5 || kit.exhaustTip === 6 ? 2 : 1 });
+  if (hi) underbody(B, { ...f, low: () => f.yb }, { drive: spec.drive, rear: D.midEngine, electric: kit.ev, floor: kit.floor, tips: exhaustPoints(c), side: kit.exhaustTip === 12 ? 2 : kit.exhaustTip === 4 || kit.exhaustTip === 11, big: kit.exhaustTip === 5 || kit.exhaustTip === 6 ? 2 : 1 });
   if (kit.rollcage && mid) rollCage(B, { ...f, top: (z) => Math.min(f.top(z), D.beltY) }, f.zWS - 0.98 - (sh.seats === 2 ? 0.05 : 0), kit.rollcage, kit.cage, hi);
   const seatZ = f.zWS - 0.98 - (sh.seats === 2 ? 0.05 : 0), cush = Math.max(f.yb + 0.2, Math.min(H - 1.02, sh.cowl * 0.55)), lean = H < 1.38 ? 0.42 : 0.26;
   return { groups: G, f, shape: sh, hero: true, points: { seat: [f.driverX, cush, seatZ], lean, headroom: H < 1.2 ? H - 0.05 - cush : 0, wheel: [f.driverX, Math.min(sh.cowl, cush + 0.5), seatZ + 0.5], wheelTilt: 0.42, wheelR: 0.178, pedals: [f.driverX, f.yb + 0.12, seatZ + 0.87], door: [f.xSide(f.zDF, 0.6), 0.6, f.zDF], doorOut: [W / 2 + 0.62, 0, lerp(f.zDF, f.zDR, 0.55)], belt: sh.cowl, exhaust: exhaustPoints(c), hoodZ: [f.zWS, zF], roof: [f.roofY, 0.1, -1] } };

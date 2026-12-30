@@ -15,6 +15,7 @@ import { dummyDriver } from '../player/DummyDriver.js';
 import { LIGHT } from '../render/worldLight.js';
 import { BEAM, beamReady } from '../render/headlightBeam.js';
 import { lampColor } from './lamps.js';
+import { LAMP_RANGE } from './KitData.js';
 
 export class VehicleManager {
   constructor(scene, world) {
@@ -124,7 +125,7 @@ export class VehicleManager {
     // o facho sai da lente, segue a ladeira e acompanha a carroceria: na freada ele abaixa, na arrancada sobe
     const M = v.model, P = M.lamps.head, moto = v.spec.style === 'moto', fx = Math.sin(v.heading), fz = Math.cos(v.heading), p = v.terrainPitch + (v.pitch || 0) * 0.7, high = U.high || 0, c = lampColor(v.spec, v.mods.headTint).beam, y = v.groundY + P[1] + M.pose.y + M.lowerOffset + Math.sin(p) * P[2];
     L.position.set(v.pos.x + fx * P[2], y, v.pos.z + fz * P[2]); L.target.position.set(L.position.x + fx * 28, y + Math.tan(p) * 28 - (beamReady ? 0 : 1.9), L.position.z + fz * 28); L.color.setRGB(c[0], c[1], c[2]);
-    if (beamReady) { L.decay = -(1 + (moto ? 0 : P[0])); L.distance = BEAM.low + (BEAM.high - BEAM.low) * high; L.intensity = Settings.light(moto ? 17 : 30, 0.42) * on; } else L.intensity = Settings.light(12, 0.42) * on;
+    if (beamReady) { L.decay = -(1 + (moto ? 0 : P[0])); const aux = LAMP_RANGE[v.mods.lampPod] || 0; L.distance = (BEAM.low + (BEAM.high - BEAM.low) * high) * (1 + aux); L.intensity = Settings.light(moto ? 17 : 30, 0.42) * on * (1 + 0.5 * aux); } // faróis auxiliares: mais longe, com pouco brilho a mais else L.intensity = Settings.light(12, 0.42) * on;
     LIGHT.uHeadP.value.copy(L.position); LIGHT.uHeadD.value.set(fx, Math.tan(p) - 0.03 * (1 - high), fz).normalize(); LIGHT.uHeadK.value.copy(L.color).multiplyScalar(Settings.light(on, 0.5) * (1 + 0.6 * high));
   }
 

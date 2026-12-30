@@ -23,7 +23,7 @@ export const lampColor = (spec, tint) => TINT[tint] || lampKind(spec);
 export function lampPoints(geo, spec) {
   const moto = spec.style === 'moto', L = spec.L / 2, out = { head: [moto ? 0 : spec.W * 0.36, spec.H * 0.5, L - 0.06], tail: [moto ? 0 : spec.W * 0.36, spec.H * 0.55, -L + 0.06], sigF: null, sigR: null }, C = geo?.attributes.aC, P = geo?.attributes.position; if (!C) return out;
   const S = { head: [0, 0, 0, 0], tail: [0, 0, 0, 0], sigF: [0, 0, 0, 0], sigR: [0, 0, 0, 0] }, c = C.array, p = P.array, st = C.itemSize; // média dos vértices de cada luz
-  for (let i = 0, n = P.count; i < n; i++) { const k = c[i * st + 3]; if (k !== K.head && k !== K.brake && k !== K.signal) continue; const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2]; if (!moto && x < 0.12) continue; const s = k === K.head ? (z > 0 ? S.head : null) : k === K.brake ? (z < 0 ? S.tail : null) : z > 0 ? S.sigF : S.sigR; if (!s) continue; s[0] += x; s[1] += y; s[2] += z; s[3]++; }
+  for (let i = 0, n = P.count; i < n; i++) { const k = c[i * st + 3]; if (k !== K.head && k !== K.brake && k !== K.signal) continue; if (k === K.head && c[i * st] === 255 && c[i * st + 2] < 230) continue; /* farol auxiliar (BodyKit) */ const x = p[i * 3], y = p[i * 3 + 1], z = p[i * 3 + 2]; if (!moto && x < 0.12) continue; const s = k === K.head ? (z > 0 ? S.head : null) : k === K.brake ? (z < 0 ? S.tail : null) : z > 0 ? S.sigF : S.sigR; if (!s) continue; s[0] += x; s[1] += y; s[2] += z; s[3]++; }
   for (const k in S) if (S[k][3]) out[k] = [moto ? 0 : S[k][0] / S[k][3], S[k][1] / S[k][3], S[k][2] / S[k][3]];
   return out;
 }

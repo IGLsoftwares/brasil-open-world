@@ -3,7 +3,7 @@
 Jogo 3D de carros para navegador, em **Nova Aurora**, uma cidade brasileira fictícia: corridas de rua, arrancadas, drift e personalização. A cidade é o cenário. HTML5, CSS3, JavaScript em módulos ES e
 Three.js (WebGL 2). Roda em computador e celular.
 
-**Versão 0.12.0.** O andamento das etapas de realismo está em [PROGRESSO.md](PROGRESSO.md). A seção "O que ainda não existe" diz o que falta do plano.
+**Versão 0.12.1.** O andamento das etapas de realismo está em [PROGRESSO.md](PROGRESSO.md). A seção "O que ainda não existe" diz o que falta do plano.
 
 ## Como executar
 
@@ -66,7 +66,7 @@ com quadro de instrumentos que funciona. Pintura com sujeira e arranhões que ap
 
 **Oficina do Jorge** (sete abas):
 - Desempenho: admissão, escapamento, comando, internos, turbo/biturbo/quadriturbo/supercharger, eixo do turbo, válvula de alívio, anti-lag, nitro, câmbio, diferencial, freios, suspensão, pneus…
-- Visual: para-choques, saias, capô, para-lamas, aerofólio, aletas, teto, rodas (desenho, aro, cor), altura, insulfilm, faróis, lanternas, neon, ponteiras, placa.
+- Visual: 7 kits prontos (rua, pista, GT, ataque, drift, rali, arrancada) e peças soltas: para-choques, saias, capô, para-lamas, aerofólios, aletas, teto, ponteiras, rodas (desenho, aro, cor), altura, insulfilm, faróis, lanternas, neon, placa. Rali: faróis auxiliares, para-barros, tomada de ar no teto e protetor de cárter.
 - Pintura: 34 cores prontas ou a sua, 11 acabamentos (candy, flocos, camaleão, metal escovado…) e 15 desenhos em duas cores com posição, largura e material próprios.
 - Acerto: 41 ajustes (remap, pressão por marcha, câmbio, diferencial, freios, suspensão, pneus e aerodinâmica), dinamômetro, seis acertos prontos e os seus.
 - Motor: 25 motores para trocar em famílias (4 em linha, 6 em linha com 1JZ e 2JZ, V6, V8, V10, V12, W16, elétrico, rotativo) e montagem do zero, 19 etapas, com peças compradas na **AutoPeças Online** pelo celular do jogo.

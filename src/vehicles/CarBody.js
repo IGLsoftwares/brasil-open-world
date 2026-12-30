@@ -8,6 +8,8 @@
 import { CarGeo, K } from './CarGeo.js';
 import { raceWing, wingKind, canards, raceTips, rollCage, underbody } from './RaceParts.js';
 import { buildBay } from './EngineBay.js';
+import { bodyKit, drawTips, hasKit, newTips } from './BodyKit.js';
+import { FENDER_NET } from './KitData.js';
 const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const sm = (a, b, x) => { const t = clamp((x - a) / (b - a || 1e-6), 0, 1); return t * t * (3 - 2 * t); };
 const PI = Math.PI;
@@ -44,7 +46,7 @@ function frame(spec, sh, kit) {
   const L = spec.L, W = spec.W, H = spec.H, wb = spec.wheelBase, R = spec.wheelR, yb = Math.max(0.1, spec.clearance + 0.02);
   const over = L - wb, zF = wb / 2 + over * sh.of, zR = -(wb / 2 + over * (1 - sh.of)), aF = wb / 2, aR = -wb / 2, Ra = R + (sh.clad ? 0.085 : 0.05), yc = R;
   const zWS = aF - sh.ws, zRF = aF - sh.rf, zRR = Math.max(aF - sh.rr, zR + 0.12), zRG = Math.max(aF - sh.rg, zR + 0.05);
-  const wide = [0, 0.045, 0.085][kit.fenders || 0];
+  const wide = [0, 0.045, 0.085][FENDER_NET[kit.fenders] || 0];
   const flare = (z) => sh.hf * Math.exp(-(((z - aF) / 0.44) ** 4)) + sh.hr * Math.exp(-(((z - aR) / 0.48) ** 4));
   const halfW = (z) => {
     const f = clamp((z - (aF - 0.1)) / (zF - aF + 0.1), 0, 1), r = clamp((aR + 0.1 - z) / (aR + 0.1 - zR), 0, 1);
@@ -62,7 +64,7 @@ function frame(spec, sh, kit) {
   const low = (z) => yb + 0.1 * sm(aF + Ra, zF, z) * (sh.boxy ? 2.2 : 0.6) + 0.13 * sm(-(aR - Ra), -zR, -z);
   const prof = (q, z) => { q = clamp(q, 0, 1.05); const tuck = Math.max(0, 1 - q) ** 2.6 * (sh.boxy ? 0.03 : 0.085), cr = sh.crease * Math.exp(-(((q - 0.72) / 0.09) ** 2)); return 1 - tuck - sh.bulge * (q - 0.55) ** 2 * 2.2 + cr * (1 - Math.abs(z) / L); };
   const xSide = (z, y) => halfW(z) * prof((y - low(z)) / (shoulder(z) - low(z)), z);
-  const f = { L, W, H, wb, R, yb, zF, zR, aF, aR, Ra, yc, zWS, zRF, zRR, zRG, halfW, top, shoulder, low, xSide, flare };
+  const f = { L, W, H, wb, R, yb, zF, zR, aF, aR, Ra, yc, zWS, zRF, zRR, zRG, halfW, top, shoulder, low, xSide, flare, wide };
   // curvatura da frente e da traseira (varredura em planta + inclinação em perfil)
   const Wf = xSide(zF, shoulder(zF)), Wr = xSide(zR, shoulder(zR));
   const rake = (y, a, bot, up, k) => { const m = lerp(bot, up, 0.42); y = Math.max(y, bot); return y > m ? k * Math.min(1.08, (y - m) / (up - m)) ** 1.7 : Math.abs(k) * 0.55 * ((m - y) / (m - bot)) ** 2; };
@@ -157,7 +159,7 @@ export function buildCarBody(spec, kit = {}, q = 2) {
 
   detail(G, f, sh, spec, kit, q);
   const mid2 = spec.style === 'midus' || spec.style === 'rearcoupe', seat0 = zWS - (sh.two ? 0.75 : 0.98) - (sh.seats === 2 ? 0.05 : 0);
-  if (hi) underbody(B, f, { drive: spec.drive || 'FWD', rear: mid2, electric: spec.electric || kit.ev, floor: kit.floor, tips: exhaustPoints(f, sh, kit), side: kit.exhaustTip === 4, big: kit.exhaustTip === 5 || kit.exhaustTip === 6 ? 2 : sh.doors === 2 ? 1 : 0 });
+  if (hi) underbody(B, f, { drive: spec.drive || 'FWD', rear: mid2, electric: spec.electric || kit.ev, floor: kit.floor, tips: exhaustPoints(f, sh, kit), side: kit.exhaustTip === 12 ? 2 : kit.exhaustTip === 4 || kit.exhaustTip === 11, big: kit.exhaustTip === 5 || kit.exhaustTip === 6 ? 2 : sh.doors === 2 ? 1 : 0 });
   if (kit.rollcage && q > 0 && !sh.two) rollCage(B, f, seat0, kit.rollcage, kit.cage, hi);
   if (sh.bed) pickupBed(B, f, spec);
   if (q > 0) interior(G, f, sh, spec, hi);
@@ -167,7 +169,7 @@ export function buildCarBody(spec, kit = {}, q = 2) {
 }
 
 function exhaustPoints(f, sh, kit) {
-  if (kit.ev) return []; const y = f.yb + 0.1, z = f.rearZ(0.4, y), o = kit.exhaustTip || 0;
+  if (kit.ev) return []; const y = f.yb + 0.1, z = f.rearZ(0.4, y), o = kit.exhaustTip || 0; if (o > 7) return newTips(o, { x: f.Wr * 0.56, y: y + 0.01, z: (x) => f.rearZ(x, y), f, sill: f.yb });
   if (o === 7) return [[0, y + 0.13, f.rearZ(0, y)], [0.118, y + 0.1, f.rearZ(0, y)], [-0.118, y + 0.1, f.rearZ(0, y)]]; if (o === 5) return [[-f.Wr * 0.5, y + 0.02, z]]; if (o === 6) return [[f.Wr * 0.56, y + 0.01, z], [-f.Wr * 0.56, y + 0.01, z]];
   if (o === 3) return [[0.07, y + 0.1, f.rearZ(0, y)], [-0.07, y + 0.1, f.rearZ(0, y)]]; if (o === 4) return [[f.xSide(f.aR + f.Ra + 0.1, f.yb) + 0.02, f.yb + 0.03, f.aR + f.Ra + 0.12]];
   if (o === 2) return [0.62, 0.5].flatMap((k) => [[f.Wr * k, y, z], [-f.Wr * k, y, z]]); if (o === 1 || sh.seats === 2 || sh.doors === 2) return [[f.Wr * 0.58, y, z], [-f.Wr * 0.58, y, z]];
@@ -183,7 +185,7 @@ const strip = (G, f, dir) => (xa, xb, lo, hi, kind, off = 0.004, nx = 8, ny = 2,
 const disc = (G, f, dir, x, y, r, kind, off = 0.006, dome = 0.02, seg = 18, mirror = true) => { off += 0.006; const S = dir > 0 ? f.frontZ : f.rearZ, z = S(x, y); G.grid(3, seg, (i, j) => { const a = (j / seg) * PI * 2, k = r * (i / 3), px = x + Math.cos(a) * k, py = y + Math.sin(a) * k; return [px, py, lerp(S(px, py), z, 0.5) + dir * (off + dome * (1 - (i / 3) ** 2))]; }, kind, { ref: [0, 0.5, 0], mirror }); };
 
 function detail(G, f, sh, spec, kit, q) {
-  const B = G.body, F = strip(B, f, 1), R = strip(B, f, -1), hi = q === 2, m = { mirror: true }, yT = f.top(f.zF), yL = f.low(f.zF), Wf = f.Wf, h = yT - yL, ty = f.top(f.zR), tl = f.low(f.zR), Wr = f.Wr, th = ty - tl, fb = kit.frontBumper || 0, rb = kit.rearBumper || 0, n = hi ? 10 : 4;
+  const B = G.body, F = strip(B, f, 1), R = strip(B, f, -1), hi = q === 2, m = { mirror: true }, yT = f.top(f.zF), yL = f.low(f.zF), Wf = f.Wf, h = yT - yL, ty = f.top(f.zR), tl = f.low(f.zR), Wr = f.Wr, th = ty - tl, fb = kit.frontBumper || 0, rb = kit.rearBumper > 3 ? 0 : kit.rearBumper || 0, n = hi ? 10 : 4;
   // ---- faróis
   const hy = lerp(yL, yT, sh.boxy ? 0.66 : 0.7), led = (xa, xb, lo, hi2, t = 0.012) => { F(xa, xb, lo, hi2, K.gloss, 0.004, n, 2, m); if (hi) { const L = typeof lo === 'function' ? lo : () => lo, H = typeof hi2 === 'function' ? hi2 : () => hi2; F(xa + 0.02, xb - 0.02, (x) => H(x) - t - 0.012, (x) => H(x) - 0.012, K.head, 0.008, n, 1, m); const cx = lerp(xa, xb, 0.42), cy = lerp(L(cx), H(cx), 0.42), r = Math.min(0.055, (H(cx) - L(cx)) * 0.36); if (r > 0.018) { disc(B, f, 1, cx, cy, r, K.chrome, 0.007, 0.012, 14); disc(B, f, 1, cx, cy, r * 0.7, K.head, 0.014, 0.014, 12); disc(B, f, 1, cx + (xb - xa) * 0.28, cy + 0.006, r * 0.8, K.chrome, 0.007, 0.012, 12); disc(B, f, 1, cx + (xb - xa) * 0.28, cy + 0.006, r * 0.55, K.head, 0.014, 0.012, 12); } } };
   const x0 = Wf * 0.48, x1 = Wf * 0.965;
@@ -197,7 +199,7 @@ function detail(G, f, sh, spec, kit, q) {
   if (hi && !['dualround', 'round1', 'popup'].includes(sh.head)) F(Wf * 0.86, Wf * 0.965, hy - 0.075, hy - 0.06, K.signal, 0.006, 3, 1, m);
   // ---- grade e tomadas de ar conforme o para-choque
   const gb = yL + h * 0.1, mesh = (xa, xb, lo, hi2, bars = 5, vert = false) => { F(xa, xb, lo, hi2, K.trim, 0.003, hi ? 12 : 4, 2); if (hi) for (let k = 1; k < bars; k++) { if (vert) { const x = lerp(xa, xb, k / bars); F(x - 0.006, x + 0.006, lo, hi2, K.gloss, 0.009, 1, 2); } else { const y = lerp(typeof lo === 'function' ? lo(0) : lo, typeof hi2 === 'function' ? hi2(0) : hi2, k / bars); F(xa + 0.01, xb - 0.01, y - 0.005, y + 0.005, K.gloss, 0.009, 10, 1); } } };
-  const stock = fb === 0 || fb === 4;
+  const stock = fb === 0 || fb === 4 || fb === 8;
   const gw = { wide: 0.46, split: 0.5, mouth: 0.5, bars: 0.34, honey: 0.52, full: 0.95, slots: 0.42, intakes: 0, none: 0 }[sh.grille] ?? 0.46;
   if (sh.grille === 'full') mesh(-Wf * 0.4, Wf * 0.4, hy - 0.09, hy + 0.08, 6);
   else if (sh.grille === 'slots') for (let k = -3; k <= 3; k++) { const x = k * 0.085; F(x - 0.024, x + 0.024, hy - 0.12, hy + 0.11, K.trim, 0.004, 1, 2); }
@@ -229,14 +231,14 @@ function detail(G, f, sh, spec, kit, q) {
   if (rb || sh.seats === 2) { const w = Wr * (rb ? 0.72 : 0.6), hh = [0.11, 0.17, 0.22, 0.12][rb]; R(-w, w, tl - 0.01, tl + hh, rb === 2 ? K.carbon : K.trim, 0.006, 10, 2); if (hi) for (let k = 0; k < (rb === 2 ? 7 : 5); k++) { const x = lerp(-w * 0.86, w * 0.86, k / (rb === 2 ? 6 : 4)); B.rbox(x, tl + hh * 0.42 - 0.02, f.rearZ(x, tl + 0.05) - (rb === 2 ? 0.04 : 0.0), 0.012, hh * 0.95, rb === 2 ? 0.2 : 0.12, 0.004, K.gloss, { seg: 1 }); } }
   if (rb === 3) { B.tube([[-Wr * 0.7, tl + 0.16, f.rearZ(0.6, tl) - 0.05], [Wr * 0.7, tl + 0.16, f.rearZ(0.6, tl) - 0.05]], 0.03, 8, K.accent); R(-Wr * 0.75, Wr * 0.75, tl, tl + 0.24, K.trim, 0.004, 8, 1); }
   if (q > 0 && kit.canards) { const z0 = f.zF - 0.14; canards(B, f, kit.canards, z0, Math.max(z0 - 0.34, f.aF + f.Ra + 0.02), [lerp(yL, yT, 0.3), lerp(yL, yT, 0.56)]); }
-  if (q > 0 && kit.exhaustTip > 4) raceTips(B, exhaustPoints(f, sh, kit), kit.exhaustTip, hi);
+  if (q > 0 && kit.exhaustTip > 7) drawTips(B, exhaustPoints(f, sh, kit), kit.exhaustTip, hi); else if (q > 0 && kit.exhaustTip > 4) raceTips(B, exhaustPoints(f, sh, kit), kit.exhaustTip, hi);
   else if (q > 0) for (const [x, y, z] of exhaustPoints(f, sh, kit)) { const side = kit.exhaustTip === 4, r = kit.exhaustTip === 3 ? 0.055 : 0.043; if (side) B.lathe(x, y, z, [[-0.08, r * 0.86], [0.02, r * 0.86], [0.025, r], [-0.08, r]], 14, K.chrome, { axis: 'x', kinds: [K.trim, K.chrome, K.chrome] }); else B.lathe(x, y, z, [[0.06, r * 0.86], [-0.045, r * 0.86], [-0.05, r], [0.08, r]], hi ? 16 : 8, K.chrome, { axis: 'z', kinds: [K.trim, K.chrome, K.chrome] }); }
   // ---- laterais: maçanetas, retrovisores, frisos, saias, para-lamas
   const hyd = f.shoulder(f.zDR) - 0.09, hx = f.xSide(f.zDR + 0.16, hyd);
   if (hi) { for (const [g, s] of [[G.door, 1], [B, -1]]) g.rbox(s * (hx + 0.012), hyd, f.zDR + 0.16, 0.022, 0.026, 0.17, 0.01, sh.chrome ? K.chrome : K.paint, { seg: 1 }); if (sh.doors === 4) { const z4 = Math.max(f.zRG + 0.3, f.aR + f.Ra * 0.75); B.rbox(f.xSide(z4, hyd) + 0.012, hyd, z4, 0.022, 0.026, 0.17, 0.01, sh.chrome ? K.chrome : K.paint, { mirror: true, seg: 1 }); } }
   if (q > 0) { const mz = f.zWS - 0.2, my = f.top(mz) + 0.075, mx = f.halfW(mz) + 0.07; for (const [g, s] of [[hi ? G.door : B, 1], [B, -1]]) { g.rbox(s * mx, my, mz, 0.17, sh.boxy ? 0.17 : 0.115, 0.1, 0.035, sh.chrome ? K.chrome : K.paint, { seg: hi ? 2 : 1 }); g.grid(1, 1, (i, j) => [s * mx + (i - 0.5) * 0.13, my + (j - 0.5) * (sh.boxy ? 0.13 : 0.078), mz - 0.0515], K.mirror, { ref: [s * mx, my, mz] }); g.rbox(s * (mx - 0.08), my - 0.05, mz + 0.01, 0.1, 0.025, 0.05, 0.01, K.trim, { seg: 1 }); } }
-  if (sh.clad || kit.fenders) for (const c of [f.aF, f.aR]) { const n2 = hi ? 18 : 8, o = kit.fenders === 2 ? 0.028 : kit.fenders ? 0.014 : 0.02, w = kit.fenders === 2 ? 0.1 : 0.06, kd = kit.fenders === 2 ? K.gloss : kit.fenders ? K.paint : K.trim; B.grid(n2, 3, (i, j) => { const a = lerp(-0.1, PI + 0.1, i / n2), r = f.Ra + [0, 0, w * 0.7, w][j], z = c - r * Math.cos(a), y = Math.max(f.low(z), f.yc + r * Math.sin(a)); return [f.xSide(z, y) + [-0.05, o, o * 0.9, -0.004][j], y, z]; }, kd, { mirror: true, ref: [0, f.yc, c] }); if (kit.fenders === 2 && hi) for (let k = 0; k < 7; k++) { const a = PI * (0.08 + 0.14 * k), r = f.Ra + w * 0.62, z = c - r * Math.cos(a), y = f.yc + r * Math.sin(a); B.lathe(f.xSide(z, y) + o, y, z, [[0, 0.009], [0.008, 0.009], [0.012, 0.001]], 6, K.chrome, { mirror: true }); } }
-  const sk = kit.skirts || (sh.seats === 2 || sh.stripe ? 1 : 0), za = f.aR + f.Ra + 0.03, zb = f.aF - f.Ra - 0.03;
+  if ((sh.clad && !(kit.fenders > 2)) || (kit.fenders && kit.fenders < 3)) for (const c of [f.aF, f.aR]) { const n2 = hi ? 18 : 8, o = kit.fenders === 2 ? 0.028 : kit.fenders ? 0.014 : 0.02, w = kit.fenders === 2 ? 0.1 : 0.06, kd = kit.fenders === 2 ? K.gloss : kit.fenders ? K.paint : K.trim; B.grid(n2, 3, (i, j) => { const a = lerp(-0.1, PI + 0.1, i / n2), r = f.Ra + [0, 0, w * 0.7, w][j], z = c - r * Math.cos(a), y = Math.max(f.low(z), f.yc + r * Math.sin(a)); return [f.xSide(z, y) + [-0.05, o, o * 0.9, -0.004][j], y, z]; }, kd, { mirror: true, ref: [0, f.yc, c] }); if (kit.fenders === 2 && hi) for (let k = 0; k < 7; k++) { const a = PI * (0.08 + 0.14 * k), r = f.Ra + w * 0.62, z = c - r * Math.cos(a), y = f.yc + r * Math.sin(a); B.lathe(f.xSide(z, y) + o, y, z, [[0, 0.009], [0.008, 0.009], [0.012, 0.001]], 6, K.chrome, { mirror: true }); } }
+  const sk = kit.skirts > 3 ? 0 : kit.skirts || (sh.seats === 2 || sh.stripe ? 1 : 0), za = f.aR + f.Ra + 0.03, zb = f.aF - f.Ra - 0.03;
   if (sk || sh.clad) { const out = [0.012, 0.022, 0.055, 0.075][sk], hh = [0.13, 0.07, 0.1, 0.09][sk], kd = sk === 2 ? K.gloss : sk === 3 ? K.carbon : sk ? K.paint : K.trim; B.grid(8, 3, (i, j) => { const z = lerp(za, zb, i / 8), y = f.yb + [hh, hh * 0.72, -0.012, -0.012][j], x = f.xSide(z, Math.max(f.yb, y)) + [0, out, out, -0.05][j]; return [x, y, z]; }, kd, { mirror: true, ref: [0, 0.4, 0] }); if (sk === 3 && hi) for (const [z, s] of [[za + 0.03, 0.14], [zb - 0.1, 0.1]]) B.rbox(f.xSide(z, f.yb + 0.05) + 0.05, f.yb + s / 2, z, 0.01, s, 0.13, 0.004, K.carbon, { mirror: true, seg: 1 }); }
   if (sh.side || kit.fenders === 2) { const z = f.aR + f.Ra + 0.12; if (sh.side) B.grid(6, 3, (i, j) => { const zz = z + 0.42 * (i / 6), lo = 0.38 + 0.1 * (i / 6), y = lerp(lo, 0.72, j / 3); return [f.xSide(zz, y) + 0.005, y, zz]; }, K.trim, { mirror: true, ref: [0, 0.5, 0] }); }
   if (sh.stripe && hi) B.grid(10, 1, (i, j) => { const z = lerp(za, zb, i / 10), y = f.yb + 0.115 + j * 0.022; return [f.xSide(z, y) + 0.004, y, z]; }, K.accent, { mirror: true, ref: [0, 0.4, 0] });
@@ -246,7 +248,7 @@ function detail(G, f, sh, spec, kit, q) {
   if (hood === 1 || hood === 4) { const z1 = lerp(f.zWS, f.zF, hood === 4 ? 0.62 : 0.4), z0 = f.zWS + 0.16, w = hood === 4 ? 0.3 : 0.21, hh = hood === 4 ? 0.075 : 0.06; HB.grid(6, 6, (i, j) => { const x = lerp(-w, w, i / 6), t = j / 6, z = lerp(z0, z1, t), e = Math.min(1, (1 - Math.abs(x) / w) * 5); return [x, ht(x, z) + hh * sm(0, 0.65, t) * Math.sqrt(e) + 0.002, z]; }, K.paint, { ref: [0, 0.4, f.zWS + 0.4] }); HB.grid(6, 1, (i, j) => { const x = lerp(-w * 0.93, w * 0.93, i / 6), e = Math.min(1, (1 - Math.abs(x) / w) * 5); return [x, ht(x, z1) + (j ? hh * Math.sqrt(e) : -0.01), z1 + 0.002]; }, K.trim, { ref: [0, 0.4, 0] }); }
   if (hood === 2 || hood === 3 || sh.vents) for (const s of [1, -1]) for (let k = 0; k < 4; k++) { const z = lerp(f.zWS, f.zF, 0.34) + k * 0.07; HB.grid(3, 1, (i, j) => { const x = s * (0.17 + 0.2 * (i / 3)); return [x, ht(x, z) + (j ? 0.004 : 0.02), z + j * 0.045]; }, K.gloss, { ref: [0, 0.3, z] }); }
   // ---- aerofólio
-  const sp = kit.spoiler === 5 ? 0 : kit.spoiler || (sh.wing ? sh.wing + 10 : sh.roofSpoiler ? 20 : 0), dz = f.zR + 0.16, dy = f.top(f.zR), tail2 = !(sh.boxy || sh.wins === 3 || ['hatch', 'hothatch', 'van'].includes(spec.style));
+  const sp = kit.spoiler === 5 || kit.spoiler >= 30 ? 0 : kit.spoiler || (sh.wing ? sh.wing + 10 : sh.roofSpoiler ? 20 : 0), dz = f.zR + 0.16, dy = f.top(f.zR), tail2 = !(sh.boxy || sh.wins === 3 || ['hatch', 'hothatch', 'van'].includes(spec.style));
   const lipK = wingKind(kit, K.paint);
   if (sp >= 6 && sp <= 8) { const p = f.cab(1, 1), roof = !tail2 && !sh.bed; raceWing(LB, sp, { w: roof ? p[0] * 1.08 : Wr, y0: roof ? f.roofY - 0.02 : dy, z: roof ? p[2] : f.zR, roof, foot: roof ? () => f.roofY - 0.05 : (x, z) => f.top(clamp(z, f.zR, f.zRG)) - 0.035 }, kit, hi); }
   else if (sp === 20 || (!tail2 && (sp === 1 || sp === 2))) { const p = f.cab(1, 1), dk = sp === 2 ? 1 : 0; LB.grid(10, 3, (i, j) => { const x = lerp(-1, 1, i / 10) * p[0] * 0.98; return [x, f.roofY + sh.crown * 0.4 * (1 - (x / p[0]) ** 2) - 0.03 + [0.004, dk ? 0.055 : 0.012, dk ? 0.03 : -0.012, -0.03][j], p[2] + [0.1, dk ? -0.27 : -0.16, dk ? -0.285 : -0.17, 0.02][j]]; }, lipK, { ref: [0, f.roofY - 0.05, p[2] - 0.03] }); }
@@ -259,12 +261,16 @@ function detail(G, f, sh, spec, kit, q) {
   if (sh.rack && q > 0) B.tube([[f.W * 0.34, f.roofY - 0.01, f.zRF - 0.15], [f.W * 0.34, f.roofY + 0.045, f.zRF - 0.3], [f.W * 0.34, f.roofY + 0.04, f.zRR + 0.25], [f.W * 0.34, f.roofY - 0.02, f.zRR + 0.1]], 0.014, 6, K.trim, { mirror: true });
   if (sh.spare && q > 0) { const y = lerp(tl, ty, 0.72); B.lathe(0.12, y, f.zR - 0.13, [[-0.12, 0.2], [-0.12, f.R * 0.92], [0.1, f.R * 0.92], [0.12, 0.2], [0.09, 0.16], [0.09, 0.01]], 20, K.tire, { axis: 'z', kinds: [K.tire, K.tire, K.tire, K.rim, K.rim] }); }
   if (sh.deckGlass && hi) for (let k = 0; k < 5; k++) { const z = lerp(f.zRG, f.zR, 0.3 + k * 0.14); LB.grid(6, 1, (i, j) => { const x = lerp(-0.34, 0.34, i / 6); return [x, f.top(z) + sh.crown * 0.35 + (j ? 0.022 : 0.004), z - j * 0.055]; }, K.gloss, { ref: [0, 0.3, z] }); }
+  // ---- segunda leva de peças da oficina (BodyKit)
+  if (hasKit(kit)) { const p = f.cab(1, 1), p0 = f.cab(0, 1), roofM = !tail2 && !sh.bed, crown = (x, z) => { const s = clamp((p0[2] - z) / (p0[2] - p[2]), 0, 1), e = f.cab(s, 1), u = clamp(x / e[0], -1, 1); return e[1] + sh.crown * (0.5 + 0.5 * Math.sin(PI * s)) * (1 - u * u) + 0.004; };
+    bodyKit({ B, LB, f, kit, q, W: f.W, xL: Wf * 1.0, yL, xR: Wr * 0.95, yR: tl, sill: f.yb, wing: { low: roofM ? 0.13 : 0, w: roofM ? p[0] * 1.08 : Wr, y0: roofM ? f.roofY - 0.02 : dy, z: roofM ? p[2] : f.zR, foot: roofM ? () => f.roofY - 0.05 : (x, z) => f.top(clamp(z, f.zR, f.zRG)) - 0.035 },
+      roof: { w: p[0], y: p[1], z: p[2], zf: p0[2], at: (x) => crown(x, p[2]), top: crown }, roofF: { w: p0[0], y: p0[1] + sh.crown * 0.5, z: p0[2] - 0.08 }, hoodY: (x, z) => ht(x, Math.min(z, f.zF - 0.02)) }); }
   // limpadores e antena
   if (hi) { const p = f.cab(0, 0.06); for (const s of [0.55, -0.1]) B.tube([[p[0] * s, p[1] + 0.02, p[2] + 0.11], [p[0] * (s - 0.62), p[1] + 0.035, p[2] + 0.095]], 0.008, 4, K.trim); { const a = f.cab(0.93, 1); B.rbox(0, a[1] + sh.crown * 0.62 + 0.012, a[2], 0.035, 0.05, 0.12, 0.012, K.gloss, { seg: 1 }); } }
 }
 
 function pickupBed(B, f, spec) {
-  const z0 = f.zR + 0.07, z1 = f.zRG - 0.04, w = f.halfW(f.aR) - 0.12, y0 = 0.74, y1 = f.top(f.zR) - 0.02; void spec;
+  const z0 = f.zR + 0.07, z1 = f.zRG - 0.04, w = f.halfW(f.aR) - f.wide - 0.12, y0 = 0.74, y1 = f.top(f.zR) - 0.02; void spec;
   B.grid(1, 6, (i, j) => [i ? w : -w, y0, lerp(z0, z1, j / 6)], K.trim, { ref: [0, 0, 0] });
   for (const [a, b] of [[[w, z0], [w, z1]], [[-w, z1], [-w, z0]], [[-w, z0], [w, z0]], [[w, z1], [-w, z1]]]) B.grid(4, 1, (i, j) => [lerp(a[0], b[0], i / 4), j ? y1 : y0, lerp(a[1], b[1], i / 4)], K.trim, { ref: [0, 0.95, (z0 + z1) / 2], inward: true });
   B.grid(8, 1, (i, j) => { const z = lerp(z0 - 0.06, z1 + 0.04, i / 8); return [j ? w : f.xSide(z, f.shoulder(z)) - 0.02, y1 + 0.022, z]; }, K.trim, { mirror: true, ref: [0, 0, 0] });

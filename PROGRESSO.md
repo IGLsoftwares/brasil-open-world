@@ -3,7 +3,7 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.12.0 · **Última atualização:** 30/12/2026
+**Versão:** 0.12.1 · **Última atualização:** 30/12/2026
 **Situação:** 0.12 em andamento, uma parte por versão (ver "O que mudou na 0.12"). Os carros do repositório 3D-Models continuam entrando um a um. Uno, Montana e L200 saíram da fila a pedido do autor.
 
 ## Regras do trabalho (pedidas pelo autor)
@@ -42,9 +42,21 @@ Pedido do autor em 30/12/2026: mais tunagem, motores e câmbios; concessionária
 | Versão | Parte | Situação |
 | --- | --- | --- |
 | 0.12.0 | Motores, câmbios, quadriturbo, loja na garagem, pinturas; saem adesivos e moto | pronta, em teste pelo autor |
-| 0.12.1 | Body kits, para-choques, saias, escapamentos, aerofólios e rali | a fazer |
+| 0.12.1 | Body kits, para-choques, saias, escapamentos, aerofólios e rali | pronta, em teste pelo autor |
 | 0.12.2 | Pista de arrancada: alongar, iluminar, estacionamento | a fazer |
-| 0.12.3 em diante | Carro de arrancada, 911 GT3 RS, McLaren P1, Bugatti, um por versão, modelados em código com as medidas reais | a fazer |
+| 0.12.3 em diante | Carro de arrancada, 911 GT3 RS, McLaren P1, Bugatti, Mercedes-AMG GT3 e Mercedes-AMG One (os dois últimos pedidos no mesmo dia), um por versão, modelados em código com as medidas reais | a fazer |
+
+### 0.12.1
+
+**Aba Visual em seções:** Kits prontos, Carroceria, Asa e escape, Rali, Rodas, Luzes e vidros. Só aparece o que serve no carro.
+**Peças novas:** 5 para-choques dianteiros, 4 traseiros, 5 saias laterais, 3 alargadores de para-lama, 6 aerofólios e 5 ponteiras de escapamento. As antigas continuam iguais, com os mesmos números na partida salva. Desenho em `vehicles/BodyKit.js`, dados em `vehicles/KitData.js`.
+**Kits prontos (7):** Rua, Pista, GT, Ataque, Drift, Rali e Arrancada. O kit entra inteiro na prévia; dá para tirar qualquer peça antes de pagar. Um kit que quase não serve no carro não aparece.
+**As peças mexem no carro:** para-choque, saia e asa somam pressão do ar e tiram velocidade final (GT-R: 311 km/h original, 296 com o kit Ataque).
+**Rali:** faróis auxiliares (alcance maior no farol alto), para-barros (menos sujeira), tomada de ar no teto (motor mais frio no calor), protetor de cárter (menos dano por baixo, 8 kg), pneu de cascalho, câmbio de rali de 6 marchas e freio de mão hidráulico. Na terra, 0 a 100 do Popi T: 12,2 s com pneu de rua, 8,9 s com o de cascalho.
+**Corrigido:** triângulo preto na caçamba da picape com para-lama largo; para-choque quebrado no Zero; faixa preta em cima do carro no celular em pé ao escolher uma peça (já estava na 0.12.0).
+
+**Conferido:** 2.400 malhas (todos os carros com as peças antigas) comparadas com a 0.12.0, iguais fora as duas correções acima; 5.600 montagens com as peças novas sem ponto quebrado; compra de kit na carreira com o valor certo, sem dinheiro, salvar e reabrir; robô que aperta todas as opções da aba Visual em 9 carros, no PC e no celular; física; provas de rali e Centro; inglês e espanhol.
+**Não testado:** aparelhos reais.
 
 ### 0.12.0
 

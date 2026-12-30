@@ -78,9 +78,10 @@ export function underbody(G, f, o) {
   if (!o.rear && za + 0.55 < zb) box(-0.3, y - 0.002, za + 0.24, 0.4, 0.05, 0.4, 0.02, RUB, K.trim, { seg: 2 }); // tanque
   // escapamento: coletor, catalisador, tubo, silencioso e saídas
   const tips = o.tips || [], side = o.side, big = o.big ? 1.25 : 1, r = 0.026 * big, ye = y - 0.012, zm = o.rear ? aR - Ra * 0.75 : lerp(aR - Ra * 0.6, zR, 0.42), sx = 0.17;
+  if (side === 2) return; // escape direto no para-lama: nada passa por baixo
   if (!o.rear) { pipe([[0.08, y + 0.03, en - 0.1], [sx, ye, en - 0.3], [sx, ye, en - 0.42]], r, BLUED); G.lathe(sx, ye, en - 0.42, [[0, r], [-0.05, 0.055], [-0.24, 0.055], [-0.3, r]], 14, K.trim, { axis: 'z', col: BLUED }); pipe([[sx, ye, en - 0.7], [sx, ye, aR + 0.45], [sx + 0.03, ye + 0.01, aR + 0.1], [sx, ye + 0.03, zm + 0.14]], r, STEEL); }
   else pipe([[0.14, y + 0.04, en - 0.1], [0.2, ye + 0.03, aR - 0.1], [0.14, ye + 0.05, zm + 0.1]], r, BLUED, { mirror: true });
-  if (side) { const [tx, ty, tz] = tips[0]; pipe([[sx, ye, aR + 0.6], [tx * 0.6, ye, tz + 0.06], [tx - 0.05, ty, tz]], r, STEEL); return; }
+  if (side) { for (const [tx, ty, tz] of tips.slice(0, 2)) pipe([[sx, ye, aR + 0.6], [tx * 0.6, ye, tz + 0.06], [tx - 0.05 * Math.sign(tx), ty, tz]], r, STEEL); return; }
   const my = Math.max(ye + 0.055, f.low ? f.low(zm) - 0.005 : 0); if (o.big > 1) G.lathe(0, my, zm, [[-0.27, r], [-0.25, 0.062], [0.25, 0.062], [0.27, r]], 16, K.trim, { axis: 'x', col: STEEL }); else box(0, my, zm, 0.62, 0.12, 0.2, 0.05, STEEL, K.trim, { seg: 2 });
   for (const [tx, ty, tz] of tips) pipe([[clamp(tx, -0.28, 0.28), my, zm - 0.06], [lerp(clamp(tx, -0.28, 0.28), tx, 0.6), lerp(my, ty, 0.7), lerp(zm, tz, 0.55)], [tx, ty, tz + 0.05]], Math.min(r, 0.034), STEEL);
 }

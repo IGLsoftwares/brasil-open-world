@@ -9,6 +9,7 @@
 import { buildEngine, INDUCTION } from '../sim/EngineModel.js';
 import { DEFAULT_SETUP, measure } from '../sim/CarPhysics.js';
 import { VEHICLE_SPECS } from './VehicleSpecs.js';
+import { EXTRA, FENDER_W, FRONT_DF, RALLY, REAR_DF, SCOOP_COOL, SKID_ARMOR, SKID_KG, SKIRT_DF, WING_DF } from './KitData.js';
 
 const lv = (...names) => names.map((label, i) => ({ id: i, label }));
 
@@ -37,15 +38,17 @@ export const PARTS = {
     { id: 'race7', label: '7 marchas de corrida', mult: 2.6, gears: 7, low: 0.32, time: 0.05, kg: -14, hold: 1 },
     { id: 'dct7', label: '7 marchas, dupla embreagem', mult: 2, gears: 7, low: 0.26, time: 0.06, kg: 16, hold: 0.5 },
     { id: 'at8', label: '8 marchas, conversor de torque', mult: 1.3, gears: 8, low: 0.26, time: 0.07, kg: 21, hold: 1 },
-    { id: 'at10', label: '10 marchas', mult: 1.8, gears: 10, low: 0.23, time: 0.05, kg: 26, hold: 1 }], desc: 'Muda o número de marchas, o tempo de troca e o peso. Poucas marchas arrancam sem perder tempo trocando; muitas mantêm o motor no melhor giro' },
+    { id: 'at10', label: '10 marchas', mult: 1.8, gears: 10, low: 0.23, time: 0.05, kg: 26, hold: 1 },
+    { id: 'rali6', label: '6 marchas de rali, curtas', mult: 2.2, gears: 6, low: 0.36, time: 0.045, kg: -8, hold: 1, short: 1.16 }], desc: 'Muda o número de marchas, o tempo de troca e o peso. Poucas marchas arrancam sem perder tempo trocando; muitas mantêm o motor no melhor giro' },
   shift: { group: 'transmissao', label: 'Trocas', price: 1500, options: lv('Originais', 'Curtas', 'Rápidas', 'Dupla embreagem'), desc: '-22% no tempo de troca por nível' },
   clutch: { group: 'transmissao', label: 'Embreagem', price: 1100, options: lv('Original', 'Reforçada', 'Cerâmica', 'Multidisco'), desc: 'Segura mais torque sem patinar' },
   diff: { group: 'transmissao', label: 'Diferencial', price: 1700, options: lv('Original', 'Blocante 1 via', 'Blocante 2 vias', 'Soldado'), desc: 'Mais tração na saída de curva e no drift. Libera o bloqueio na aba Acerto; soldado gira as duas rodas sempre juntas' },
   drive: { group: 'transmissao', label: 'Tração', price: 0, free: true, options: [{ id: 0, label: 'Original' }, { id: 'FWD', label: 'Dianteira' }, { id: 'RWD', label: 'Traseira' }, { id: 'AWD', label: 'Integral', mult: 1.8 }], desc: 'Escolhida na tela Tração e câmbio, sem custo' },
   brakes: { group: 'chassi', label: 'Freios', price: 1300, options: lv('Originais', 'Esportivos', 'Ventilados', 'Cerâmica'), desc: '+12% por nível e menos fadiga' },
   suspension: { group: 'chassi', label: 'Suspensão', price: 1600, options: [...lv('Original', 'Esportiva', 'Rosca ajustável', 'Competição'), { id: 4, label: 'Rali, curso longo', mult: 3 }, { id: 5, label: 'A ar', mult: 3.4 }], desc: 'Menos rolagem e mais aderência. A rosca libera altura e cambagem; a de rali engole buraco; a ar vai do chão ao alto' },
-  tires: { group: 'chassi', label: 'Pneus', price: 1200, options: [...lv('Rua', 'Esportivos', 'Semi-slick', 'Slick'), { id: 4, label: 'Drift', mult: 1 }, { id: 5, label: 'Lama', mult: 1.2 }], desc: 'Slick gruda no seco e aquaplana na chuva; lama é para terra' },
+  tires: { group: 'chassi', label: 'Pneus', price: 1200, options: [...lv('Rua', 'Esportivos', 'Semi-slick', 'Slick'), { id: 4, label: 'Drift', mult: 1 }, { id: 5, label: 'Lama', mult: 1.2 }, { id: 6, label: 'Cascalho, de rali', mult: 1.6 }], desc: 'Slick gruda no seco e aquaplana na chuva; lama é para terra; cascalho é o que mais agarra na terra e ainda anda bem no asfalto' },
   tireW: { group: 'chassi', label: 'Largura dos pneus', price: 900, options: lv('Original', '+10 mm', '+20 mm', '+30 mm'), desc: '+1,3% de aderência por nível; aquaplana um pouco mais cedo' },
+  hbrake: { group: 'chassi', label: 'Freio de mão hidráulico', price: 1100, options: lv('Original', 'Hidráulico, de rali'), desc: 'Trava as rodas de trás na hora e corta a tração delas: o carro gira mais fácil no cotovelo e no drift' },
   steerKit: { group: 'chassi', label: 'Kit de ângulo de esterço', price: 1400, options: lv('Original', '+8 graus', '+15 graus'), desc: 'As rodas viram mais: ajuda a segurar o drift e a manobrar' },
   floor: { group: 'chassi', label: 'Assoalho plano', price: 2300, options: lv('Original', 'Parcial', 'Completo com difusor'), desc: 'Mais pressão no chão e menos arrasto em alta velocidade' },
   weight: { group: 'chassi', label: 'Redução de peso', price: 2000, options: lv('Completo', 'Alívio leve', 'Alívio total', 'Fibra de carbono'), desc: '-4,5% de massa por nível' },
@@ -53,24 +56,25 @@ export const PARTS = {
 };
 
 export const VISUAL = {
-  frontBumper: { label: 'Para-choque dianteiro', price: 1400, options: lv('Original', 'Esportivo', 'Racing com splitter', 'Drift', 'Quebra-mato') },
-  rearBumper: { label: 'Para-choque traseiro', price: 1200, options: lv('Original', 'Difusor', 'Racing', 'Drift') },
-  skirts: { label: 'Saias laterais', price: 900, options: lv('Originais', 'Discretas', 'Racing', 'Com aletas') },
+  frontBumper: { label: 'Para-choque dianteiro', price: 1400, options: [...lv('Original', 'Esportivo', 'Racing com splitter', 'Drift', 'Quebra-mato'), ...EXTRA.frontBumper] },
+  rearBumper: { label: 'Para-choque traseiro', price: 1200, options: [...lv('Original', 'Difusor', 'Racing', 'Drift'), ...EXTRA.rearBumper] },
+  skirts: { label: 'Saias laterais', price: 900, options: [...lv('Originais', 'Discretas', 'Racing', 'Com aletas'), ...EXTRA.skirts] },
   hood: { label: 'Capô', price: 1100, options: lv('Original', 'Com scoop', 'Ventilado', 'Fibra de carbono', 'Ram air') },
   canards: { label: 'Aletas dianteiras', price: 700, options: lv('Sem', 'Simples', 'Duplas') },
-  fenders: { label: 'Body kit (para-lamas)', price: 3800, options: lv('Original', 'Alargado', 'Widebody parafusado') },
-  spoiler: { label: 'Aerofólio', price: 1600, options: lv('Original', 'Lip', 'Ducktail', 'Asa GT', 'Asa pescoço de cisne', 'Sem aerofólio', 'Asa dupla', 'Time attack', 'Rali, alta') },
+  fenders: { label: 'Body kit (para-lamas)', price: 3800, options: [...lv('Original', 'Alargado', 'Widebody parafusado'), ...EXTRA.fenders] },
+  spoiler: { label: 'Aerofólio', price: 1600, options: [...lv('Original', 'Lip', 'Ducktail', 'Asa GT', 'Asa pescoço de cisne', 'Sem aerofólio', 'Asa dupla', 'Time attack', 'Rali, alta'), ...EXTRA.spoiler] },
   wingMat: { label: 'Acabamento do aerofólio', price: 350, options: lv('Padrão da peça', 'Cor da carroceria', 'Preto brilhante', 'Fibra de carbono') },
   roof: { label: 'Teto', price: 1300, options: lv('Pintado', 'Fibra de carbono', 'Preto brilhante', 'Cor secundária') },
   rims: { label: 'Rodas', price: 1800, options: lv('Originais', '5 raios', 'Multirraios', 'Raio duplo', 'Colmeia', 'Bordão (deep dish)', 'Turbofan', 'Clássica', 'Concept', 'Aro off-road', 'Malha de corrida', '6 raios forjada', 'Trava central GT', '10 raios finos') },
   tireMark: { label: 'Faixa no pneu', price: 250, options: lv('Sem', 'Branca', 'Amarela', 'Vermelha', 'Letras brancas') },
   rimSize: { label: 'Aro', price: 700, options: [{ id: 0, label: 'Original' }, { id: 1, label: '+1"' }, { id: 2, label: '+2"' }, { id: 3, label: '+3"' }] },
   tint: { label: 'Insulfilm', price: 450, options: lv('Sem', 'Leve', 'Escuro', 'Limusine') },
-  exhaustTip: { label: 'Ponteiras', price: 500, options: lv('Originais', 'Dupla', 'Quádrupla', 'Central', 'Lateral', 'Canhão de corrida', 'Titânio queimado', 'Tripla central') },
+  exhaustTip: { label: 'Ponteiras', price: 500, options: [...lv('Originais', 'Dupla', 'Quádrupla', 'Central', 'Lateral', 'Canhão de corrida', 'Titânio queimado', 'Tripla central'), ...EXTRA.exhaustTip] },
   cage: { label: 'Gaiola pintada', price: 400, options: lv('Preta', 'Branca', 'Vermelha', 'Amarela') },
   headTint: { label: 'Cor dos faróis', price: 300, options: lv('Branca', 'Amarela', 'Azulada') },
   tailTint: { label: 'Lanternas', price: 300, options: lv('Originais', 'Fumê', 'Escurecidas') },
   stance: { label: 'Offset das rodas', price: 400, options: lv('Original', 'Rente ao para-lama', 'Para fora') },
+  ...RALLY,
 };
 /** Adesivos e envelopamentos ficaram para uma versão futura (pedido do autor): o desenho continua em Livery.js e o que
  *  estava colado segue gravado na partida, mas nada aparece no carro nem na oficina. true volta com tudo. */
@@ -151,7 +155,7 @@ export function partPrice(spec, key, option) {
   if (o.id === 0) return 0;
   return r10(p.price * (o.mult ?? (typeof o.id === 'number' ? Math.pow(o.id, 1.25) : 1)) * priceTier(spec));
 }
-export function visualPrice(key, option) { const v = VISUAL[key]; return option === 0 ? 0 : r10(v.price * (1 + 0.35 * (Math.min(5, option) - 1))); }
+export function visualPrice(key, option) { const v = VISUAL[key], mu = option ? v.options.find((o) => o.id === option)?.mult : 0; if (mu) return r10(v.price * mu); return option === 0 ? 0 : r10(v.price * (1 + 0.35 * (Math.min(5, option) - 1))); }
 export const COSMETIC_PRICE = { paint: 350, finish: 280, color2: 250, rimColor: 300, neon: 900, caliper: 220, interior: 800, pattern: 900, wrap: 1200, sticker: 80, badge: 120, plate: 150 };
 
 /** Diferencial traseiro: faixa de bloqueio acelerando (min, max, std) e na reduzida (c…), conforme a peça. */
@@ -191,27 +195,27 @@ export function resolve(base, mods, setup) {
     redlineAdd: el ? 0 : m.cams * 200 + m.internals * 150,
     boostMax: ind === 'na' ? 0 : stock * 1.12 + 0.3 * m.turboSize + 0.12 * m.fuel + 0.22 * m.internals + 0.06 * m.intercooler + 0.4 * quad,
     boostDefault: ind === 'na' ? 0 : stock + 0.2 * m.turboSize + 0.2 * quad,
-    cooling: 1 + 0.2 * m.cooling + 0.12 * m.intercooler, lagMul: (1 + 0.16 * m.turboSize) * (1 - 0.05 * m.exhaust) * (1 - 0.18 * m.turboCore), spoolMul: (1 + 0.05 * m.turboSize) * (1 - 0.08 * m.turboCore), hold: [0.09, 0.3, 0.55][m.bov] || 0.09, antilag: [0, 0.5, 0.85][m.antilag] || 0, inertiaMul: (1 - 0.07 * m.clutch) * (1 - 0.13 * m.flywheel),
+    cooling: 1 + 0.2 * m.cooling + 0.12 * m.intercooler + (SCOOP_COOL[m.roofScoop] || 0), lagMul: (1 + 0.16 * m.turboSize) * (1 - 0.05 * m.exhaust) * (1 - 0.18 * m.turboCore), spoolMul: (1 + 0.05 * m.turboSize) * (1 - 0.08 * m.turboCore), hold: [0.09, 0.3, 0.55][m.bov] || 0.09, antilag: [0, 0.5, 0.85][m.antilag] || 0, inertiaMul: (1 - 0.07 * m.clutch) * (1 - 0.13 * m.flywheel),
   };
   const map = { boost: st.boost, ignition: st.ignition, afr: st.afr, rev: st.rev };
   const engine = buildEngine(eb, parts, map);
   s.kw = engine.cv * 0.7355; s.redline = engine.redline; s.cyl = eb.cyl; s.sound = swap?.sound || base.sound; s.voice = voiceOf(s.sound, s.cyl, swap ? swap.block : base.id); s.idleRpm = eb.idle;
   if (swap) { s.electric = el; if (el) { s.gears = 1; s.fuelCap = swap.battery; } }
-  if (bx) { s.gears = bx.gears; s.low = bx.low; }
+  if (bx) { s.gears = bx.gears; s.low = bx.low; s.short = bx.short; }
   s.gearbox = swap?.electric ? 'auto' : m.gearbox || base.gearbox; s.drive = m.drive || base.drive;
   s.shiftTime = Math.max(0.03, (bx?.time ?? base.shiftTime) * (1 - 0.22 * m.shift) * (m.gearbox === 'seq' && base.gearbox !== 'seq' ? 0.55 : 1));
   s.clutch = m.clutch + (bx?.hold || 0); s.nitro = m.nitro;
-  const tire = [{ mu: 1, tread: 1 }, { mu: 1.06, tread: 1.05 }, { mu: 1.13, tread: 1.25 }, { mu: 1.2, tread: 1.6 }, { mu: 0.98, tread: 1.1 }, { mu: 0.94, tread: 0.7, off: true }][m.tires] || { mu: 1, tread: 1 };
-  const su = SUSP[m.suspension] || SUSP[0]; s.travel = su.travel * (base.offroad ? 1.45 : 1); s.boostGear = m.ecu >= 2; s.flatShift = m.ecu >= 2 ? 0.55 : 0; s.steerMax = base.steerMax + [0, 0.14, 0.26][m.steerKit]; s.dragMul = 1 - 0.02 * m.floor;
-  s.mu = base.mu * tire.mu * (1 + 0.012 * su.k) * (1 + 0.008 * m.rimSize) * (1 + 0.015 * m.fenders) * (1 + 0.013 * m.tireW); s.tread = tire.tread * (1 + 0.07 * m.tireW); s.offroad = base.offroad || tire.off || !!su.off;
+  const tire = [{ mu: 1, tread: 1 }, { mu: 1.06, tread: 1.05 }, { mu: 1.13, tread: 1.25 }, { mu: 1.2, tread: 1.6 }, { mu: 0.98, tread: 1.1 }, { mu: 0.94, tread: 0.7, off: true }, { mu: 0.97, tread: 0.8, off: 1.42 }][m.tires] || { mu: 1, tread: 1 };
+  const fw = FENDER_W[m.fenders] || 0, su = SUSP[m.suspension] || SUSP[0]; s.travel = su.travel * (base.offroad ? 1.45 : 1); s.boostGear = m.ecu >= 2; s.flatShift = m.ecu >= 2 ? 0.55 : 0; s.steerMax = base.steerMax + [0, 0.14, 0.26][m.steerKit]; s.dragMul = 1 - 0.02 * m.floor;
+  s.mu = base.mu * tire.mu * (1 + 0.012 * su.k) * (1 + 0.008 * m.rimSize) * (1 + 0.015 * fw) * (1 + 0.013 * m.tireW); s.tread = tire.tread * (1 + 0.07 * m.tireW); s.offroad = base.offroad || !!tire.off || !!su.off; if (tire.off > 1) s.offMul = tire.off; s.hyd = !!m.hbrake;
   s.grip = base.grip * tire.mu * (1 + 0.03 * su.k);
   s.brake = base.brake * (1 + 0.12 * m.brakes); s.susp = base.susp * (1 - 0.17 * su.k);
-  s.mass = Math.max(120, base.mass * (1 - 0.045 * m.weight) + (swap ? swap.mass - 40 * base.cyl : 0) * (base.mass > 600 ? 0.5 : 0) + (m.rollcage || 0) * 14 + m.tireW * 4 - m.flywheel * 2 + (bx?.kg || 0) + quad * 35);
-  const wing = [0, 0.1, 0.18, 0.55, 0.7, -0.05, 0.85, 1.05, 0.5][m.spoiler] || 0;
-  s.downforce = Math.max(0, (base.downforce || 0) + wing + m.wingA * 0.04 + [0, 0.05, 0.25, 0.08, -0.05][m.frontBumper] + [0, 0.12, 0.2, 0][m.rearBumper] + [0, 0.02, 0.05, 0.08][m.skirts] + 0.05 * m.canards + [0, 0.08, 0.2][m.floor]);
+  s.mass = Math.max(120, base.mass * (1 - 0.045 * m.weight) + (swap ? swap.mass - 40 * base.cyl : 0) * (base.mass > 600 ? 0.5 : 0) + (m.rollcage || 0) * 14 + m.tireW * 4 - m.flywheel * 2 + (bx?.kg || 0) + quad * 35 + (SKID_KG[m.skid] || 0));
+  const wing = WING_DF[m.spoiler] || 0;
+  s.downforce = Math.max(0, (base.downforce || 0) + wing + m.wingA * 0.04 + (FRONT_DF[m.frontBumper] || 0) + (REAR_DF[m.rearBumper] || 0) + (SKIRT_DF[m.skirts] || 0) + 0.05 * m.canards + [0, 0.08, 0.2][m.floor]);
   s.maxSpeed = base.maxSpeed * Math.cbrt(Math.max(0.3, s.kw / base.kw)) * (1 - wing * 0.03) * Math.min(1, engine.redline / engine.redline);
-  s.clearance = Math.max(0.03, base.clearance + (st.rideH - su.low) * 0.01); s.track = base.track ? base.track + 0.05 * m.fenders + 0.025 * m.stance : base.track;
-  s.armor = 1 + 0.35 * m.rollcage; s.power = base.power * (s.kw / base.kw);
+  s.clearance = Math.max(0.03, base.clearance + (st.rideH - su.low) * 0.01); s.track = base.track ? base.track + 0.05 * fw + 0.025 * m.stance : base.track;
+  s.armor = 1 + 0.35 * m.rollcage; s.skid = SKID_ARMOR[m.skid] || 1; s.power = base.power * (s.kw / base.kw);
   // acerto dentro do que as peças permitem: tirar a peça desfaz o que ela liberava
   const D = diffOf(base, m); st.diffR = Math.min(D.max, Math.max(D.min, setup.diffR ?? D.std)); st.diffF = s.drive === 'FWD' ? Math.min(D.max, Math.max(D.min, setup.diffF ?? D.std)) : setup.diffF ?? 0.2; st.coast = Math.min(D.cmax, Math.max(D.cmin, setup.coast ?? D.cstd));
   for (const f of SETUP_FIELDS) if (st[f.id] != null && !['boost', 'ignition', 'rev'].includes(f.id)) { if (!setupOpen(f, m)) st[f.id] = DEFAULT_SETUP[f.id] ?? f.def; else { const L = setupLimits(f, m, base); st[f.id] = Math.max(L.min, Math.min(L.max, st[f.id])); } }
@@ -230,7 +234,7 @@ export function performance(base, mods, setup, mode = 'racing') {
 export const performanceCached = (base, mods, setup, mode = 'racing') => cache.get(perfKey(base, mods, setup, mode)) || null;
 function perfKey(base, mods, setup, mode) {
   const pick = {}; for (const k in PARTS) pick[k] = mods?.[k] || 0; const st = {}; for (const f of SETUP_FIELDS) { const x = setup?.[f.id]; if (x != null && x !== (DEFAULT_SETUP[f.id] ?? f.def)) st[f.id] = x; }
-  return JSON.stringify([base.id, pick, mods?.swap?.id, mods?.swap?.kw, mods?.spoiler, mods?.frontBumper, mods?.rearBumper, mods?.wingA, mods?.skirts, mods?.canards, mods?.fenders, mods?.rimSize, st, mode]);
+  return JSON.stringify([base.id, pick, mods?.swap?.id, mods?.swap?.kw, mods?.spoiler, mods?.frontBumper, mods?.rearBumper, mods?.wingA, mods?.skirts, mods?.canards, mods?.fenders, mods?.rimSize, ...(mods?.skid || mods?.roofScoop ? [mods.skid, mods.roofScoop] : []), st, mode]);
 }
 export function partsValue(spec, mods = {}) {
   let v = 0;

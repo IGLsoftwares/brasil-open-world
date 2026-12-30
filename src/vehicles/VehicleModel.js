@@ -31,6 +31,7 @@ import { drawLivery, liveryTexture, newLiveryCanvas } from './Livery.js';
 import { BRANDS } from './VehicleSpecs.js';
 import { lampColor, lampPoints } from './lamps.js';
 import { defaultMods, DECALS } from './Tuning.js';
+import { FENDER_W } from './KitData.js';
 
 export const MODEL_QUALITY = { physical: true, hiDist: 26, midDist: 95, lowDist: 420, hiQ: 2, livery: 1 };
 /** Carrocerias realistas (spec.hero). Cada carro novo do catálogo entra aqui com a própria ficha de desenho. */
@@ -43,7 +44,7 @@ const lerp = (a, b, t) => a + (b - a) * t, clamp = (v, a, b) => Math.max(a, Math
 
 // ------------------------------------------------------------------ geometrias em cache
 const cache = new Map();
-const KIT = ['frontBumper', 'rearBumper', 'skirts', 'hood', 'fenders', 'spoiler', 'roof', 'exhaustTip', 'wingH', 'wingA', 'wingMat', 'canards', 'floor', 'rollcage', 'cage', 'ev'];
+const KIT = ['frontBumper', 'rearBumper', 'skirts', 'hood', 'fenders', 'spoiler', 'roof', 'exhaustTip', 'wingH', 'wingA', 'wingMat', 'canards', 'floor', 'rollcage', 'cage', 'ev', 'lampPod', 'flaps', 'roofScoop', 'skid'];
 /** ev: carro a combustão convertido para elétrico na oficina (some o escapamento, entram as baterias no assoalho). */
 const kitOf = (m) => { const k = {}; for (const x of KIT) k[x] = m[x] || 0; return k; };
 let rimData, dirtyBuilds = 0;
@@ -206,14 +207,14 @@ export class VehicleModel {
 
   /** Cria (ou refaz) as rodas do nível detalhado/médio. */
   _wheels() {
-    const s = this.spec, m = this.mods, eff = this.eff, tw = tire(s) * (1 + 0.1 * m.fenders + 0.05 * m.stance + 0.05 * m.tireW), style = m.rims || DEFAULT_RIM[s.style] || 1, mk = m.tireMark || 0, stock = this.heavy || this.moto, axles = this._axles || (this._axles = this._probeSrc().axles || [{ z: s.wheelBase / 2, front: true }, { z: -s.wheelBase / 2, front: false }]);
+    const s = this.spec, m = this.mods, eff = this.eff, tw = tire(s) * (1 + 0.1 * (FENDER_W[m.fenders] || 0) + 0.05 * m.stance + 0.05 * m.tireW), style = m.rims || DEFAULT_RIM[s.style] || 1, mk = m.tireMark || 0, stock = this.heavy || this.moto, axles = this._axles || (this._axles = this._probeSrc().axles || [{ z: s.wheelBase / 2, front: true }, { z: -s.wheelBase / 2, front: false }]);
     if (rimData === undefined && conceptReady()) rimData = conceptRim();
     const key = `${style}:${m.rimSize}:${tw.toFixed(3)}:${eff.track}:${this.hiQ}:${mk}:${m.suspension}`; if (this._wheelKey === key) return; this._wheelKey = key; if (this.levels[2]) { this._drop(this.levels[2]); this.levels[2] = null; if (this.level === 2) { this.level = -1; this._redo = true; } }
     for (const w of this.wheels) this.root.remove(w.pivot); this.wheels = [];
     const hw = s.hero && !m.rims ? HEROES[s.hero].wheel : null; // roda original das carrocerias realistas
     const hiQ = this.hiQ, inc = stock ? 0 : m.rimSize, wheel = (q) => (hw ? buildHeroWheel(s.wheelR, tw, hw, m.rimSize, q === 2 ? hiQ : q, q ? mk : 0) : buildWheel(s.wheelR, tw, style === 8 && q < 2 ? 1 : style, inc, q === 2 ? hiQ : q, q === 2 ? rimData || null : null, q ? mk : 0)), sides = this.moto ? [0] : [1, -1];
     this._wheelSet = { key, hi: () => wheel(2), mid: () => wheel(1), far: () => wheel(0).wheel };
-    const half = s.W / 2, tr = this.moto ? 0 : s.model === 'concept' ? half * 0.965 - tw * 0.5 + 0.02 * m.stance + 0.03 * m.fenders : this.heavy ? half - tw * 0.5 + 0.018   : half - tw * 0.5 - (s.hero ? HEROES[s.hero].wheel.inset ?? 0.012 : 0.035) + (0.018 * m.stance + 0.03 * m.fenders);
+    const half = s.W / 2, tr = this.moto ? 0 : s.model === 'concept' ? half * 0.965 - tw * 0.5 + 0.02 * m.stance + 0.03 * (FENDER_W[m.fenders] || 0) : this.heavy ? half - tw * 0.5 + 0.018   : half - tw * 0.5 - (s.hero ? HEROES[s.hero].wheel.inset ?? 0.012 : 0.035) + (0.018 * m.stance + 0.03 * (FENDER_W[m.fenders] || 0));
     for (const ax of axles) for (const side of sides) {
       const pivot = new THREE.Group(), tilt = new THREE.Group(), spin = new THREE.Group(), [kx, kr] = (!ax.front && HEROES[s.hero]?.wheel.rear) || [1, 1], y = s.wheelR * kr; pivot.position.set(side * tr, y, ax.z); pivot.add(tilt); tilt.add(spin); pivot.rotation.order = 'YXZ'; if (kr !== 1) tilt.scale.set(kx, kr, kr); // roda traseira maior que a dianteira
       this.root.add(pivot); this.wheels.push({ pivot, tilt, spin, hi: null, mid: null, caliper: null, dual: !!ax.dual, front: ax.front, side, z: ax.z, baseY: y, kx, kr, xi: tr - (tw * kx) / 2 });

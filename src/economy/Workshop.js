@@ -10,6 +10,7 @@
 import { DEFAULT_RIM } from '../vehicles/Wheels.js';
 import { SHAPES } from '../vehicles/CarBody.js';
 import { COMBUSTION, PARTS, VISUAL, COSMETIC_PRICE, partPrice, visualPrice, ENGINE_STEPS, enginePartPrice, stepCount, buildFromProject, SWAPS, BLOCKS, defaultMods, priceTier } from '../vehicles/Tuning.js';
+import { KITS, KIT_KEYS, WING_ADJ } from '../vehicles/KitData.js';
 
 export const LABOR = 1.12; // peça instalada na hora: +12% de mão de obra
 export const ONLINE = 0.85; // na internet sai 15% mais barato
@@ -19,16 +20,17 @@ const r10 = (v) => Math.round(v / 10) * 10;
 /** Peças que não existem para certos tipos de veículo. */
 const HEAVY = ['truck', 'bus'];
 const NOT = {
-  heavy: { parts: ['trans', 'drive', 'nitro', 'floor', 'steerKit', 'tireW', 'rollcage'], visual: ['canards', 'wingMat', 'cage', 'frontBumper', 'rearBumper', 'skirts', 'hood', 'fenders', 'spoiler', 'roof', 'stance', 'rimSize', 'exhaustTip'] },
+  heavy: { parts: ['trans', 'drive', 'nitro', 'floor', 'steerKit', 'tireW', 'rollcage', 'hbrake'], visual: ['lampPod', 'flaps', 'roofScoop', 'skid', 'canards', 'wingMat', 'cage', 'frontBumper', 'rearBumper', 'skirts', 'hood', 'fenders', 'spoiler', 'roof', 'stance', 'rimSize', 'exhaustTip'] },
   electric: { parts: COMBUSTION, visual: ['exhaustTip'] },
-  concept: { parts: [], visual: ['roof', 'stance', 'cage'] },
+  concept: { parts: [], visual: ['roof', 'stance', 'cage', 'lampPod', 'flaps', 'roofScoop', 'skid'] },
 };
 export function fits(spec, kind, key) {
   const k = kind === 'part' ? 'parts' : 'visual', st = spec.style;
   if ((HEAVY.includes(st) || spec.heavy) && NOT.heavy[k].includes(key)) return false;
   if (spec.electric && NOT.electric[k].includes(key)) return false;
   if (spec.model === 'concept' && NOT.concept[k].includes(key)) return false;
-  if (key === 'roof' && st === 'roadster') return false; // teto de vidro de fábrica
+  if (['roof', 'roofScoop'].includes(key) && st === 'roadster') return false; // teto de vidro de fábrica
+  if (key === 'skid' && spec.electric) return false; // sem cárter
   return true;
 }
 /** A ficha que a oficina usa para saber o que serve no carro: com o motor trocado, vale a aspiração (ou a bateria) do motor novo. */
@@ -41,6 +43,7 @@ export function optionsFor(spec, key) {
   if (key === 'induction') o = o.filter((x) => x.id !== (spec.induction || 'na'));
   return o;
 }
+const REAR_ENGINE = ['midus', 'rearcoupe', 'carrera', 'huracan'];
 /** Opções visuais que mudam alguma coisa neste carro: tira as que repetem o que ele já traz de fábrica. */
 const DUAL = ['popit', 'trilha', 'faisca', 'bisao', 'bisao69', 'aguia', 'kazek', 'rotor', 'kaze', 'falke'];
 export function visualOptions(spec, key, mods = {}) {
@@ -52,12 +55,23 @@ export function visualOptions(spec, key, mods = {}) {
   if (key === 'skirts' && !con && !hero && (sh.seats === 2 || sh.stripe)) hide.push(1);
   if (key === 'hood' && !con && !hero) { if (sh.scoop) hide.push(1); if (sh.vents) hide.push(2); }
   if (key === 'exhaustTip' && !hero && DUAL.includes(spec.id)) hide.push(1);
-  if (con) { if (key === 'exhaustTip') hide.push(spec.id === 'saetta' ? 1 : spec.id === 'vortice' ? 3 : -1); if (key === 'hood') return VISUAL.hood.options.filter((x) => x.id === 0 || x.id === 3); if (['frontBumper', 'rearBumper', 'skirts'].includes(key)) return VISUAL[key].options.filter((x) => x.id < 4); }
-  if (key === 'wingMat') { const s = mods.spoiler || 0; hide.push(s === 1 || s === 2 ? 1 : 3); }
+  if (con) { if (key === 'exhaustTip') hide.push(spec.id === 'saetta' ? 1 : spec.id === 'vortice' ? 3 : -1); if (key === 'hood') return VISUAL.hood.options.filter((x) => x.id === 0 || x.id === 3); }
+  if (key === 'wingMat') { const s = mods.spoiler || 0; hide.push([1, 2, 30, 31, 34].includes(s) ? 1 : s === 32 ? 2 : 3); }
+  // peças desta leva que não assentam em certas carrocerias
+  if (con) { const ok = { spoiler: [31, 33, 35], skirts: [4, 6, 8], frontBumper: [6], exhaustTip: [8, 9, 10] }[key]; if (['frontBumper', 'rearBumper', 'skirts', 'fenders', 'spoiler', 'exhaustTip'].includes(key)) return VISUAL[key].options.filter((x) => (!hide.includes(x.id) && x.id < { frontBumper: 4, rearBumper: 4, skirts: 4, fenders: 3, spoiler: 30, exhaustTip: 8 }[key]) || ok?.includes(x.id) || (mods[key] || 0) === x.id); }
+  if (key === 'spoiler') { if (st === 'pickup') hide.push(30, 31, 32, 33, 34); else if (!hero && (sh.boxy || sh.wins === 3 || ['hatch', 'hothatch', 'van'].includes(st))) hide.push(30, 32, 35); if (st === 'roadster') hide.push(34); }
+  if (key === 'exhaustTip' && REAR_ENGINE.includes(st)) hide.push(12); // motor atrás: não há escape saindo na frente
+  if (key === 'lampPod' && st === 'roadster') hide.push(3);
   return VISUAL[key].options.filter((o) => !hide.includes(o.id) || (mods[key] || 0) === o.id);
 }
 /** O carro tem um aerofólio com altura e ângulo ajustáveis? */
-export const wingAdjust = (mods) => [3, 4, 6, 7, 8].includes(mods.spoiler);
+export const wingAdjust = (mods) => WING_ADJ.includes(mods.spoiler);
+/** O que um kit pronto põe neste carro: só o que serve nele e ainda não está lá. kit null = tudo de volta ao original. */
+export function kitItems(v, kit) {
+  const S = shopSpec(v), M = kit ? { ...v.mods, ...kit.set } : v.mods, set = kit ? kit.set : Object.fromEntries(KIT_KEYS.map((k) => [k, 0]));
+  return Object.entries(set).filter(([k, o]) => fits(S, 'visual', k) && (v.mods[k] || 0) !== o && visualOptions(v.baseSpec, k, k === 'wingMat' ? M : v.mods).some((x) => x.id === o)).map(([key, opt]) => ({ key, opt }));
+}
+export { KITS, KIT_KEYS };
 /** Motor/central exigem outra peça antes? Devolve o motivo ou null. mods: peças consideradas (inclui o que está em prévia). */
 export function requirement(v, key, opt, mods = v.mods) {
   const m = mods, ind = m.induction || m.swap?.induction || v.baseSpec.induction || 'na', charged = ind !== 'na';

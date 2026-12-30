@@ -10,6 +10,7 @@
 import * as THREE from 'three';
 import { buildVehicleModel } from './VehicleModel.js';
 import { resolve, defaultMods } from './Tuning.js';
+import { FLAP_DIRT } from './KitData.js';
 import { CarPhysics } from '../sim/CarPhysics.js';
 import { lampKind } from './lamps.js';
 import { DRAG_CUT } from '../sim/Slipstream.js';
@@ -181,8 +182,8 @@ export class Vehicle {
     if (this.model.level < 2 || this.phys) this.model.deform(clamp(lx, -S.W / 2, S.W / 2), S.clearance + S.H * 0.32, clamp(lz, -S.L / 2, S.L / 2), nlx, nlz, e * 0.014, 0.42 + Math.min(0.5, e * 0.03));
     d.body = clamp(d.body + e * 0.011, 0, 1);
     const front = lz > S.L * 0.28, eng = S.style === 'midus' || S.model === 'concept' || S.style === 'rearcoupe' ? lz < -S.L * 0.28 : front;
-    if (eng && v > 6) d.engine = clamp(d.engine + (v - 6) * k * 0.008, 0, 0.92);
-    if (front && v > 7) { d.steering = clamp(d.steering + (v - 7) * k * 0.012, 0, 1); if (this.phys) this.phys.damageSide = lx > 0 ? 1 : -1; }
+    const sk = front ? S.skid || 1 : 1; if (eng && v > 6) d.engine = clamp(d.engine + ((v - 6) * k * 0.008) / sk, 0, 0.92); // o protetor de cárter segura parte da pancada
+    if (front && v > 7) { d.steering = clamp(d.steering + ((v - 7) * k * 0.012) / sk, 0, 1); if (this.phys) this.phys.damageSide = lx > 0 ? 1 : -1; }
     this.model.setDamage(d.body);
   }
 
@@ -324,7 +325,7 @@ export class Vehicle {
     to('head', this.headlightsOn ? 1 : this.driver ? 0.16 : 0); to('high', this.headlightsOn && this.lightsMode === 'high' ? 1 : 0); to('brake', this.braking ? 1 : this.headlightsOn ? 0.28 : 0); L.reverse = this.reversing ? 1 : 0; L.dash = this.driver ? 1 : 0; L.left = (sg === 1 || sg === 2) ? on : 0; L.right = (sg === -1 || sg === 2) ? on : 0;
     m.setLights(L);
     // sujeira acumulada
-    if (this.driver && dt) { const wet = world.wetness || 0, sf = this.phys ? this.phys.surf?.[0] : null; this.dirt = clamp(this.dirt + Math.abs(vF) * dt * (sf && sf.mu < 0.8 ? 0.0011 : 0.000022 + wet * 0.00006) - (world.rain || 0) * 0.0009 * dt, 0, 1); }
+    if (this.driver && dt) { const wet = world.wetness || 0, sf = this.phys ? this.phys.surf?.[0] : null; this.dirt = clamp(this.dirt + Math.abs(vF) * dt * (sf && sf.mu < 0.8 ? 0.0011 : 0.000022 + wet * 0.00006) * (FLAP_DIRT[this.mods.flaps] || 1) - (world.rain || 0) * 0.0009 * dt, 0, 1); }
     if (Math.abs(this.dirt - this._dirtShown) > 0.01) { this._dirtShown = this.dirt; m.u.uDirt.value = this.dirt; m.u.uScratch.value = Math.min(0.5, 0.05 + this.odo * 0.0004 + this.damage.body * 0.3); }
   }
 

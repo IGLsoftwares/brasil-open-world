@@ -17,7 +17,7 @@ import { damp } from '../core/MathUtils.js';
  */
 const src = (m) => m.levels[0]?.entry.src || m.entry?.src || {}, axle = (m, s, i) => m._axles?.[i]?.z ?? (i ? -1 : 1) * s.wheelBase / 2;
 /** Quanto cada aerofólio passa do teto: a vista traseira abre para caber. */
-const WING = { 3: 0.06, 4: 0.1, 6: 0.1, 7: 0.3, 8: 0.2 };
+const WING = { 3: 0.06, 4: 0.1, 6: 0.1, 7: 0.3, 8: 0.2, 30: 0.04, 31: 0.08, 32: 0.05, 33: 0.32, 35: 0.4 };
 export const VIEWS = {
   geral: { label: 'Geral', f: (s) => ({ target: [0, s.H * 0.46, 0], yaw: 0.72, pitch: 0.17, size: [s.W, s.H, s.L] }) },
   frente: { label: 'Frente', f: (s) => ({ target: [0, s.H * 0.45, s.L * 0.4], yaw: 0.2, pitch: 0.08, size: [s.W * 1.04, s.H, 0.7] }) },
@@ -27,7 +27,7 @@ export const VIEWS = {
   rodaT: { label: 'Roda traseira', f: (s, m) => ({ target: [s.style === 'moto' ? 0.05 : s.W * 0.46, s.wheelR * 1.04, axle(m, s, 1)], yaw: Math.PI / 2 + 0.32, pitch: 0.09, size: [0.25, s.wheelR * 2.5, s.wheelR * 2.5] }) },
   motor: { label: 'Motor', has: (s, m) => m.hasHood, hood: 1, f: (s, m) => { const b = src(m).f?.bay, z = b ? (b.z0 + b.z1) / 2 : s.L * 0.3, back = z < 0; return { target: [0, b ? b.yT - 0.08 : s.H * 0.55, z], yaw: back ? Math.PI - 0.3 : 0.3, pitch: 0.72, size: [s.W * 0.78, 0.3, b ? Math.abs(b.z1 - b.z0) : 1] }; } },
   asa: { label: 'Aerofólio', has: (s) => !['moto', 'truck', 'bus', 'van'].includes(s.style), f: (s, m) => { const f = src(m).f, z = f ? f.zR : -s.L / 2; return { target: [0, (f?.top?.(z + 0.2) ?? s.H * 0.65) + 0.16, z + 0.2], yaw: Math.PI - 0.6, pitch: 0.3, size: [s.W * 0.92, 0.6, 0.5] }; } },
-  escape: { label: 'Escapamento', has: (s, m) => !s.electric && !!src(m).points?.exhaust?.length, f: (s, m) => { const e = src(m).points.exhaust, a = e[0], side = Math.abs(a[0]) > s.W * 0.46 || s.style === 'moto'; return side ? { target: [a[0] * 0.8, a[1] + 0.05, a[2] + 0.15], yaw: Math.sign(a[0] || 1) * (Math.PI / 2 + 0.5), pitch: 0.1, size: [0.3, 0.5, 0.9] } : { target: [0, a[1] + 0.12, a[2] + 0.1], yaw: Math.PI - 0.35, pitch: 0.06, size: [s.W * 0.86, 0.5, 0.3] }; } },
+  escape: { label: 'Escapamento', has: (s, m) => !s.electric && !!src(m).points?.exhaust?.length, f: (s, m) => { const e = src(m).points.exhaust, a = e[0], side = Math.abs(a[0]) > s.W * 0.46 || m.mods?.exhaustTip > 10 || s.style === 'moto'; return side ? { target: [a[0] * 0.8, a[1] + 0.05, a[2] + 0.15], yaw: Math.sign(a[0] || 1) * (Math.PI / 2 + 0.5), pitch: 0.1, size: [0.3, 0.5, 0.9] } : { target: [0, a[1] + 0.12, a[2] + 0.1], yaw: Math.PI - 0.35, pitch: 0.06, size: [s.W * 0.86, 0.5, 0.3] }; } },
   interior: { label: 'Interior', has: (s, m) => m.hasDoor && !!src(m).points?.seat && s.style !== 'moto', door: 1, f: (s, m) => { const p = src(m).points, b = p.seat; return { target: [b[0] * 0.75, b[1] + 0.28, b[2] + 0.2], yaw: Math.PI / 2 + 0.28, pitch: 0.2, size: [0.7, 0.86, 1.15] }; } },
   baixo: { label: 'Por baixo', has: (s, m) => !m.moto && !m.heavy, lift: 1, f: (s, m, w) => ({ target: [0, 0.2, 0], yaw: w > 1.1 ? 2.32 : 2.8, pitch: -0.56, size: [s.W, 0.3, s.L * (w > 1.1 ? 0.7 : 0.42)] }) },
   cima: { label: 'De cima', f: (s, m, w) => ({ target: [0, s.H * 0.5, 0], yaw: w > 1.15 ? Math.PI / 2 : 0.001, pitch: 1.38, size: [s.W, s.H * 0.4, s.L] }) },

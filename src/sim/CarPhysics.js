@@ -86,7 +86,7 @@ export class CarPhysics {
     // relações: a última marcha atinge a velocidade máxima perto do corte; a 1ª, ~27% dela
     const n = s.gears, vTop = s.maxSpeed * 1.05, w = engine.redline * RPM * this.R, top1 = s.electric ? 1 : (s.low ?? 0.27) + st.gearTrim * 0.05; // low: alcance da 1ª na caixa instalada
     this.ratios = []; this._ideal = null;
-    for (let g = 1; g <= n; g++) this.ratios.push((w / (vTop * (n === 1 ? 1 : Math.pow(top1, (n - g) / (n - 1))))) * st.finalDrive * clamp(st[`gr${g}`] ?? 1, 0.6, 1.6));
+    for (let g = 1; g <= n; g++) this.ratios.push((w / (vTop * (n === 1 ? 1 : Math.pow(top1, (n - g) / (n - 1))))) * st.finalDrive * (s.short || 1) * clamp(st[`gr${g}`] ?? 1, 0.6, 1.6));
     const P = s.kw * 1000 * 0.88, V = s.maxSpeed;
     this.cda = Math.max(0.2, (P - 0.013 * s.mass * G * V) / (0.6 * V * V * V)) + (st.aeroF + st.aeroR) * 0.035; this.cda *= s.dragMul ?? 1;
     this.down = (s.downforce || 0) + st.aeroF * 0.22 + st.aeroR * 0.22;
@@ -359,7 +359,7 @@ export class CarPhysics {
       const den = Math.max(Math.abs(vx), 3.2);
       const sf = this.surf[i];
       const N0 = (Wt * (front ? s.wf : 1 - s.wf)) / 2;
-      let mu = s.mu * m.mu * (front ? 1 : muR) * (sf.mu < 0.8 ? sf.mu * (s.offroad ? 1.28 : 1) : sf.mu) * (1 - wet * sf.wet) * (1 - this.aqua * 0.72) * this.press[i >> 1] * (1 - 0.3 * this.wear * this.wear);
+      let mu = s.mu * m.mu * (front ? 1 : muR) * (sf.mu < 0.8 ? sf.mu * (s.offroad ? s.offMul || 1.28 : 1) : sf.mu) * (1 - wet * sf.wet) * (1 - this.aqua * 0.72) * this.press[i >> 1] * (1 - 0.3 * this.wear * this.wear);
       if (m.muD && share[i] > 0) mu *= m.muD * (1 + 0.1 * this.hot);
       mu *= 1 - 0.09 * clamp(load / Math.max(N0, 1) - 1, -1, 2);
       const hb = this.burn ? share[i] === 0 : inp.handbrake && !front;
@@ -374,7 +374,7 @@ export class CarPhysics {
       const f0 = force(w.w);
       const slope = f0.sg < 1 ? (mu * load * 1.5 * R) / (kp * den) : (mu * load * 0.25 * R) / (kp * den);
       const I = this.Iw + refl * share[i];
-      const Td = Tw * share[i];
+      const Td = hb && s.hyd ? 0 : Tw * share[i]; // o freio de mão hidráulico abre a embreagem das rodas de trás
       let wn = w.w + (dt * (Td - R * f0.fx - Math.sign(w.w) * sf.roll * this.rollP[i >> 1] * load * R * 0.5)) / (I + dt * R * slope);
       let Tb = FbT * (front ? st.brakeBias : 1 - st.brakeBias) / 2;
       if (this.absOn && Tb > 0 && Math.abs(vx) > 2.5) {
@@ -382,7 +382,7 @@ export class CarPhysics {
         const lim = kp * 1.25 * (1 - this.hold * 0.7); w.abs = clamp(w.abs + (lock > lim ? -(lock - lim) * 60 : 5) * dt, 0.12, 1);
         Tb *= w.abs;
       } else w.abs = 1;
-      if (hb) Tb += mu * load * R * 1.6;
+      if (hb) Tb += mu * load * R * (s.hyd ? 2.6 : 1.6);
       if (this.launch === 'armed') Tb += s.brake * R;
       const db = (dt * Tb) / (I + dt * R * slope);
       wn = Math.abs(wn) <= db ? 0 : wn - Math.sign(wn) * db;
@@ -417,7 +417,7 @@ export class CarPhysics {
       const beta = Math.atan2(v, u), ab = Math.abs(beta), k = m.betaK || m.agil ? smooth(0.13, 0.26, ab) * this.escOn : 0;
       if (k > 0) { Myaw += this.Iz * k * (Math.sign(beta) * Math.min(0.5, ab - 0.13) * 16 - (this.r - this.ay / Math.max(8, this.speed)) * 3); this.escActive = 0.15; }
     }
-    if (!this.airborne) Myaw -= this.r * this.Iz * m.damp * (inp.handbrake ? 0.4 : 1) * (m.agil ? 1 - 0.85 * Math.abs(this.sIn) : 1);
+    if (!this.airborne) Myaw -= this.r * this.Iz * m.damp * (inp.handbrake ? (s.hyd ? 0.22 : 0.4) : 1) * (m.agil ? 1 - 0.85 * Math.abs(this.sIn) : 1);
     // o carro aponta para onde o volante manda; frear ou aliviar já virando joga peso na frente e ajuda mais
     if ((m.agil || m.turnIn) && u > 3 && !this.airborne && Math.abs(this.sIn) > 0.04 && !(inp.handbrake && !m.agil)) {
       const e2 = this.rWant - this.r, more = e2 * this.rWant > 0, ab = Math.abs(Math.atan2(v, u)), k = more ? 1 - smooth(0.05, 0.14, ab) * (m.driftAssist ? 0 : 1) : 0.6, off = more ? (m.turnIn || 0) * Math.max(brake, (1 - thr) * 0.35) * k : 0; // com a traseira já saindo, para de empurrar
@@ -432,7 +432,7 @@ export class CarPhysics {
         const hold = clamp(0.5 + 0.32 * into, 0.12, 0.85) * (0.45 + 0.55 * thr) * (s.track ? 1 : 0.4), path = this.ay / Math.max(6, this.speed);
         const k = smooth(0.12, 0.4, ab) * da;
         if (m.driftAssist && thr > 0.3) { const pu = 3.4 * thr * k / Math.max(1, this.speed); this.vx += this.vx * pu * dt; this.vz += this.vz * pu * dt; u = this.vx * sh + this.vz * ch; v = this.vx * ch - this.vz * sh; } // mantém o embalo
-        Myaw += this.Iz * k * (-(this.r - path) * 3.4 + Math.sign(beta) * Math.max(0, ab - hold) * 13);
+        Myaw += this.Iz * k * (inp.handbrake && s.hyd ? 0.35 : 1) * (-(this.r - path) * 3.4 + Math.sign(beta) * Math.max(0, ab - hold) * 13);
       }
     }
     const nu = u + au * dt, nv = v + av * dt;

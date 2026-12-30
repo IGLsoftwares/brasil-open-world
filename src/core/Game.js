@@ -28,7 +28,7 @@ import { MODEL_FILES } from '../vehicles/VehicleModel.js';
 import { Instruments } from '../vehicles/Instruments.js';
 import { Wallet } from '../economy/Wallet.js';
 import { Workshop } from '../economy/Workshop.js';
-import { Dealership, MAIN_CAR, GARAGE_SLOTS, GIFTS, STORED_GIFTS, PARKED_LATER, storedCar, dropRetired } from '../economy/Dealership.js';
+import { Dealership, MAIN_CAR, GARAGE_SLOTS, GIFTS, storedCar, newGarage, dropRetired } from '../economy/Dealership.js';
 import { AudioManager } from '../audio/AudioManager.js';
 import { Radio } from '../audio/Radio.js';
 import { MODES } from '../sim/CarPhysics.js';
@@ -152,13 +152,13 @@ export class Game {
 
   // ================================================================== partida
   resetWorld() {
-    this.race.cleanup(); this.traffic.clear(); this.fx.clear(); this.instruments.attach(null); this._leaveVehicle(); this.garage = STORED_GIFTS.map(storedCar); this.flags = Object.fromEntries([...GIFTS, ...STORED_GIFTS, ...PARKED_LATER].map(([k]) => [k, true])); this.vehicles.clear(); this.vehicles.spawnFromLayout(this.layout.parking); this.workshop.restore(null); this.wallet = new Wallet(); this.fines = new Fines(); this.trap.reset(); this.hud.setMoney(this.wallet); this.hud.setTimer(null); this.setWaypoint(null); this.radio.set(-1);
+    this.race.cleanup(); this.traffic.clear(); this.fx.clear(); this.instruments.attach(null); this._leaveVehicle(); this.garage = newGarage(); this.flags = Object.fromEntries([...GIFTS.map(([k]) => k), 'ruaLimpa'].map((k) => [k, true])); this.vehicles.clear(); this.vehicles.spawnFromLayout(this.layout.parking); this.workshop.restore(null); this.wallet = new Wallet(); this.fines = new Fines(); this.trap.reset(); this.hud.setMoney(this.wallet); this.hud.setTimer(null); this.setWaypoint(null); this.radio.set(-1);
     const s = this.layout.spawn; this.player.place(s.x, s.z, s.heading); this._before = null; this.env.fixed = false; this.env.minutes = Settings.data.cityTime === 'noite' ? 1200 : 600; this.env.day = 1; this.env.setWeather('limpo', true); Object.assign(this.cam, { yaw: s.heading - 1.05, pitch: -0.12, zoom: 1, carCam: 'longe' }); this.drift = { score: 0, combo: 0, comboT: 0, mult: 1, show: 0 }; this.raceEnd = null; this.fuelWarn = false;
   }
   loadState(d) {
-    const back = dropRetired(d); this.resetWorld(); this.wallet = new Wallet(d.economy); this._refund = back; if (back) this.wallet.receive(back, 'WiseTech Motors: devolução da moto'); this.fines = new Fines(d.fines); this.hud.setMoney(this.wallet); if (Array.isArray(d.vehicles) && d.vehicles.length) { this.vehicles.clear(); this.vehicles.restore(d.vehicles); this.vehicles.spawnFromLayout(this.layout.parking.filter((p) => p.locked && !this.vehicles.byId(p.id))); this._freeSpots(); }
+    const back = dropRetired(d); this.resetWorld(); this.wallet = new Wallet(d.economy); this._refund = back; if (back) this.wallet.receive(back, 'WiseTech Motors: devolução da moto'); this.fines = new Fines(d.fines); this.hud.setMoney(this.wallet); if (Array.isArray(d.vehicles) && d.vehicles.length) { this.vehicles.clear(); this.vehicles.restore(d.vehicles.filter((c) => c.owned || c.locked || c.id === d.currentVehicle)); /* carro que não é seu e ficou largado na rua não volta */ this.vehicles.spawnFromLayout(this.layout.parking.filter((p) => p.locked && !this.vehicles.byId(p.id))); this._freeSpots(); }
     this.garage = Array.isArray(d.garage) ? d.garage : []; this.workshop.restore(d.workshop); this.race.restore(d.races); this.radio.set(d.radio ?? -1); const p = d.player || this.layout.spawn; this.player.place(p.x, p.z, p.heading ?? 0); this.env.restore(d.world); if (d.camera) { const { carCam, yaw, pitch, zoom } = d.camera; Object.assign(this.cam, { carCam: carCam || 'longe', yaw: yaw ?? 0, pitch: pitch ?? -0.15, zoom: zoom ?? 1 }); }
-    this.flags = { ...(d.flags || {}) }; this._mainCar(); const v = d.currentVehicle && this.vehicles.byId(d.currentVehicle), yaw = d.camera?.yaw; if (v) { this.enterVehicle(v); if (yaw != null) this.cam.yaw = yaw; } else this._ensureCar();
+    this.flags = { ...(d.flags || {}) }; this._gifts(); this._clearStreet(d.currentVehicle); const v = d.currentVehicle && this.vehicles.byId(d.currentVehicle), yaw = d.camera?.yaw; if (v) { this.enterVehicle(v); if (yaw != null) this.cam.yaw = yaw; } else this._ensureCar();
   }
   /** Partida salva antes de um prédio novo existir: o carro que ficou dentro dele vai para a rua mais próxima. */
   _freeSpots() {
@@ -167,19 +167,19 @@ export class Game {
       const s = this.graph.nearest(x, z), at = this.dealer.freeSpot({ x: s.x - Math.cos(s.h) * 5.3, z: s.z + Math.sin(s.h) * 5.3, heading: s.h }); this.race._put(v, { x: at.x, z: at.z, h: at.heading });
     }
   }
-  /** Partidas salvas antes da chegada de um carro de presente (GT-R, Gol) o recebem uma única vez, na vaga inicial. */
-  _mainCar() {
-    for (const [flag, id] of GIFTS) {
-      if (this.flags[flag]) continue; this.flags[flag] = true; const p = this.layout.parking.find((x) => x.id === id); if (!p || this.vehicles.byId(id) || this.garage.some((c) => c.id === id)) continue;
-      const v = this.vehicles.spawn(p.type, { ...this.dealer.freeSpot(p), color: p.color, owned: true, id }); this._newCar = { x: v.pos.x, z: v.pos.z, type: p.type, n: (this._newCar?.n || 0) + 1 };
-    }
-    for (const [flag] of PARKED_LATER) if (!this.flags[flag]) { this.flags[flag] = true; this.vehicles.spawnFromLayout(this.layout.parking.filter((p) => p.once === flag && !this.vehicles.byId(p.id) && !this.vehicles.vehicles.some((v) => Math.hypot(v.pos.x - p.x, v.pos.z - p.z) < 3.5))); }
-    this._stored = 0; for (const g of STORED_GIFTS) { if (this.flags[g[0]]) continue; this.flags[g[0]] = true; if (!this.vehicles.byId(g[1]) && !this.garage.some((c) => c.id === g[1])) { this.garage.push(storedCar(g)); this._stored++; } }
+  /** Partida salva antes da chegada de um carro de presente: ele entra uma única vez, já guardado na garagem. */
+  _gifts() {
+    this._stored = 0; for (const g of GIFTS) { if (this.flags[g[0]]) continue; this.flags[g[0]] = true; if (!this.vehicles.byId(g[1]) && !this.garage.some((c) => c.id === g[1])) { this.garage.push(storedCar(g)); this._stored++; } }
+  }
+  /** Partida salva antes da 0.15.1, quando os carros começavam na rua: uma única vez, fica só o que o jogador dirige e os outros dele vão para a garagem. */
+  _clearStreet(current) {
+    this._cleared = 0; if (this.flags.ruaLimpa) return; this.flags.ruaLimpa = true;
+    for (const v of [...this.vehicles.vehicles]) { if (v.locked) continue; if (!v.owned) this.vehicles.remove(v); else if (v.id !== current) { this.garage.push(v.serialize()); this.vehicles.remove(v); this._cleared++; } }
   }
   /** O jogador está sempre ao volante. Sem carro (partida antiga salva a pé, carro guardado), assume o mais próximo dos seus. */
   _ensureCar() {
     if (this.player.vehicle) return; const p = this.player.pos, big = (v) => (BIG.includes(v.baseSpec.style) ? 1 : 0), d = (v) => Math.hypot(v.pos.x - p.x, v.pos.z - p.z), G = this.layout.pois.find((q) => q.type === 'garagem').spawn;
-    let v = this.vehicles.vehicles.filter((q) => q.owned && !q.testDrive).sort((a, b) => big(a) - big(b) || d(a) - d(b))[0]; if (!v && this.garage.length) v = this.dealer.retrieve(this.garage[0], G).vehicle; if (!v) v = this.vehicles.spawn('popi', { ...this.dealer.freeSpot(G), color: 0xc62828, owned: true, id: 'carro-jogador' }); this.enterVehicle(v);
+    let v = this.vehicles.vehicles.filter((q) => q.owned && !q.testDrive).sort((a, b) => big(a) - big(b) || d(a) - d(b))[0]; if (!v && this.garage.length) v = this.dealer.retrieve(this.garage.find((c) => c.id === MAIN_CAR) || this.garage[0], G).vehicle; if (!v) v = this.vehicles.spawn('popi', { ...this.dealer.freeSpot(G), color: 0xc62828, owned: true, id: 'carro-jogador' }); this.enterVehicle(v);
   }
   startPlaying(msg) { this.builder.finishNow(); this.ui.closeAll(); this.state = 'playing'; this.hud.show(true); this.hud.setMoney(this.wallet); this._applyTouch(); this.cam.snap(); this.input.requestPointerLock(); this.input.endFrame(); this.autosave = AUTOSAVE; this.audio.init(); if (msg) this.hud.toast(msg, 'ok', 3800); if (Settings.data.hud.tips && !this.quick && this.touch.enabled) this.hud.toast('Pedais: desça o dedo para aliviar e suba para usar o nitro ou o freio de mão', '', 6400); if (Settings.data.hud.tips && !this.quick) this.hud.toast(this.touch.enabled ? 'Arraste o lado direito da tela para girar a câmera' : `${T('Clique na tela para olhar com o mouse')}. ${this.input.hint('phone')}: ${T('celular')}, ${this.input.hint('map')}: ${T('mapa')}`, '', 5200); this.clock.getDelta(); }
   serialize() { const pl = this.player, v = pl.vehicle?.testDrive ? this._before : pl.vehicle; return { player: pl.serialize(), economy: this.wallet.serialize(), fines: this.fines.serialize(), vehicles: this.vehicles.serialize(), currentVehicle: v?.id ?? null, garage: this.garage, workshop: this.workshop.serialize(), races: this.race.serialize(), radio: this.radio.serialize(), flags: this.flags, world: this.env.serialize(), camera: this.cam.serialize() }; }
@@ -188,10 +188,13 @@ export class Game {
   // ================================================================== trocar de carro
   /** Coloca o jogador ao volante na hora (carregar partida, compra, corrida, troca). */
   enterVehicle(v) { this.player.take(v); this._onDriving(v); this.cam.yaw = v.heading; this.cam.snap(); }
-  _onDriving(v) { if (v.traffic) this.traffic.release(v); this.vehicles.current = v; v.startDriving(Settings.driving()); this.audio.setEngineTimbre(v.spec.voice, v.spec.redline, v.mods.exhaust); this.audio.event('start'); this.instruments.attach(v); this.cam.relYaw = this.cam.relPitch = 0; this.lineLock = false; if (this._lc) this._lc.on = false; }
+  _onDriving(v) { v.left = false; if (v.traffic) this.traffic.release(v); this.vehicles.current = v; v.startDriving(Settings.driving()); this.audio.setEngineTimbre(v.spec.voice, v.spec.redline, v.mods.exhaust); this.audio.event('start'); this.instruments.attach(v); this.cam.relYaw = this.cam.relPitch = 0; this.lineLock = false; if (this._lc) this._lc.on = false; }
   _leaveVehicle() { this.player.leave(); this.instruments.attach(null); this.vehicles.current = null; }
   /** Troca de carro durante o jogo. O anterior fica estacionado onde está; o de test-drive volta para a loja. */
-  switchCar(v) { const old = this.player.vehicle; if (old === v) return; this.enterVehicle(v); if (old?.testDrive) this._returnTest(old); this.audio.door(); this.hud.toast(`${T('Você está dirigindo')}: ${v.spec.name}`, 'ok', 2200); }
+  switchCar(v) { const old = this.player.vehicle; if (old === v) return; this.enterVehicle(v); if (old?.testDrive) this._returnTest(old); else if (old && !old.owned) old.left = true; /* do trânsito: some quando você se afasta */ this.audio.door(); this.hud.toast(`${T('Você está dirigindo')}: ${v.spec.name}`, 'ok', 2200); }
+
+  /** Troca de carro pela garagem ou pela loja: o seu anterior vai para a garagem, não fica largado na rua. */
+  swapCar(v) { const old = this.player.vehicle; this.switchCar(v); if (old && old !== v && old.owned && !old.testDrive) this.dealer.store(old); }
 
   // ================================================================== laço
   _frame(now) {
@@ -331,8 +334,8 @@ export class Game {
     this._use = false; if (this.race.active) return null;
     const I = this.input, v = this.player.vehicle, key = (a, t) => `<span>${this.touch.enabled ? '' : `<kbd>${I.hint(a)}</kbd>`}${t}</span>`, near = (type, d) => this.layout.pois.find((p) => p.type === type && Math.hypot(p.x - v.pos.x, p.z - v.pos.z) < (d || p.r)), slow = v.speed < 1.5, out = [];
     if (v.phys?.stalled) return `<span>${T('Motor apagado.')} ${this.byTouch ? `${T('Segure')} <b>${T('Embr.')}</b> ${T('e acelere')}` : `${T('Segure')} <kbd>${I.hint('clutch')}</kbd> ${T('e acelere')}`}</span>`; // fica na tela até o motor pegar
-    const posto = near('posto'), ofi = near('oficina'), gar = v.owned && !v.testDrive ? near('garagem', 11) : null, conc = near('concessionaria', 14), ev = this.race.events.find((e) => Math.hypot(e.start.x - v.pos.x, e.start.z - v.pos.z) < 11), dp = near('policia'), any = posto || ofi || gar || conc || dp || ev, act = I.wasPressed('interact'), swap = I.wasPressed('vehicle'); this._use = !!any && slow;
-    if (any) out.push(slow ? key('interact', posto ? T(v.spec.electric ? 'Carregar no posto' : 'Abastecer') : ofi ? T(ofi.name) : gar ? `${T('Garagem')} (${this.garage.length}/${GARAGE_SLOTS})` : conc ? T('WiseTech Motors') : dp ? T('Base da Polícia') : `${T('Largar')}: ${T(ev.name)}`) : `<span>${T('Pare para usar')}: ${T(posto?.name || ofi?.name || gar?.name || conc?.name || dp?.name || ev.name)}</span>`);
+    const posto = near('posto'), ofi = near('oficina'), gar = v.testDrive ? null : near('garagem', 11), conc = near('concessionaria', 14), ev = this.race.events.find((e) => Math.hypot(e.start.x - v.pos.x, e.start.z - v.pos.z) < 11), dp = near('policia'), any = posto || ofi || gar || conc || dp || ev, act = I.wasPressed('interact'), swap = I.wasPressed('vehicle'); this._use = !!any && slow;
+    if (any) out.push(slow ? key('interact', posto ? T(v.spec.electric ? 'Carregar no posto' : 'Abastecer') : ofi ? T(ofi.name) : gar ? `${T('Guardar ou retirar carro')} (${this.garage.length}/${GARAGE_SLOTS})` : conc ? T('WiseTech Motors') : dp ? T('Base da Polícia') : `${T('Largar')}: ${T(ev.name)}`) : `<span>${T('Pare para usar')}: ${T(posto?.name || ofi?.name || gar?.name || conc?.name || dp?.name || ev.name)}</span>`);
     if (act && slow && any) { if (posto) this.openFuel(v); else if (ofi) this.openWorkshop(v); else if (gar) this.openGarage(gar, v); else if (conc) this.openDealer(conc); else if (dp) this.openPolice(v); else this.startRace(ev.id); return null; }
     if (I.wasPressed('drivetrain')) { this._freeze(); this.menus.drivetrain(v, () => this.resume()); return null; }
     // carro ao lado: assume o volante dele; sem nenhum por perto, a mesma tecla abre a lista dos seus

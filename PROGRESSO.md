@@ -5,8 +5,8 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.15.0 · **Última atualização:** 30/12/2026
-**Situação:** 0.15.0 publicada, esperando o teste do autor. Os pedidos da fila estão feitos. Os carros de arquivo do repositório 3D-Models aguardam o autor baixar os modelos. Montana e L200 saíram da fila a pedido do autor; o Uno voltou, também a pedido, no lugar do Pópi Turbo.
+**Versão:** 0.15.1 · **Última atualização:** 30/12/2026
+**Situação:** 0.15.1 publicada, esperando o teste do autor. Os pedidos da fila estão feitos. Os carros de arquivo do repositório 3D-Models aguardam o autor baixar os modelos. Montana e L200 saíram da fila a pedido do autor; o Uno voltou, também a pedido, no lugar do Pópi Turbo.
 
 ## Regras do trabalho (pedidas pelo autor)
 
@@ -36,6 +36,31 @@
 
 O código fica em `IGLsoftwares/brasil-open-world` (GitHub) e o projeto `brasil-open-world` da Vercel está ligado a ele: cada envio à `main` atualiza o site.
 O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `public`.
+
+## O que mudou na 0.15.1 — só o carro inicial na rua, guardar e retirar
+
+Pedido: "deixa só o meu carro inicial mesmo spawnado. Eu só vou querer os demais quando eu for na garagem tirar eles" e "coloca aquela opção de guardar carro, retirar carro". Skills usadas: `game-ui-ux`, `save-systems` e `performance-optimization`.
+
+- **Rua:** a partida nova começa só com o GT-R. Saíram os carros parados da cidade, da fazenda, do autódromo, do dragódromo e da mansão. Os outros 17 do jogador (`GIFTS` e o Gol G4) começam guardados.
+- **Ficaram, trancados, por serem cenário de lojas:** os seis da exposição da concessionária e as três viaturas da Base da Polícia. O trânsito não mudou.
+- **Garagem (cidade e mansão):** aba **Retirar carro** (coleção, ficha e botão) e aba **Guardar carro** (o atual e os que estão na rua, com a distância, e "Guardar todos"). A loja virou a terceira aba. São 40 vagas.
+- **Ao retirar ou comprar um carro,** aquele com que o jogador chegou é guardado sozinho (`swapCar`, em `Game.js`), para não voltar a encher a rua.
+- **Carro do trânsito** que o jogador usou e largou some quando fica longe, e não volta ao carregar a partida.
+- **Partida antiga** (`_clearStreet`): na primeira abertura, uma vez só, os carros do jogador que estavam na rua vão para a garagem com peças e pintura; fica o que ele dirigia.
+- **Corrida pelo celular com caminhão ou ônibus:** o jogo tira da garagem o carro principal.
+
+**Conferido:** partida nova Livre e Carreira; guardar, retirar, fechar sem escolher, encher e esvaziar a mansão pelos botões, no PC e no celular deitado e em pé; partida da 0.15.0 com 19 carros (19 depois, peças mantidas, sem repetir na segunda abertura); partida muito antiga; carro que não é do jogador na porta; garagem cheia; compra, venda, test-drive e corrida; robô de cliques em todas as telas (nenhuma presa); provas de avenida, GP e rali; salvar e continuar; inglês e espanhol; física.
+
+**Peso,** 0.15.0 → 0.15.1, sem trânsito (chamadas de desenho / mil triângulos):
+
+| Lugar | Baixo | Médio |
+|---|---|---|
+| Início, na porta da garagem | 159/196 → 142/158 | 198/228 → 175/180 |
+| Centro | 143/142 → 142/138 | 176/181 → 169/165 |
+| Portão da mansão | 70/67 → 68/64 | 80/87 → 78/79 |
+| Anel, orla, rodovia, autódromo, dragódromo | igual | igual |
+
+Veículos no mundo: 52 → 14. Memória de vídeo no início: 61 → 59 MB (médio) e 18 → 17 MB (baixo). O jogo baixa cerca de 9 MB, ou 5 MB compactado.
 
 ## O que mudou na 0.15.0 — bairro a oeste e Mansão da WiseTech
 

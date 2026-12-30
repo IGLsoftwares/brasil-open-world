@@ -179,6 +179,7 @@ export class TrafficManager {
         // remove: longe demais, excesso, ou preso há muito tempo fora da vista do jogador
         if (d > DESPAWN || this.cars.length > want || ((v.ai.stuckT || 0) > 20 && d > 45)) this._remove(v);
       }
+      for (const v of [...this.vehicles.vehicles]) if (v.left && Math.hypot(v.pos.x - focus.x, v.pos.z - focus.z) > DESPAWN) this.vehicles.remove(v); // carro do trânsito que o jogador usou e largou
       if (this.cars.length < want) this._spawn(focus);
     }
     // Quem está longe decide menos vezes por segundo (a física continua a cada quadro)

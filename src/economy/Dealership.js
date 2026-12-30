@@ -5,13 +5,14 @@
 import { VEHICLE_SPECS, randomPlate } from '../vehicles/VehicleSpecs.js';
 import { performance as measurePerf, partsValue } from '../vehicles/Tuning.js';
 
-export const GARAGE_SLOTS = 32; // 16 do jogador + 16 dos presentes guardados
+export const GARAGE_SLOTS = 40; // 18 dos carros que vêm com o jogo + 22 do jogador
 /** O carro principal vem com o jogo; por isso não pode virar dinheiro na revenda. */
 export const MAIN_CAR = 'carro-principal';
-/** Carros que o jogador ganha: [marca na partida, id do veículo]. Quem já tinha partida salva recebe cada um uma única vez. */
-export const GIFTS = [['gtr', MAIN_CAR], ['gol', 'gol-quadrado'], ['mustang', 'mustang-gt'], ['huracan', 'huracan-v10'], ['carrera', 'porsche-911'], ['f599', 'ferrari-599']];
-/** Presentes que já chegam guardados na garagem (não ocupam vaga na rua nem pesam na cidade): [marca na partida, id do veículo, modelo, cor]. */
-export const STORED_GIFTS = [['c037', 'concept-037', 'c037', 0x7d3f22], ['supra', 'supra-a80', 'supra', 0x54436c], ['challenger', 'challenger-rt', 'challenger', 0xa9bf6e], ['roadster', 'tesla-roadster', 'roadster', 0xd98a8a], ['gt3rs', 'porsche-gt3-rs', 'gt3rs', 0x5fae1e], ['p1', 'mclaren-p1', 'p1', 0xe2620a], ['chiron', 'bugatti-chiron', 'chiron', 0x1650b4], ['dragster', 'bisao-arrancada', 'dragster', 0x5a1fb0], ['amggt3', 'mercedes-amg-gt3', 'amggt3', 0x1f4a30], ['amgone', 'mercedes-amg-one', 'amgone', 0xa9b1b8], ['charger70', 'dodge-charger-1970', 'charger', 0x0d0e10]];
+/**
+ * Carros que o jogador ganha: [marca na partida, id do veículo, modelo, cor]. Ficam guardados na garagem; na rua só o principal.
+ * Quem já tinha partida salva recebe cada um uma única vez.
+ */
+export const GIFTS = [['gtr', MAIN_CAR, 'gtr', 0xf3f5f6], ['gol', 'gol-quadrado', 'gol', 0x142a63], ['mustang', 'mustang-gt', 'mustang', 0xb3161d], ['huracan', 'huracan-v10', 'huracan', 0xf2b705], ['carrera', 'porsche-911', 'carrera', 0xb4babf], ['f599', 'ferrari-599', 'f599', 0xc00d12], ['c037', 'concept-037', 'c037', 0x7d3f22], ['supra', 'supra-a80', 'supra', 0x54436c], ['challenger', 'challenger-rt', 'challenger', 0xa9bf6e], ['roadster', 'tesla-roadster', 'roadster', 0xd98a8a], ['gt3rs', 'porsche-gt3-rs', 'gt3rs', 0x5fae1e], ['p1', 'mclaren-p1', 'p1', 0xe2620a], ['chiron', 'bugatti-chiron', 'chiron', 0x1650b4], ['dragster', 'bisao-arrancada', 'dragster', 0x5a1fb0], ['amggt3', 'mercedes-amg-gt3', 'amggt3', 0x1f4a30], ['amgone', 'mercedes-amg-one', 'amgone', 0xa9b1b8], ['charger70', 'dodge-charger-1970', 'charger', 0x0d0e10]];
 /** Modelos que saíram do jogo (as motos) e quanto valiam: quem tinha recebe o valor de volta ao abrir a partida. */
 const RETIRED = { cobra: 19000, cobra1000: 118000 };
 /** Tira de uma partida salva os modelos que não existem mais. Devolve quanto o jogador tem a receber. */
@@ -19,11 +20,11 @@ export function dropRetired(d) {
   let back = 0; const keep = (list) => (Array.isArray(list) ? list.filter((c) => { if (VEHICLE_SPECS[c?.type]) return true; if (c?.owned) back += RETIRED[c.type] || 0; return false; }) : list);
   d.vehicles = keep(d.vehicles); d.garage = keep(d.garage); return back;
 }
-/** Carros parados que chegaram com um lugar novo: uma partida salva antes recebe cada grupo uma única vez. */
-export const PARKED_LATER = [['dragPark'], ['mansao']];
-const GIFT_IDS = new Set([...GIFTS, ...STORED_GIFTS].map(([, id]) => id));
+const GIFT_IDS = new Set(GIFTS.map(([, id]) => id));
 /** O carro guardado, no mesmo formato de um veículo salvo. */
 export const storedCar = ([, id, type, color]) => ({ id, type, color, x: 0, z: 0, heading: 0, plate: randomPlate(), owned: true, fuel: VEHICLE_SPECS[type].fuelCap, dirt: 0, odo: 0, mods: {}, setup: {} });
+/** Garagem de uma partida nova: todos os presentes, menos o carro que está na rua, e o Gol G4 do começo (este pode ser vendido). */
+export const newGarage = () => [...GIFTS.filter(([, id]) => id !== MAIN_CAR), [, 'carro-jogador', 'popi', 0xc62828]].map(storedCar);
 export const TEST_DRIVE_SECONDS = 150;
 export const RESALE = 0.62; // fração do preço de tabela na revenda
 export const MODS_RESALE = 0.5;

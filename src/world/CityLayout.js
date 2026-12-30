@@ -310,7 +310,7 @@ export function generateCity(seed = 2025) {
     lamps: [], // {x,z,y,dir:[dx,dz],tall}
     signs: [], // {x,y,z,w,h,rotY,key,double}
     colliders: [], // {type:'box',minX,maxX,minZ,maxZ,h} | {type:'circle',x,z,r,h}
-    parking: [], // {x,z,heading,type,color,owned}
+    parking: [], // {x,z,heading,type,color,owned,locked}: o carro principal e os de exposição
     pois: [], // {type,x,z,r,name}
     animated: [], // objetos animados especiais (roda-gigante)
     stations: [], // postos de combustível {x,z,w,d,y}
@@ -548,7 +548,6 @@ export function generateCity(seed = 2025) {
           addBox({ x: r.cx - 10 + k * 3, z: lz1 - 4, w: 2.4, h: 2.6, d: 6, color: pick(cr, CONTAINER) });
         }
         if (special === '8,1') {
-          L.parking.push({ x: r.cx + 20, z: lz1 - 3, heading: Math.PI / 2, type: 'carreta' });
           signOnFace({ x: r.cx - 6, z: r.cz - 8, w: 54, d: 34, y0: CITY.CURB }, 'S', 'TRANSPORTADORA');
         }
         continue;
@@ -725,7 +724,6 @@ export function generateCity(seed = 2025) {
     const a = [[fx + 10, fz - 30, 90, 0.2], [fx + 10, fz + 40, 90, 0.2], [fx - 35, fz + 5, 0.2, 70], [fx + 55, fz + 5, 0.2, 70]][k];
     addBox({ x: a[0], z: a[1], y0: 0, w: a[2], h: 1.2, d: a[3], color: 0x8b6a45 });
   }
-  L.parking.push({ x: fx + 12, z: fz + 14, heading: 0, type: 'tropeiro', color: 0x6a7f4f });
 
   // Árvores espalhadas no campo e nas colinas
   const tr = mulberry32(seed + 99);
@@ -746,31 +744,9 @@ export function generateCity(seed = 2025) {
   L.regions = populateRegions(L, { addBuilding, addBox, sample: (x, z) => HEIGHTFIELD.sample(x, z), gasStation });
 
   // ----- Vagas de estacionamento (veículos estacionados) -----
-  const park = (x, z, heading, type, opts = {}) => L.parking.push({ x, z, heading, type, ...opts });
-  // Carro do jogador perto do ponto inicial
+  // Só o carro principal fica na rua. Os outros carros do jogador começam guardados (GIFTS, em Dealership.js).
   // Regra das vagas (mão direita): rumo 0 (sul) -> x = eixo - 5,2; rumo PI (norte) -> x = eixo + 5,2
-  park(-50, 5.2, Math.PI / 2, 'gtr', { owned: true, color: 0xf3f5f6, id: 'carro-principal' }); // o carro principal do jogador, bem à frente dele
-  park(-60, 5.2, Math.PI / 2, 'gol', { owned: true, color: 0x142a63, id: 'gol-quadrado' }); // presente do jogador, na vaga de trás
-  park(-70, 5.2, Math.PI / 2, 'mustang', { owned: true, color: 0xb3161d, id: 'mustang-gt' });
-  park(-80, 5.2, Math.PI / 2, 'huracan', { owned: true, color: 0xf2b705, id: 'huracan-v10' });
-  park(-50, -5.2, -Math.PI / 2, 'carrera', { owned: true, color: 0xb4babf, id: 'porsche-911' }); // do outro lado da rua: a fila do GT-R acaba no cruzamento
-  park(-60, -5.2, -Math.PI / 2, 'f599', { owned: true, color: 0xc00d12, id: 'ferrari-599' }); // à frente do 911
-  park(-40, 5.2, Math.PI / 2, 'popi', { owned: true, color: 0xc62828, id: 'carro-jogador' });
-  park(-30, 5.2, Math.PI / 2, 'popi', { color: 0x1565c0 });
-  park(-70, -5.2, -Math.PI / 2, 'aurora', { color: 0xdedede });
-  park(5.2, 30, Math.PI, 'serra', { color: 0x37474f });
-  park(-5.2, -40, 0, 'faisca', { color: 0xf9a825 });
-  park(70, 5.2, Math.PI / 2, 'popi', { color: 0xf5f5f5 });
-  park(roadCenter(4) - 5.2, 120, 0, 'aurora', { color: 0x212121 });
-  park(roadCenter(6) + 5.2, roadCenter(6) + 40, Math.PI, 'circular', { color: 0x2e7d32, id: 'onibus-1' });
-  park(roadCenter(6) + 30, roadCenter(3) + 5.2, Math.PI / 2, 'faisca', { color: 0xb71c1c });
-  park(roadCenter(2) + 30, roadCenter(2) - 5.2, -Math.PI / 2, 'serra', { color: 0xeceff1 });
-  park(roadCenter(1) + 5.2, roadCenter(6) + 30, Math.PI, 'popi', { color: 0x81d4fa });
-  park(roadCenter(2) - 5.2, roadCenter(8) + 40, 0, 'tropeiro', { color: 0x8d6e63 });
-  park(roadCenter(8) + 30, roadCenter(5) - 5.2, -Math.PI / 2, 'aurora', { color: 0x90a4ae });
-  park(roadCenter(3) + 40, roadCenter(10) - 5.2, -Math.PI / 2, 'popi', { color: 0xd32f2f });
-  park(-CITY.RING + 5, -200, Math.PI, 'faisca', { color: 0x1e88e5 });
-  park(roadCenter(7) - 5.2, roadCenter(5) + 30, 0, 'serra', { color: 0x4e342e });
+  L.parking.push({ x: -50, z: 5.2, heading: Math.PI / 2, type: 'gtr', owned: true, color: 0xf3f5f6, id: 'carro-principal' }); // bem à frente do jogador
   L.spawn = { x: -52, z: 11, heading: Math.PI }; // de frente para a Av. Brasil Novo
 
   // ----- Oficinas novas, base da polícia e radares. O número de cada prédio decide o estilo dele: os antigos mantêm o seu

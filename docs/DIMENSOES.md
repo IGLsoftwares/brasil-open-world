@@ -215,3 +215,17 @@ Real: [McLaren](https://cars.mclaren.com/ultimate-series/p1/specification), [Sup
 | Peso | 1.995 kg | 1.995 kg (Chiron) |
 
 Real: [Bugatti](https://newsroom.bugatti.com/press-releases/the-bugatti-chiron-super-sport-the-quintessence-of-luxury-and-speed), [Wikipedia](https://en.wikipedia.com/wiki/Bugatti_Chiron) e [carwow](https://www.carwow.co.uk/news/5343/bugatti-chiron-super-sport-price-specs-release-date).
+
+### Bisão Arrancada
+
+Carro inventado; as medidas seguem a categoria Pro Mod.
+
+| | No jogo | Categoria |
+|---|---|---|
+| Comprimento | 5.080 (sem as barras antiempino) | livre |
+| Entre-eixos | 2.920 | até 2.921 (115 polegadas, regra da IHRA) |
+| Peso | 1.225 kg | de 1.180 a 1.240 kg, conforme o compressor e o ano |
+| Potência | 3.000 cv | acima de 3.000 hp |
+| 402 m | 5,99 s | abaixo de 6 s |
+
+Referência: [Competition Plus](https://competitionplus.com/pro-mod-drag-racing-the-complete-guide-to-nhras-doorslammer-class/), [Drag Illustrated](https://dragillustrated.com/nhra-technical-department-announces-screw-supercharger-weight-break-new-rules-for-pro-mod/) e [regulamento da IHRA](https://ihra.com/sites/default/files/2025-06/IHRA%20Pro%20Mod%20Rules%202025.06.11.pdf).

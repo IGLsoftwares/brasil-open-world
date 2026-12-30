@@ -59,7 +59,7 @@ function rear(a) {
   else if (id === 5) { // luz central, como nos carros de pista: acende com o freio
     const w = xR * 0.7; tray(w, 0.1, 0.09, K.gloss); if (mid) { fins(6, w * 0.86, 0.12, 0.06, K.gloss); const z = face(0) - 0.075; B.rbox(0, yR + 0.085, z + 0.02, 0.13, 0.085, 0.09, 0.012, K.gloss, { seg: 1 }); B.rbox(0, yR + 0.085, z - 0.022, 0.1, 0.056, 0.02, 0.006, K.brake, { seg: 1 }); if (hi) for (const y of [-0.014, 0.014]) B.rbox(0, yR + 0.085 + y, z - 0.033, 0.1, 0.003, 0.004, 0.001, K.gloss, { seg: 1 }); }
   } else if (id === 6) { // três aletas por canto e respiro atrás da roda
-    tray(xR * 0.62, 0.07, 0.04, K.gloss); if (mid) for (let k = 0; k < 3; k++) { const y = yR + 0.12 + k * 0.105, z0 = f.aR - f.Ra - 0.05, z1 = Math.max(f.zR + 0.12, f.rearZ(xR * 0.96, y) + 0.1); if (z0 - z1 < 0.1) break; B.grid(5, 3, (i, j) => { const t = i / 5, z = lerp(z0, z1, t), yy = y + 0.035 * t, x = f.xSide(z, yy), w = 0.06 * Math.sin(PI * (0.25 + 0.6 * t)); return [x + [-0.012, w * 0.6, w, w + 0.004][j], yy + [0, 0, 0.004, 0.024][j], f.warp(x, yy, z)]; }, K.carbon, { mirror: true, ref: [0, -5, 0] }); }
+    tray(xR * 0.62, 0.07, 0.04, K.gloss); if (mid) for (let k = 0; k < 3; k++) { const y = yR + 0.12 + k * 0.105, z0 = f.aR - (f.RaR ?? f.Ra) - 0.05, z1 = Math.max(f.zR + 0.12, f.rearZ(xR * 0.96, y) + 0.1); if (z0 - z1 < 0.1) break; B.grid(5, 3, (i, j) => { const t = i / 5, z = lerp(z0, z1, t), yy = y + 0.035 * t, x = f.xSide(z, yy), w = 0.06 * Math.sin(PI * (0.25 + 0.6 * t)); return [x + [-0.012, w * 0.6, w, w + 0.004][j], yy + [0, 0, 0.004, 0.024][j], f.warp(x, yy, z)]; }, K.carbon, { mirror: true, ref: [0, -5, 0] }); }
   } else if (id === 7) { // rali: chapa, barra e ganchos
     const w = Math.min(0.5, xR * 0.62), n = 8; B.grid(n, 4, (i, j) => { const x = lerp(-w, w, i / n), t = j / 4; return [x, lerp(yR - 0.04, yR + 0.12, t ** 1.5), lerp(face(x) + 0.34, face(x) - 0.045, t)]; }, K.trim, { ref: [0, yR + 0.6, f.zR + 0.6], col: ALU });
     if (mid) { const p = (u) => [u * xR, yR + 0.155, face(u * xR) - 0.05]; B.tube([p(-0.86), p(-0.5), p(0), p(0.5), p(0.86)], 0.024, 8, K.trim); const xg = xR * 0.55, z = face(xg); B.tube([[xg, yR + 0.03, z + 0.03], [xg, yR + 0.03, z - 0.08], [xg, yR + 0.065, z - 0.1], [xg, yR + 0.09, z - 0.075]], 0.011, 6, K.trim, { mirror: true, col: RED }); }
@@ -69,7 +69,7 @@ function rear(a) {
 // ------------------------------------------------------------------ saias
 function skirts(a) {
   const { B, f, kit, q, sill } = a, id = kit.skirts || 0, hi = q === 2, mid = q > 0; if (id < 4) return;
-  const za = f.aR + f.Ra + 0.03, zb = f.aF - f.Ra - 0.03, n = hi ? 14 : 6, X = (z, y) => f.xSide(z, Math.max(sill + 0.02, y));
+  const za = f.aR + (f.RaR ?? f.Ra) + 0.03, zb = f.aF - f.Ra - 0.03, n = hi ? 14 : 6, X = (z, y) => f.xSide(z, Math.max(sill + 0.02, y));
   const run = (prof, kd, ends = 9) => B.grid(n, prof.length - 1, (i, j) => { const t = i / n, z = lerp(za, zb, t), e = Math.min(1, Math.min(t, 1 - t) * ends), y = sill + prof[j][1]; return [X(z, y) + (j === prof.length - 1 || j === 0 ? prof[j][0] : prof[j][0] * e), y, z]; }, kd, { mirror: true, ref: [0, 0.4, 0] });
   if (id === 4) { run([[-0.05, -0.022], [0.09, -0.022], [0.1, -0.012], [0.09, -0.008], [-0.05, -0.008]], K.carbon, 5); if (mid) { for (const t of [0.12, 0.5, 0.88]) { const z = lerp(za, zb, t); B.rbox(X(z, sill) + 0.035, sill + 0.01, z, 0.06, 0.05, 0.012, 0.004, K.gloss, { mirror: true, seg: 1 }); } const z = za + 0.05; B.rbox(X(z, sill) + 0.085, sill + 0.03, z, 0.008, 0.1, 0.17, 0.003, K.carbon, { mirror: true, seg: 1 }); } }
   else if (id === 5) { // boca de ar que alimenta o freio de trás
@@ -88,14 +88,15 @@ function skirts(a) {
 function fenders(a) {
   const { B, f, kit, q, sill } = a, id = kit.fenders || 0, hi = q === 2; if (id < 3 || !q) return;
   const box = id === 5, w = box ? 0.1 : 0.15, n = hi ? 26 : 12, low = f.low ? Math.min(f.low(f.aF), sill + 0.02) : sill;
-  const at = (r, an, c) => { const e = box ? 1 / Math.max(Math.abs(Math.cos(an)) ** 8 + Math.abs(Math.sin(an)) ** 8, 0.3) ** 0.125 : 1, z = c - r * Math.min(e, 1.16) * Math.cos(an), y = Math.max(low, f.R + r * Math.min(e, 1.16) * Math.sin(an)); return [f.xSide(z, y), y, z]; };
+  const yc = (c) => (c === f.aR ? f.Rr ?? f.R : f.R), ra = (c) => (c === f.aR ? f.RaR ?? f.Ra : f.Ra); // a caixa de trás pode ser maior
+  const at = (r, an, c) => { const e = box ? 1 / Math.max(Math.abs(Math.cos(an)) ** 8 + Math.abs(Math.sin(an)) ** 8, 0.3) ** 0.125 : 1, z = c - r * Math.min(e, 1.16) * Math.cos(an), y = Math.max(low, yc(c) + r * Math.min(e, 1.16) * Math.sin(an)); return [f.xSide(z, y), y, z]; };
   for (const c of [f.aF, f.aR]) {
     const P = box ? [[0, -0.04], [0, 0.05], [0.012, 0.056], [w * 0.86, 0.05], [w, 0.036], [w * 1.08, -0.004]] : [[0, -0.04], [0, 0.034], [0.014, 0.042], [w * 0.42, 0.034], [w * 0.78, 0.014], [w, -0.003]];
-    B.grid(n, P.length - 1, (i, j) => { const an = lerp(-0.1, PI + 0.1, i / n), p = at(f.Ra + P[j][0], an, c), k = Math.min(1, Math.min(i, n - i) / 3); return [p[0] + P[j][1] * (P[j][1] > 0 ? lerp(0.55, 1, k) : 1), p[1], p[2]]; }, K.paint, { mirror: true, ref: [0, f.R, c] });
-    if (box && hi) B.grid(n, 1, (i, j) => { const p = at(f.Ra + 0.004 + j * 0.02, lerp(-0.1, PI + 0.1, i / n), c); return [p[0] + 0.058, p[1], p[2]]; }, K.gloss, { mirror: true, ref: [0, f.R, c] });
+    B.grid(n, P.length - 1, (i, j) => { const an = lerp(-0.1, PI + 0.1, i / n), p = at(ra(c) + P[j][0], an, c), k = Math.min(1, Math.min(i, n - i) / 3); return [p[0] + P[j][1] * (P[j][1] > 0 ? lerp(0.55, 1, k) : 1), p[1], p[2]]; }, K.paint, { mirror: true, ref: [0, yc(c), c] });
+    if (box && hi) B.grid(n, 1, (i, j) => { const p = at(ra(c) + 0.004 + j * 0.02, lerp(-0.1, PI + 0.1, i / n), c); return [p[0] + 0.058, p[1], p[2]]; }, K.gloss, { mirror: true, ref: [0, yc(c), c] });
     if (id === 4) for (let k = 0; k < (hi ? 5 : 3); k++) { // respiros: soltam o ar preso na caixa de roda
-      const an = PI * (0.36 + 0.075 * k), A = at(f.Ra + 0.035, an, c), C = at(f.Ra + w * 0.95, an, c), D = at(f.Ra + w * 0.95, an + 0.075, c), E = at(f.Ra + 0.035, an + 0.075, c);
-      B.grid(1, 1, (i, j) => { const p = [[A, E], [C, D]][i][j]; return [p[0] + (i ? 0.012 : 0.044), p[1] + 0.004, p[2]]; }, K.trim, { mirror: true, ref: [0, f.R, c] }); B.grid(1, 1, (i, j) => { const p = [A, C][i]; return [p[0] + (i ? 0.03 : 0.06) * (j ? 1 : 0.6), p[1] + 0.012 * (j ? 1 : 0), p[2]]; }, K.carbon, { mirror: true, ref: [0, f.R, c] });
+      const an = PI * (0.36 + 0.075 * k), A = at(ra(c) + 0.035, an, c), C = at(ra(c) + w * 0.95, an, c), D = at(ra(c) + w * 0.95, an + 0.075, c), E = at(ra(c) + 0.035, an + 0.075, c);
+      B.grid(1, 1, (i, j) => { const p = [[A, E], [C, D]][i][j]; return [p[0] + (i ? 0.012 : 0.044), p[1] + 0.004, p[2]]; }, K.trim, { mirror: true, ref: [0, yc(c), c] }); B.grid(1, 1, (i, j) => { const p = [A, C][i]; return [p[0] + (i ? 0.03 : 0.06) * (j ? 1 : 0.6), p[1] + 0.012 * (j ? 1 : 0), p[2]]; }, K.carbon, { mirror: true, ref: [0, yc(c), c] });
     }
   }
 }
@@ -150,7 +151,7 @@ export function bodyKit(a) { front(a); rear(a); skirts(a); fenders(a); wing(a); 
 export function newTips(id, { x, y, z, f, sill }) {
   if (id === 8) return [[-x + 0.055, y, z(x)], [-x - 0.055, y, z(x)]];
   if (id === 9 || id === 10) return [[x, y, z(x)], [-x, y, z(x)]];
-  if (id === 11) { const zz = f.aR + f.Ra; return [0.12, 0.25].flatMap((d) => [1, -1].map((s) => [s * Math.max(f.xSide(zz + d, sill + 0.05) + 0.02, f.xSide(zz + d, sill + 0.24) - 0.015), sill + 0.01, zz + d])); }
+  if (id === 11) { const zz = f.aR + (f.RaR ?? f.Ra); return [0.12, 0.25].flatMap((d) => [1, -1].map((s) => [s * Math.max(f.xSide(zz + d, sill + 0.05) + 0.02, f.xSide(zz + d, sill + 0.24) - 0.015), sill + 0.01, zz + d])); }
   const zz = f.aF - f.Ra; return [0.08, 0.17, 0.26, 0.35].flatMap((d) => [1, -1].map((s) => [s * (f.xSide(zz - d, 0.36) + 0.05), 0.36, zz - d - 0.05]));
 }
 /** Desenha as ponteiras novas: dupla de um lado, ovais, retangulares, laterais e diretas no para-lama. */

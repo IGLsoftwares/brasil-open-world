@@ -8,6 +8,7 @@
  *    para dezenas de carros caberem no quadro.
  */
 import * as THREE from 'three';
+import { updateChute } from './Chute.js';
 import { buildVehicleModel } from './VehicleModel.js';
 import { resolve, defaultMods } from './Tuning.js';
 import { FLAP_DIRT } from './KitData.js';
@@ -316,7 +317,7 @@ export class Vehicle {
     }
     const rk = ((st.rake || 0) * 0.01) / this.spec.wheelBase; // acerto de inclinação: traseira mais alta
     Object.assign(m.pose, { pitch: this.pitch - rk, roll: this.roll, y: this.bodyY, door: this.doorOpen, hood: this.hoodOpen, steer: this.steer });
-    m.refreshPose();
+    m.refreshPose(); if (this.spec.chute) updateChute(m, (P && this.driver && P.chute) || 0, [0, 0.8, -this.spec.L / 2 - 0.2], (this._cht = (this._cht || 0) + dt));
     // luzes
     const dark = world.night > 0.35 || (world.fog || 0) > 0.5 || (world.wetness || 0) > 0.6;
     this.headlightsOn = this.lightsMode === 'on' || this.lightsMode === 'high' || (this.lightsMode === 'auto' && dark && !!this.driver);

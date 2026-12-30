@@ -3,7 +3,7 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.12.5 · **Última atualização:** 30/12/2026
+**Versão:** 0.12.6 · **Última atualização:** 30/12/2026
 **Situação:** 0.12 em andamento, uma parte por versão (ver "O que mudou na 0.12"). Os carros do repositório 3D-Models continuam entrando um a um. Uno, Montana e L200 saíram da fila a pedido do autor.
 
 ## Regras do trabalho (pedidas pelo autor)
@@ -47,7 +47,19 @@ Pedido do autor em 30/12/2026: mais tunagem, motores e câmbios; concessionária
 | 0.12.3 | Porsche 911 GT3 RS | pronta, em teste pelo autor |
 | 0.12.4 | McLaren P1 | pronta, em teste pelo autor |
 | 0.12.5 | Bugatti Chiron Super Sport | pronta, em teste pelo autor |
-| 0.12.6 em diante | Carro de arrancada, Mercedes-AMG GT3 e Mercedes-AMG One, um por versão, modelados em código com as medidas reais | a fazer |
+| 0.12.6 | Bisão Arrancada, o carro de arrancada | pronta, em teste pelo autor |
+| 0.12.7 em diante | Mercedes-AMG GT3 e Mercedes-AMG One, um por versão, modelados em código com as medidas reais | a fazer |
+
+### 0.12.6
+
+**Bisão Arrancada** (`hero/dragster.js`), carro de arrancada com marca do próprio jogo, sem modelo real por trás. Segue o estilo da categoria Pro Mod: cupê de portas, teto baixo, compressor saindo do capô, oito descargas nos para-lamas, roda dianteira fina, slick traseiro de quase 90 cm de altura, chapa de apoio e barras antiempino.
+**Como anda:** V8 8.6 com compressor, 3.000 cv, tração traseira, 5 marchas, 1.225 kg. No dragódromo: 201 m em 3,84 s, 402 m em 5,99 s a 363 km/h e 804 m em 9,70 s a 411 km/h. É o mais rápido do jogo em linha reta e, de propósito, o pior de curva entre os fortes (`side` na ficha).
+**Paraquedas de verdade** (`Chute.js`): freando forte acima de 160 km/h ele abre, segura o carro e solta sozinho abaixo de 45 km/h ou ao acelerar. De 298 km/h a zero: 155 m com ele, 182 m sem.
+**Novo no desenho dos carros, sem efeito nos outros:** caixa de roda traseira com tamanho próprio (`rearArch`), roda traseira recuada, gaiola de fábrica e descarga própria.
+**Onde está:** guardado na garagem (partida nova e partida antiga, uma vez só) e na concessionária, em Muscle.
+
+**Conferido:** 195 montagens da oficina sem erro de desenho; robô da aba Visual; loja, garagem, oficina, menu principal e pausa sem travar; comprar, dirigir, salvar e voltar; provas de 402 e 804 m; física (0 suspeitos); celular deitado. Dezessete carros já prontos com as mesmas malhas da versão anterior.
+**Não testado:** aparelhos reais.
 
 ### 0.12.5
 

@@ -218,7 +218,7 @@ export class CarPhysics {
     const inS = clamp(inp.steer, -1, 1), turnR = m.rate || [3.6, 6.5], rate = Math.abs(inS) > Math.abs(this.sIn) && inS * this.sIn >= 0 ? turnR[0] * (m.rate ? 0.42 + 1.25 * Math.abs(this.sIn) : 1) : turnR[1]; // toque curto corrige de leve; segurar vira de verdade
     this.sIn = inp.analog ? damp(this.sIn, inS, 18, dt) : this.sIn + clamp(inS - this.sIn, -rate * dt, rate * dt);
     // aderência lateral do modo: cheia no asfalto, metade do ganho na terra; a chuva e a aquaplanagem tiram de tudo
-    const f0 = this.surf[0], grip = f0.mu * (1 - (env.wet || 0) * f0.wet) * (1 - this.aqua * 0.72); this.latK = m.lat && s.track ? 1 + (m.lat[0] + (m.lat[1] - m.lat[0]) * smooth(16, 50, sp) - 1) * (f0.mu < 0.8 ? 0.5 : 1 - 0.4 * (env.wet || 0)) * (s.mass > 5000 ? 0.35 : 1) : 1;
+    const f0 = this.surf[0], grip = f0.mu * (1 - (env.wet || 0) * f0.wet) * (1 - this.aqua * 0.72); this.latK = m.lat && s.track ? 1 + (m.lat[0] + (m.lat[1] - m.lat[0]) * smooth(16, 50, sp) - 1) * (f0.mu < 0.8 ? 0.5 : 1 - 0.4 * (env.wet || 0)) * (s.mass > 5000 ? 0.35 : 1) : 1; if (s.side) this.latK *= s.side; // side: pneu feito só para a reta (carro de arrancada)
     // asa ativa: levanta para virar ou frear e deita na reta, então a velocidade máxima não muda
     this.wing = damp(this.wing || 0, m.aero && u > 8 ? Math.max(Math.abs(this.sIn), clamp(inp.brake, 0, 1)) : 0, 7, dt); this.wingN = (m.aero || 0) * this.wing * s.mass * G * Math.min(1.6, (u / 50) ** 2);
     const max = Math.min(0.95, s.steerMax * m.steer), muG = s.mu * m.mu * G * this.latK * (1 + this.wingN / (s.mass * G));
@@ -404,7 +404,9 @@ export class CarPhysics {
     if (this.locked) { wg = 0; for (let i = 0; i < 4; i++) wg += share[i] * W[i].w; this.we = Math.max(0, wg * ratio); }
     // ---- chassi
     const sfR = (this.surf[0].roll * this.rollP[0] + this.surf[2].roll * this.rollP[1]) / 2;
-    const drag = 0.6 * this.cda * (1 + (m.airbrake || 0) * this.wing) * (1 - DRAG_CUT * (this.draft || 0)) * u * Math.abs(u) + (Math.abs(u) > 0.1 ? Math.sign(u) * sfR * Wt * loadK : 0);
+    // paraquedas: abre ao frear forte acima de 160 km/h e solta sozinho abaixo de 45 km/h
+    if (s.chute) { if (!this.chuteOn && brake > 0.4 && u > 44.5) { this.chuteOn = true; this.events.push('chute'); } else if (this.chuteOn && (u < 12.5 || thr > 0.6)) this.chuteOn = false; this.chute = damp(this.chute || 0, this.chuteOn ? 1 : 0, 4, dt); }
+    const drag = (0.6 * s.chute * (this.chute || 0) || 0) * u * Math.abs(u) + 0.6 * this.cda * (1 + (m.airbrake || 0) * this.wing) * (1 - DRAG_CUT * (this.draft || 0)) * u * Math.abs(u) + (Math.abs(u) > 0.1 ? Math.sign(u) * sfR * Wt * loadK : 0);
     const gradF = this.airborne ? 0 : (gF - gR) / this.wb, gradL = this.airborne ? 0 : (gL - gRi) / this.t;
     const au = (Fu - drag) / mass - G * clamp(gradF, -0.7, 0.7), av = (Fv - 0.4 * v * Math.abs(v)) / mass - G * clamp(gradL, -0.7, 0.7);
     let Myaw = Mz;
@@ -417,7 +419,7 @@ export class CarPhysics {
       const beta = Math.atan2(v, u), ab = Math.abs(beta), k = m.betaK || m.agil ? smooth(0.13, 0.26, ab) * this.escOn : 0;
       if (k > 0) { Myaw += this.Iz * k * (Math.sign(beta) * Math.min(0.5, ab - 0.13) * 16 - (this.r - this.ay / Math.max(8, this.speed)) * 3); this.escActive = 0.15; }
     }
-    if (!this.airborne) Myaw -= this.r * this.Iz * m.damp * (inp.handbrake ? (s.hyd ? 0.22 : 0.4) : 1) * (m.agil ? 1 - 0.85 * Math.abs(this.sIn) : 1);
+    if (!this.airborne) Myaw -= this.r * this.Iz * m.damp * (s.side ? 5 : 1) * (inp.handbrake ? (s.hyd ? 0.22 : 0.4) : 1) * (m.agil ? 1 - 0.85 * Math.abs(this.sIn) : 1);
     // o carro aponta para onde o volante manda; frear ou aliviar já virando joga peso na frente e ajuda mais
     if ((m.agil || m.turnIn) && u > 3 && !this.airborne && Math.abs(this.sIn) > 0.04 && !(inp.handbrake && !m.agil)) {
       const e2 = this.rWant - this.r, more = e2 * this.rWant > 0, ab = Math.abs(Math.atan2(v, u)), k = more ? 1 - smooth(0.05, 0.14, ab) * (m.driftAssist ? 0 : 1) : 0.6, off = more ? (m.turnIn || 0) * Math.max(brake, (1 - thr) * 0.35) * k : 0; // com a traseira já saindo, para de empurrar

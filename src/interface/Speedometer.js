@@ -44,7 +44,7 @@ export function drawSpeedometer(g, v, o) {
   g.clearRect(0, 0, L.w, L.h); g.drawImage(cache.c, 0, 0, L.w, L.h);
 
   // conta-giros em segmentos: branco, âmbar perto da troca e vermelho no corte (no elétrico, potência usada)
-  const p = el ? clamp(P ? Math.abs(v.lastAccel) / 11 : 0, 0, 1) : clamp(v.rpm / max, 0, 1), best = P && !el && v.controls.throttle > 0.5 && P.gear > 0 && P.gear < v.spec.gears && P.box !== 'auto' && !P.forceAuto && v.rpm > P.idealShift(P.gear) * 0.965, hot = !el && (best || v.rpm > red * 0.93), st = SWEEP / L.n, lit = p * L.n; g.lineWidth = L.ring;
+  const p = el ? clamp(P ? Math.abs(v.lastAccel) / 11 : 0, 0, 1) : clamp(v.rpm / max, 0, 1), best = P?.shiftNow(v.controls.throttle), hot = !el && (best || v.rpm > red * 0.93), st = SWEEP / L.n, lit = p * L.n; g.lineWidth = L.ring;
   for (let i = 0; i < lit; i++) { const q = ((i + 0.5) / L.n) * max; g.globalAlpha = Math.min(1, lit - i); g.strokeStyle = el ? GREEN : hot || q >= red * 0.965 ? RED : q >= red * 0.8 ? AMBER : WHITE; g.beginPath(); g.arc(cx, cy, r, A0 + st * i + st * 0.12, A0 + st * (i + 1) - st * 0.12); g.stroke(); } g.globalAlpha = 1;
   // turbo à esquerda, nitro à direita
   g.lineWidth = big ? 3.5 : 3; g.lineCap = 'round'; if (boost) { const b = clamp((v.boost || 0) / Math.max(0.3, e.boost), 0, 1); if (b > 0.02) { g.strokeStyle = AMBER; g.beginPath(); g.arc(cx, cy, L.arc, 137 * D, (137 + 86 * b) * D); g.stroke(); } } if (nitro) { const n = clamp(P.nitro / P.nitroMax, 0, 1); if (n > 0.02) { g.strokeStyle = P.nos ? '#dff3ff' : BLUE; g.beginPath(); g.arc(cx, cy, L.arc, 43 * D, (43 - 86 * n) * D, true); g.stroke(); } } g.lineCap = 'butt';

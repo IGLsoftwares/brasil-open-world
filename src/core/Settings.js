@@ -115,6 +115,7 @@ export function defaultSettings() {
     subtitles: true,
     textSize: 1,
     vibration: true,
+    pedals: 'progressivo', // pedal do teclado: progressivo | imediato
     streets: 'realista', // realista | molhado | espelhado
     look: LOOK,
     glow: 'suave', // clarão das luzes à noite: suave | media | forte

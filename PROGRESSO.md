@@ -5,8 +5,8 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.14.3 · **Última atualização:** 30/12/2026
-**Situação:** 0.14.3 publicada, esperando o teste do autor. Fila, na ordem: controles de acelerador, freio, marcha, launch e freio de mão (0.14.4); autódromo mais iluminado, com mais retas e mais curvas (0.14.5); mapa maior, com rodovia, prefeitura, hospital, praça, rotatória e a Mansão da WiseTech (0.15; as referências "Guris da WiseTech" e "Guris da FBN" ficam só na mansão). Os carros de arquivo do repositório 3D-Models aguardam o autor baixar os modelos. Montana e L200 saíram da fila a pedido do autor; o Uno voltou, também a pedido, no lugar do Pópi Turbo.
+**Versão:** 0.14.4 · **Última atualização:** 30/12/2026
+**Situação:** 0.14.4 publicada, esperando o teste do autor. Fila, na ordem: autódromo mais iluminado, com mais retas e mais curvas (0.14.5); mapa maior, com rodovia, prefeitura, hospital, praça, rotatória e a Mansão da WiseTech, no desenho da foto que o autor mandou: casa de telha no fundo, caminho central com rotatória, portão, garagem à esquerda, poucas árvores (0.15; as referências "Guris da WiseTech" e "Guris da FBN" ficam só na mansão). Os carros de arquivo do repositório 3D-Models aguardam o autor baixar os modelos. Montana e L200 saíram da fila a pedido do autor; o Uno voltou, também a pedido, no lugar do Pópi Turbo.
 
 ## Regras do trabalho (pedidas pelo autor)
 
@@ -36,6 +36,25 @@
 
 O código fica em `IGLsoftwares/brasil-open-world` (GitHub) e o projeto `brasil-open-world` da Vercel está ligado a ele: cada envio à `main` atualiza o site.
 O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `public`.
+
+## O que mudou na 0.14.4 — controles
+
+**Na tela do celular e do tablet** (`src/interface/TouchControls.js`):
+- Acelerador e freio têm formato de pedal e curso: tocar pisa fundo, como antes; descer o dedo alivia (o pedal mostra quanto está pisado).
+- Um dedo faz tudo sem sair da tela: para o lado troca acelerador e freio; do acelerador para cima usa o nitro com o pé embaixo; do freio para cima puxa o freio de mão.
+- Marcha: botões maiores, com a marcha atual entre eles; o de subir acende na hora certa de trocar.
+- Launch: o botão diz o que fazer (Launch, Acelere, Solte, Espere) e fica aceso enquanto o carro está armado.
+- Todos os botões têm 44 px ou mais, até em tela de 568 × 320. Antes, buzina e faróis ficavam com 38 px.
+
+**No teclado** (`Input._foot`): a tecla entra em 45% e chega ao fundo em 0,14 s; um toque rápido vira meio pedal. Parado, no grid, no launch e no modo Arrancada continua instantâneo. Dá para voltar ao jeito antigo em Configurações › Controles › Pedais no teclado.
+
+**Nos dois:**
+- Redução pedida cedo demais, no meio da freada, fica guardada por até 0,8 s (até três) e entra quando o giro permite, em vez de ser recusada.
+- Quem freia até parar com câmbio automático fica parado 0,35 s antes de a ré entrar.
+- Launch control: aviso na tela com o que falta fazer e, depois da saída, o tempo real de 0 a 100 km/h.
+- Freio de mão: som da alavanca e vibração curta. A força não mudou: ela já dosava pelo tempo do toque (o GT-R sai de lado 4°, 12° e 38° com 0,12, 0,25 e 0,6 s).
+
+**Conferido:** `test:physics` com todos os carros igual à 0.14.3; mesmos tempos no dragódromo (GT-R 10,450 s; Uno Turbo 15,046 s); GP e Circuito do Centro até o fim; oito tamanhos de tela sem botão sobreposto nem cobrindo o painel.
 
 ## O que mudou na 0.14.3 — "Aurora" virou WiseTech
 

@@ -48,7 +48,8 @@ export class Input {
     this.mouseDX = this.mouseDY = this.wheel = 0;
     this.pointerLocked = false; this.enabled = true; this.menuMode = true; this.capture = null;
     // controles virtuais (preenchidos pelo TouchControls)
-    this.virtual = { moveX: 0, moveY: 0, lookDX: 0, lookDY: 0, buttons: new Set(), pressed: new Set() };
+    this.virtual = { moveX: 0, moveY: 0, lookDX: 0, lookDY: 0, buttons: new Set(), pressed: new Set(), throttle: 0, brake: 0 };
+    this.foot = { t: 0, b: 0 }; // curso dos pedais do teclado (0 a 1)
     this.usingTouch = false;
     // controle/volante
     this.pad = { on: false, id: '', std: true, lx: 0, ly: 0, rx: 0, ry: 0, throttle: 0, brake: 0, clutch: 0, down: new Set(), pressed: new Set(), raw: null };
@@ -83,7 +84,7 @@ export class Input {
   }
 
   /** Solta tudo o que estava pressionado (perda de foco, troca de tela). */
-  releaseAll() { this.keys.clear(); this.virtual.buttons.clear(); this.virtual.moveX = this.virtual.moveY = 0; this.onRelease?.(); }
+  releaseAll() { this.keys.clear(); this.virtual.buttons.clear(); this.virtual.moveX = this.virtual.moveY = this.virtual.throttle = this.virtual.brake = 0; this.foot.t = this.foot.b = 0; this.onRelease?.(); }
 
   requestPointerLock() {
     if (this.usingTouch || this.pointerLocked) return;
@@ -134,13 +135,25 @@ export class Input {
     return false;
   }
 
-  /** Comandos de direção. steer: esquerda+ */
-  driveAxis(out = {}) {
+  /** Resposta curta do aparelho a um toque num botão da tela. */
+  tap() { if (this.usingTouch && this.settings?.data.vibration) navigator.vibrate?.(9); }
+
+  /**
+   * Curso do pedal no teclado: a tecla entra em 45% e chega ao fundo em cerca de 0,14 s; solta em 0,1 s. Um toque rápido vira
+   * meio pedal, que segura o carro sem travar nem patinar. now: vai direto ao fundo (parado, largada, arrancada).
+   */
+  _foot(k, on, dt, now) {
+    const f = this.foot; if (now || !dt || this.settings?.data.pedals === 'imediato') return (f[k] = on ? 1 : 0);
+    return (f[k] = on ? Math.min(1, Math.max(0.45, f[k]) + dt * 4) : Math.max(0, f[k] - dt * 10));
+  }
+
+  /** Comandos de direção. steer: esquerda+. dt e now: ver _foot. */
+  driveAxis(out = {}, dt = 0, now = true) {
     const S = this.settings?.data.steer || { linearity: 1.4, sensitivity: 1 }, P = this.pad, V = this.virtual, k = (this.isDown('left') ? 1 : 0) - (this.isDown('right') ? 1 : 0);
     let a = -P.lx; if (P.on && P.std) a = Math.sign(a) * Math.abs(a) ** S.linearity;
     const vx = -V.moveX, t = Math.sign(vx) * Math.abs(vx) ** 1.25;
     out.analog = !k && (Math.abs(a) > 0.01 || Math.abs(t) > 0.01 || (P.on && !P.std)); out.steer = clamp(k || clamp((a + t) * S.sensitivity, -1, 1), -1, 1);
-    out.throttle = Math.max(this.isDown('forward') ? 1 : 0, P.throttle); out.brake = Math.max(this.isDown('back') ? 1 : 0, P.brake); out.clutch = Math.max(this.isDown('clutch') ? 1 : 0, P.clutch);
+    out.throttle = Math.max(this._foot('t', this.isDown('forward'), dt, now), P.throttle, V.throttle); out.brake = Math.max(this._foot('b', this.isDown('back'), dt, now), P.brake, V.brake); out.clutch = Math.max(this.isDown('clutch') ? 1 : 0, P.clutch);
     return out;
   }
   /** Movimento de câmera acumulado no quadro, em pixels. */

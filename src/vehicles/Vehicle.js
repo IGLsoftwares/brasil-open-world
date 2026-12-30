@@ -207,7 +207,8 @@ export class Vehicle {
     p.x = this.pos.x; p.z = this.pos.z; p.vx = this.vel.x; p.vz = this.vel.y; p.h = this.heading;
     let thr = c.throttle, brk = c.brake, wantReverse = false;
     if (p.box === 'auto' || p.forceAuto) { // a mesma tecla freia e engata a ré
-      if (brk > 0.05 && thr < 0.05 && p.u < 0.9 && !c.launch && !c.hold) { wantReverse = true; if (p.gear === -1) { thr = brk; brk = 0; } }
+      if (brk < 0.05) this._stopT = 0; else if (p.u > 3) this._stopT = 0.35; else if (p.u < 0.9 && this._stopT > 0) this._stopT -= dt; // quem freou até parar fica parado um instante; a ré só entra se continuar segurando
+      if (brk > 0.05 && thr < 0.05 && p.u < 0.9 && !(this._stopT > 0) && !c.launch && !c.hold) { wantReverse = true; if (p.gear === -1) { thr = brk; brk = 0; } }
       else if (p.gear === -1 && thr > 0.05 && p.u < -0.9) { brk = thr; thr = 0; }
     }
     const inp = this._inp || (this._inp = {}), env = this._env || (this._env = { ground: groundHeight, surface: surfaceAt, wet: 0, rain: 0 });

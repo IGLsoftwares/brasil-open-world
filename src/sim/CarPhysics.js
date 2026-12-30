@@ -135,20 +135,24 @@ export class CarPhysics {
     let g = this.gear + dir;
     if (g > n || g < -1) return false;
     if (g === -1 && this.u > 2.5) return false;
-    if (g >= 1 && this.gear >= 1 && dir < 0) { // proteção contra sobregiro
-      if (this.ratio(g) * (this.u / this.R) / RPM > this.e.redline * 1.06) { this.events.push('nogear'); return false; }
-    }
+    if (g >= 1 && this.gear >= 1 && dir < 0 && !this.fits(g)) { this.events.push('nogear'); return false; } // proteção contra sobregiro
     // troca feita pelo jogador: guarda o giro da troca e o giro ideal, para dizer se saiu perfeita
     if (dir > 0 && this.gear > 0 && !this.e.electric) this.lastShift = { x: this.rpm / this.idealShift(this.gear), cut: this.rpm > this.e.redline * 0.992, gear: g };
     this._setGear(g);
     return true;
   }
 
+  /** A marcha g aguenta a velocidade atual sem passar do limite do motor? */
+  fits(g) { return this.ratio(g) * (this.u / this.R) / RPM <= this.e.redline * 1.06; }
+
   /** Giro em que a marcha seguinte passa a empurrar mais que a atual: a hora certa de trocar. */
   idealShift(g) {
     const C = this._ideal || (this._ideal = []); if (C[g]) return C[g]; const e = this.e, r = this.ratio(g), q = this.ratio(g + 1), red = e.redline; let n = red * 0.55;
     for (; n < red * 0.985; n += 50) { const m = (n * q) / r; if (e.torque(m, e.boostTarget(m, 1)) * q >= e.torque(n, e.boostTarget(n, 1)) * r) break; } return (C[g] = Math.min(n, red * 0.985));
   }
+
+  /** Hora de subir a marcha: quem troca é o jogador, há marcha acima e o giro chegou ao ideal. */
+  shiftNow(gas) { return gas > 0.5 && !this.e.electric && this.gear > 0 && this.gear < this.s.gears && this.box !== 'auto' && !this.forceAuto && this.rpm > this.idealShift(this.gear) * 0.965; }
 
   _setGear(g) {
     if (g === this.gear) return;

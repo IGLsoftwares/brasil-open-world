@@ -179,3 +179,15 @@ Real: [Cars.com](https://www.cars.com/research/dodge-challenger-2020/specs/41321
 | Raio da roda | 346 | 346 | |
 
 Real: [carsales](https://www.carsales.com.au/research/toyota/supra/1993/rz/) e [Car From Japan](https://carfromjapan.com/specifications/toyota/supra/581337df2afaa2c4b2867e11); potência e peso: [JDMBUYSELL](https://www.jdmbuysell.com/learn/toyota/supra/a80/). O modelo do repositório é um carro preparado, por isso é mais baixo e mais largo que o de fábrica.
+
+### Porsche 911 GT3 RS (992)
+
+| | No jogo | Carro real |
+|---|---|---|
+| Comprimento | 4.572 (4.635 com a lâmina e o difusor) | 4.572 |
+| Largura | 1.900 (2.026 com espelhos) | 1.900 (2.027 com espelhos) |
+| Altura, com a asa | 1.335 | 1.322 |
+| Entre-eixos | 2.457 | 2.457 |
+| Peso | 1.450 kg | 1.450 kg |
+
+Real: [configurador da Porsche](https://configurator.porsche.com/en-WW/model/992850/technical-data), [auto-data](https://www.auto-data.net/en/porsche-911-992-gt3-rs-4.0-525hp-pdk-46354) e [Porsche Newsroom](https://newsroom.porsche.com/en/2022/products/porsche-911-gt3-rs-world-premiere-29177.html).

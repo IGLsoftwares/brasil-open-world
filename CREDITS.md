@@ -24,7 +24,7 @@ A mesma lista aparece no jogo, em **Menu principal → Créditos**.
 Todo o resto é gerado pelo código do jogo: demais carros, prédios, turbo, buzina, vento, mar e as músicas das cinco rádios.
 
 Nenhum som, modelo, mapa, música ou logotipo foi copiado de outro jogo ou de fabricante real. Lojas, ruas, a cidade de Nova Aurora e as
-marcas dos carros são fictícias, com nove exceções: "Nissan" e "GT-R" são marcas da Nissan; "Volkswagen", "VW" e "Gol" são marcas da Volkswagen;
+marcas dos carros são fictícias, com estas exceções: "Nissan" e "GT-R" são marcas da Nissan; "Volkswagen", "VW" e "Gol" são marcas da Volkswagen;
 "Ford" e "Mustang" são marcas da Ford; "Lamborghini" e "Huracán" são marcas da Lamborghini; "Porsche", "911" e "Carrera" são marcas da Porsche;
-"Ferrari" e "599 GTO" são marcas da Ferrari; "Toyota" e "Supra" são marcas da Toyota; "Dodge" e "Challenger" são marcas da Stellantis; "Tesla" e "Roadster" são nomes usados pela Tesla. São citadas só como nome dos carros. Os cinco primeiros modelos 3D, o do Supra e o do Challenger foram feitos em código para este projeto;
+"Ferrari" e "599 GTO" são marcas da Ferrari; "Toyota" e "Supra" são marcas da Toyota; "Dodge" e "Challenger" são marcas da Stellantis; "GT3 RS" é marca da Porsche; "Tesla" e "Roadster" são nomes usados pela Tesla. São citadas só como nome dos carros. Os cinco primeiros modelos 3D, o do Supra e o do Challenger foram feitos em código para este projeto;
 os da Ferrari, do Concept 037 e do Tesla vêm dos arquivos citados na tabela. Não há ligação com as empresas. Distribuir ou vender o jogo com esses nomes depende de licença.

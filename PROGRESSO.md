@@ -3,7 +3,7 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.12.2 · **Última atualização:** 30/12/2026
+**Versão:** 0.12.3 · **Última atualização:** 30/12/2026
 **Situação:** 0.12 em andamento, uma parte por versão (ver "O que mudou na 0.12"). Os carros do repositório 3D-Models continuam entrando um a um. Uno, Montana e L200 saíram da fila a pedido do autor.
 
 ## Regras do trabalho (pedidas pelo autor)
@@ -44,7 +44,19 @@ Pedido do autor em 30/12/2026: mais tunagem, motores e câmbios; concessionária
 | 0.12.0 | Motores, câmbios, quadriturbo, loja na garagem, pinturas; saem adesivos e moto | pronta, em teste pelo autor |
 | 0.12.1 | Body kits, para-choques, saias, escapamentos, aerofólios e rali | pronta, em teste pelo autor |
 | 0.12.2 | Pista de arrancada: alongar, iluminar, estacionamento, prova de 804 m | pronta, em teste pelo autor |
-| 0.12.3 em diante | Carro de arrancada, 911 GT3 RS, McLaren P1, Bugatti, Mercedes-AMG GT3 e Mercedes-AMG One (os dois últimos pedidos no mesmo dia), um por versão, modelados em código com as medidas reais | a fazer |
+| 0.12.3 | Porsche 911 GT3 RS | pronta, em teste pelo autor |
+| 0.12.4 em diante | McLaren P1, Bugatti Chiron Super Sport, carro de arrancada, Mercedes-AMG GT3 e Mercedes-AMG One, um por versão, modelados em código com as medidas reais | a fazer |
+
+### 0.12.3
+
+**Porsche 911 GT3 RS** (`hero/gt3rs.js`), feito em código com as medidas reais da geração 992. Parte das curvas do 911 Carrera, que continua igual, com para-lamas mais largos e a carroceria mais baixa.
+**O que tem de próprio:** boca única do radiador, entradas de freio, duas saídas de ar no capô, guelras em cima das quatro rodas, saída atrás da roda da frente, entrada nas ancas, aletas no teto, asa de dois elementos presa por cima e mais alta que o teto, escape central, difusor com aletas e rodas de porca central com a traseira maior.
+**Como anda:** 4.0 aspirado de 525 cv até 9.000 rpm, tração traseira, 7 marchas. 0 a 100 em 3,3 s (real: 3,2), 402 m em 10,36 s no modo Arrancada, máxima de 290 km/h (real: 296). A pressão da asa é a segunda maior do jogo, então ele gruda mais quanto mais rápido vai.
+**Onde está:** guardado na garagem, para partida nova e para quem já tem partida salva (chega uma vez só), e na concessionária, em Superesportivos.
+**Peças reaproveitáveis:** `hero/Aero.js` guarda asa presa por cima, saídas de ar, guelras, aletas e difusor para os próximos carros.
+
+**Conferido:** 192 montagens da oficina sem erro de desenho; robô da aba Visual (131 cliques); loja, garagem e oficina sem travar; comprar, dirigir, salvar e voltar; provas de 402 e 804 m; física (0 suspeitos); celular deitado. GT-R, 911 Carrera e Huracán com as mesmas 225 malhas da versão anterior. Peso do desenho da cidade igual nos sete pontos medidos, em Média e em Baixa.
+**Não testado:** aparelhos reais.
 
 ### 0.12.2
 

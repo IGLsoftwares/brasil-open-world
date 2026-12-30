@@ -3,7 +3,7 @@
 Jogo 3D de carros para navegador, em **Nova Aurora**, uma cidade brasileira fictícia: corridas de rua, arrancadas, drift e personalização. A cidade é o cenário. HTML5, CSS3, JavaScript em módulos ES e
 Three.js (WebGL 2). Roda em computador e celular.
 
-**Versão 0.12.2.** O andamento das etapas de realismo está em [PROGRESSO.md](PROGRESSO.md). A seção "O que ainda não existe" diz o que falta do plano.
+**Versão 0.12.3.** O andamento das etapas de realismo está em [PROGRESSO.md](PROGRESSO.md). A seção "O que ainda não existe" diz o que falta do plano.
 
 ## Como executar
 
@@ -61,7 +61,7 @@ ponto do impacto e estragam motor, direção e rodas.
 **Tração e câmbio** (tecla `K`, pausa ou celular): em cada carro você escolhe 4x4, dianteira ou traseira, e câmbio automático, sequencial ou manual. Vale na física e fica
 guardado no carro.
 
-**34 veículos**: o carro principal é o **Nissan GT-R** branco, acompanhado do **VW Gol GTI quadrado** azul e prata, do **Ford Mustang GT** vermelho, do **Lamborghini Huracán** amarelo, do **Porsche 911 Carrera** prata e da **Ferrari 599 GTO** vermelha. Na garagem esperam o **Concept 037**, o **Toyota Supra A80** roxo, o **Dodge Challenger R/T** verde e preto e o **Tesla Roadster** rosado; os outros 24 são de 12 marcas fictícias, do Pópi 1.0 (77 cv) ao Vórtice Zero (1.479 cv), mais elétrico, caminhão e ônibus. Interior
+**35 veículos**: o carro principal é o **Nissan GT-R** branco, acompanhado do **VW Gol GTI quadrado** azul e prata, do **Ford Mustang GT** vermelho, do **Lamborghini Huracán** amarelo, do **Porsche 911 Carrera** prata e da **Ferrari 599 GTO** vermelha. Na garagem esperam o **Concept 037**, o **Toyota Supra A80** roxo, o **Dodge Challenger R/T** verde e preto, o **Tesla Roadster** rosado e o **Porsche 911 GT3 RS** verde; os outros 24 são de 12 marcas fictícias, do Pópi 1.0 (77 cv) ao Vórtice Zero (1.479 cv), mais elétrico, caminhão e ônibus. Interior
 com quadro de instrumentos que funciona. Pintura com sujeira e arranhões que aparecem com o uso.
 
 **Oficina do Jorge** (sete abas):
@@ -129,7 +129,7 @@ src/
 ├── core/         Game (laço), GameFlow (telas e estados), Input, Settings, I18n e lang/textos.js
 ├── sim/          CarPhysics e EngineModel: física pura, roda também no Node
 ├── vehicles/     fichas, carrocerias, material de pintura, adesivos, instrumentos, danos
-│   └── hero/     carros de alto realismo: superfície curva, rodas, peças e a ficha de cada modelo (gtr.js, gol.js, mustang.js, huracan.js, carrera.js, f599.js, c037.js); ImportedBody.js monta carros vindos de arquivo (public/models)
+│   └── hero/     carros de alto realismo: superfície curva, rodas, peças e a ficha de cada modelo (gtr.js, gol.js, mustang.js, huracan.js, carrera.js, gt3rs.js, f599.js, c037.js); ImportedBody.js monta carros vindos de arquivo (public/models)
 ├── economy/      carteira, posto, concessionária, oficina, loja de peças e multas
 ├── workshop/     bancada de montagem de motor
 ├── race/         provas, traçados e adversários
@@ -147,7 +147,7 @@ Traduções: uma linha por frase em `src/core/lang/textos.js`, no formato `portu
 ## Licenças
 
 Veja [CREDITS.md](CREDITS.md). Os guias consultados estão em [docs/SKILLS.md](docs/SKILLS.md). Os modelos 3D do GT-R, do Gol, do Mustang, do Huracán e do 911 foram feitos em código para este projeto. O jogo não usa logotipos, sons nem modelos de
-fabricantes ou de outros jogos. A exceção são os **nomes** "Nissan GT-R", "VW Gol GTI", "Ford Mustang GT", "Lamborghini Huracán" e "Porsche 911 Carrera", pedidos pelo autor do projeto: são marcas das respectivas fabricantes, e usá-los num jogo distribuído ou
+fabricantes ou de outros jogos. A exceção são os **nomes** "Nissan GT-R", "VW Gol GTI", "Ford Mustang GT", "Porsche 911 GT3 RS", "Lamborghini Huracán" e "Porsche 911 Carrera", pedidos pelo autor do projeto: são marcas das respectivas fabricantes, e usá-los num jogo distribuído ou
 vendido depende de licença. Para trocar, edite `name`, `badge` e as marcas `nissan`, `volks`, `ford`, `lambo` e `porsche` em `src/vehicles/VehicleSpecs.js`.
 
 No console do navegador, `window.game` dá acesso ao estado do jogo para depuração.

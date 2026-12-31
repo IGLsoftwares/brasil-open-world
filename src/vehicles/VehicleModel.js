@@ -25,6 +25,7 @@ import { celta } from './hero/celta.js';
 import { raptor } from './hero/raptor.js';
 import { laferrari } from './hero/laferrari.js';
 import { camaro } from './hero/camaro.js';
+import { lfa } from './hero/lfa.js';
 import { ftype } from './hero/ftype.js';
 import { ora } from './hero/ora.js';
 import { jetta } from './hero/jetta.js';
@@ -63,7 +64,7 @@ import { FENDER_W } from './KitData.js';
 
 export const MODEL_QUALITY = { physical: true, hiDist: 26, midDist: 95, lowDist: 420, hiQ: 2, livery: 1 };
 /** Carrocerias realistas (spec.hero). Cada carro novo do catálogo entra aqui com a própria ficha de desenho. */
-const HEROES = { gtr, gol, golg4, uno, jetta, ram, r34, rx7, brz, m4, mustang, huracan, carrera, gt3rs, p1, chiron, dragster, amggt3, amgone, f599, c037, supra, challenger, charger, roadster, m6, x6, jesko, f458, celta, civic, fusca, kombi, ora, ftype, camaro, laferrari, raptor };
+const HEROES = { gtr, lfa, gol, golg4, uno, jetta, ram, r34, rx7, brz, m4, mustang, huracan, carrera, gt3rs, p1, chiron, dragster, amggt3, amgone, f599, c037, supra, challenger, charger, roadster, m6, x6, jesko, f458, celta, civic, fusca, kombi, ora, ftype, camaro, laferrari, raptor };
 /** Carros cuja carroceria vem de um arquivo, baixado depois do menu; até ele chegar vale uma carroceria simples. */
 const fileOf = (spec) => HEROES[spec.hero]?.file, modelReady = (spec) => (spec.model === 'concept' ? conceptReady() : fileOf(spec) ? importedReady(fileOf(spec)) : true);
 /** Um pedido de cada vez, do menor para o maior: cada item pode falhar sem segurar os outros. */
@@ -348,7 +349,7 @@ export class VehicleModel {
 }
 /** Cor da luz dos faróis: branca, amarela, azulada. */
 /** Cor de bancos e detalhes quando o dono não escolheu outra. */
-const INTERIOR = { raptor: 0x1d1e21, laferrari: 0x1c1c1e, camaro: 0x17181a, ftype: 0x2a1512, ora: 0x3a3f3d, kombi: 0x5a4a38, fusca: 0x3a352e, civic: 0x1d1e22, celta: 0x33353a, hatch: 0x34373c, hothatch: 0x1c1d20, van: 0xa08a63, sedan: 0x4a4e55, limo: 0x9a7448, suv: 0x5a4632, jeep: 0x3a3d33, pickup: 0x47423a, sport: 0x7a1518, muscle: 0x1b1b1d, classic: 0x8a5a2b, midus: 0x8c1a1a, driftcoupe: 0x23252a, rotor: 0x1b1b1d, rally: 0x1b3a7a, gt: 0x2a2b2f, gtr: 0x1c1d21, gol: 0x24272d, golg4: 0x2b2d31, uno: 0x24262b, jetta: 0x1d1e22, ram: 0x2e2a27, r34: 0x1b1c20, rx7: 0x1a1a1c, brz: 0x1c1c1f, f458: 0x8a5a34, jesko: 0x3a2214, x6: 0x2a1a1c, m6: 0x1f2024, m4: 0x3a2417, charger: 0x17181a, mustang: 0x1d1e22, huracan: 0x1c1c20, carrera: 0x231f1e, gt3rs: 0x17181a, p1: 0x1a1b1d, chiron: 0x6b3a22, dragster: 0x17181a, amggt3: 0x17181a, amgone: 0x1b2a2a, f599: 0x3a3b3f, c037: 0x5a3a26, supra: 0x1f2023, challenger: 0x1b1b1d, roadster: 0x1a1b1e, rearcoupe: 0x6b3a22, fastback: 0x8a7a66, berlinetta: 0x8c1a1a, supercar: 0x26272b, hyper: 0x1d1d20, ev: 0xb9b4aa, truck: 0x30343b, bus: 0x1f4e8c, moto: 0x1a1a1a };
+const INTERIOR = { lfa: 0x6e1a1c, raptor: 0x1d1e21, laferrari: 0x1c1c1e, camaro: 0x17181a, ftype: 0x2a1512, ora: 0x3a3f3d, kombi: 0x5a4a38, fusca: 0x3a352e, civic: 0x1d1e22, celta: 0x33353a, hatch: 0x34373c, hothatch: 0x1c1d20, van: 0xa08a63, sedan: 0x4a4e55, limo: 0x9a7448, suv: 0x5a4632, jeep: 0x3a3d33, pickup: 0x47423a, sport: 0x7a1518, muscle: 0x1b1b1d, classic: 0x8a5a2b, midus: 0x8c1a1a, driftcoupe: 0x23252a, rotor: 0x1b1b1d, rally: 0x1b3a7a, gt: 0x2a2b2f, gtr: 0x1c1d21, gol: 0x24272d, golg4: 0x2b2d31, uno: 0x24262b, jetta: 0x1d1e22, ram: 0x2e2a27, r34: 0x1b1c20, rx7: 0x1a1a1c, brz: 0x1c1c1f, f458: 0x8a5a34, jesko: 0x3a2214, x6: 0x2a1a1c, m6: 0x1f2024, m4: 0x3a2417, charger: 0x17181a, mustang: 0x1d1e22, huracan: 0x1c1c20, carrera: 0x231f1e, gt3rs: 0x17181a, p1: 0x1a1b1d, chiron: 0x6b3a22, dragster: 0x17181a, amggt3: 0x17181a, amgone: 0x1b2a2a, f599: 0x3a3b3f, c037: 0x5a3a26, supra: 0x1f2023, challenger: 0x1b1b1d, roadster: 0x1a1b1e, rearcoupe: 0x6b3a22, fastback: 0x8a7a66, berlinetta: 0x8c1a1a, supercar: 0x26272b, hyper: 0x1d1d20, ev: 0xb9b4aa, truck: 0x30343b, bus: 0x1f4e8c, moto: 0x1a1a1a };
 const COLAX = new THREE.Vector3(0, 0.3694, -0.9293).normalize();
 export function buildVehicleModel(spec, color, plate, mods, eff, far) { return new VehicleModel(spec, color, plate, mods, eff, far); }
 

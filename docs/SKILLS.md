@@ -18,7 +18,7 @@ Repositório indicado pelo autor: https://github.com/gamedev-skills/awesome-game
 | `input-systems` | todas as ações no teclado, controle, volante e toque, com teclas trocáveis; comando dado cedo demais fica guardado (redução de marcha); pedais com curso na tela e no teclado |
 | `save-systems` | cópia de segurança por sessão; partida que não abre é guardada à parte em vez de ser sobrescrita; na 0.15.1, partida antiga migra uma vez só, sem perder nem repetir carro; na 0.16.0, na 0.17.0 e na 0.18.0, os carros novos entram na garagem de quem já jogava, uma vez só; na 0.17.0, carro exposto que saiu da concessionária some também das partidas antigas |
 | `threejs-scene-setup`, `game-loop` | tempo por quadro limitado; volta certa depois de perder a placa de vídeo |
-| `web-game-playtest`, `create-game-assets`, `game-docs` | roteiro de testes, modelos dos carros (nove novos na 0.14, quatro na 0.16, quatro na 0.17 e cinco na 0.18, com três níveis de detalhe) e estes documentos |
+| `web-game-playtest`, `create-game-assets`, `game-docs` | roteiro de testes, modelos dos carros (nove novos na 0.14, quatro na 0.16, quatro na 0.17, cinco na 0.18 e um na 0.19, com três níveis de detalhe) e estes documentos |
 
 `threejs-gltf-loading` serviu para a Ferrari: o arquivo de 48 MB é convertido fora do jogo para um formato próprio de 0,5 MB, sem carregar o leitor de glTF no navegador.
 `procedural-gen` e `ai-behavior-trees-utility-ai` tratam de coisas que o jogo já resolve de outro jeito.

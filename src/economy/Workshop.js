@@ -45,7 +45,7 @@ export function optionsFor(spec, key) {
 }
 const REAR_ENGINE = ['laferrari', 'kombi', 'fusca', 'f458', 'jesko', 'midus', 'rearcoupe', 'carrera', 'gt3rs', 'p1', 'chiron', 'amgone', 'huracan'];
 /** Opções visuais que mudam alguma coisa neste carro: tira as que repetem o que ele já traz de fábrica. */
-const DUAL = ['popit', 'trilha', 'faisca', 'bisao', 'bisao69', 'aguia', 'kazek', 'rotor', 'kaze', 'falke'];
+const DUAL = ['popit', 'trilha', 'faisca', 'bisao', 'bisao69', 'aguia', 'kazek', 'rotor', 'kaze'];
 /** Carros de formato antigo, em que peça de carro moderno não assenta: aqui só entra o que serve. */
 const ONLY = {
   fusca: { frontBumper: [0, 1, 4, 5], rearBumper: [0, 1, 2], skirts: [0, 1, 3, 7, 8], fenders: [0, 1, 2], hood: [0, 3], spoiler: [0, 34], canards: [0], lampPod: [0, 1, 3], wingMat: [0] },

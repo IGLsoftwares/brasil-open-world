@@ -5,8 +5,8 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.18.0 · **Última atualização:** 31/12/2026
-**Situação:** 0.18.0 publicada, esperando o teste do autor. Todos os carros pedidos por nome estão prontos. Os carros de arquivo do repositório 3D-Models aguardam o autor baixar os modelos. Montana e L200 saíram da fila a pedido do autor; o Uno voltou, também a pedido, no lugar do Pópi Turbo.
+**Versão:** 0.19.0 · **Última atualização:** 31/12/2026
+**Situação:** 0.19.0 publicada, esperando o teste do autor. Em seguida (0.20.0): Porsche 911 GT3 RS e Ferrari 458 a partir de arquivo com licença, no mesmo processo da Ferrari 599. Os carros de arquivo do repositório 3D-Models aguardam o autor baixar os modelos. Montana e L200 saíram da fila a pedido do autor; o Uno voltou, também a pedido, no lugar do Pópi Turbo.
 
 ## Regras do trabalho (pedidas pelo autor)
 
@@ -36,6 +36,25 @@
 
 O código fica em `IGLsoftwares/brasil-open-world` (GitHub) e o projeto `brasil-open-world` da Vercel está ligado a ele: cada envio à `main` atualiza o site.
 O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `public`.
+
+## O que mudou na 0.19.0 — Lexus LFA no lugar do Falke 9R e Porsche 911 GT3 RS no padrão da Ferrari 599
+
+Pedidos do autor: trocar o Falke 9R por um Lexus LFA e deixar o GT3 RS no padrão da Ferrari 599, otimizando a cada mudança. Skills usadas: `create-game-assets`, `physics-tuning` e `performance-optimization`.
+
+**Padrão por carro, tirado da 599** (triângulos com as rodas; perto é Alta e Ultra, médio é o que o celular mostra):
+
+| Carro | Perto | Médio | Longe |
+|---|---|---|---|
+| Ferrari 599 GTO (referência) | 77.464 | 17.360 | 5.128 |
+| Lexus LFA | 77.314 | 17.710 | 4.028 |
+| Porsche 911 GT3 RS, antes | 80.812 | 21.968 | 4.524 |
+| Porsche 911 GT3 RS, agora | 75.948 | 17.504 | 4.380 |
+
+- **Lexus LFA:** desenhado em código, nas medidas reais (`docs/DIMENSOES.md`). V10 de 560 cv, tração traseira, 1.480 kg, 320 km/h na ficha; 402 m em 10,1 s na pista preparada. Usa o mesmo código interno do Falke 9R (`falke`): quem já tinha o Falke abre a partida com o LFA, com as mesmas peças e a mesma cor. O Falke Turismo continua no jogo.
+- **Porsche 911 GT3 RS:** faróis, boca, narinas do capô, guelras e entradas de ar refeitos. Ficha, preço e direção não mudaram.
+- **Peso do mapa:** igual ao da 0.18.0 nos dez lugares medidos, no médio e no baixo.
+
+**Conferido:** partida salva na 0.18.0 com um Falke 9R modificado; loja no PC e no celular; compra, direção, arrancada, trânsito, salvar e voltar; oficina peça por peça nos dois carros; porta e capô abertos; telas clicadas por um robô, sem falha. Fichas dos outros 53 veículos e 3.750 malhas de 50 deles iguais às da 0.18.0. Não foi testado em aparelho real, só em navegador simulando as telas.
 
 ## O que mudou na 0.18.0 — Ora 03 GT, Jaguar F-Type R, Camaro SS, LaFerrari, F-150 Raptor e menos fumaça de pneu
 

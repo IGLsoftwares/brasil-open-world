@@ -184,7 +184,7 @@ Real: [carsales](https://www.carsales.com.au/research/toyota/supra/1993/rz/) e [
 
 | | No jogo | Carro real |
 |---|---|---|
-| Comprimento | 4.572 (4.635 com a lâmina e o difusor) | 4.572 |
+| Comprimento | 4.572 (4.602 com a lâmina e o difusor) | 4.572 |
 | Largura | 1.900 (2.026 com espelhos) | 1.900 (2.027 com espelhos) |
 | Altura, com a asa | 1.335 | 1.322 |
 | Entre-eixos | 2.457 | 2.457 |
@@ -530,3 +530,15 @@ Real: [Wikipedia, por Wikiwand](https://www.wikiwand.com/en/LaFerrari), [Ferrari
 | Peso | 2.604 kg | 2.604 kg (5.740 lb) |
 
 Real: [Velocity Journal](https://www.velocityjournal.com/models/36074/configuration/87835), [Ford](https://www.fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2024/specs/2024-Ford-Raptor-and-Raptor-R-Tech-Specs.pdf), [Cars.com](https://www.cars.com/research/ford-f_150-2021/specs/422238) e [Car and Driver, pela AOL](https://www.aol.com/news/tested-2021-ford-f-150-165600622.html).
+
+### Lexus LFA
+
+| | No jogo | Carro real |
+|---|---|---|
+| Comprimento | 4.491 (4.505 na ficha) | 4.505 |
+| Largura | 1.895 (2.156 com espelhos) | 1.895 |
+| Altura | 1.216 | 1.220 |
+| Entre-eixos | 2.605 | 2.605 |
+| Peso | 1.480 kg | 1.480 kg no lançamento; outras fontes dão 1.555 e 1.614 kg em ordem de marcha |
+
+Real: [carsales](https://www.carsales.com.au/editorial/details/lexus-lfa-supercar-17139), [CarsGuide](https://www.carsguide.com.au/lexus/lf/lfa/car-dimensions/2012), [Ultimate Specs](https://www.ultimatespecs.com/car-specs/Lexus/9523/Lexus-LFA-.html), [auto-data](https://auto-data.net/en/lexus-lfa-4.8-v10-560hp-automatic-24498) e [Wikipedia](https://en.wikipedia.org/wiki/Lexus_LFA).

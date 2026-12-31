@@ -5,8 +5,8 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.19.0 · **Última atualização:** 31/12/2026
-**Situação:** 0.19.0 publicada, esperando o teste do autor. Em seguida (0.20.0): Porsche 911 GT3 RS e Ferrari 458 a partir de arquivo com licença, no mesmo processo da Ferrari 599. Os carros de arquivo do repositório 3D-Models aguardam o autor baixar os modelos. Montana e L200 saíram da fila a pedido do autor; o Uno voltou, também a pedido, no lugar do Pópi Turbo.
+**Versão:** 0.20.0 · **Última atualização:** 31/12/2026
+**Situação:** 0.20.0 publicada, esperando o teste do autor. Os carros de arquivo do repositório 3D-Models (GT40, BMW M8, BMW M5, Supra e Challenger) aguardam o autor baixar os modelos. Montana e L200 saíram da fila a pedido do autor; o Uno voltou, também a pedido, no lugar do Pópi Turbo.
 
 ## Regras do trabalho (pedidas pelo autor)
 
@@ -36,6 +36,28 @@
 
 O código fica em `IGLsoftwares/brasil-open-world` (GitHub) e o projeto `brasil-open-world` da Vercel está ligado a ele: cada envio à `main` atualiza o site.
 O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `public`.
+
+## O que mudou na 0.20.0 — Porsche 911 GT3 RS e Ferrari 458 a partir de arquivo com licença
+
+Pedido do autor: trocar os dois carros, que eram desenhados em código, por modelos de arquivo licenciado, no processo da Ferrari 599: medidas reais, rodas, porta e capô com pivô, interior, autor e licença registrados. Skills usadas: `create-game-assets`, `threejs-gltf-loading` e `performance-optimization`.
+
+| Carro | Autor e licença | Perto | Médio | Longe | Arquivo |
+|---|---|---|---|---|---|
+| Ferrari 599 GTO (referência) | Black Snow, CC BY 4.0 | 77.464 | 17.360 | 5.128 | 468 KB |
+| Porsche 911 GT3 RS | jasonUWU, CC BY 4.0 | 75.046 | 16.754 | 5.094 | 352 KB |
+| Ferrari 458 Spider | vicent091036, CC BY 4.0 | 75.506 | 16.828 | 4.787 | 488 KB |
+
+Triângulos com as quatro rodas. Os arquivos originais têm 142.732 (Porsche) e 271.666 (Ferrari, com cada face repetida no verso).
+
+- **Do arquivo, sem redesenhar:** carroceria, cabine, volante que gira, rodas e ponteiras dos dois; asa e gaiola do Porsche. **Do jogo:** motor, pneus, freios, painel digital, emblema e peças da oficina. Logotipos, placas e inscrições saíram.
+- **Abrem:** porta do motorista e tampa do motor, atrás nos dois. O capô da frente fica fechado, porque embaixo dele é porta-malas.
+- **Porsche:** passou da geração 992 para a 991.2, que é a do arquivo. Ficha nova: 520 cv, 1.430 kg, 312 km/h, menos pressão aerodinâmica que a 992. Teto e capô de fibra de carbono e rodas douradas, como no arquivo; quem já tinha o carro mantém a cor.
+- **Ferrari:** o arquivo se chama "458 Italia", mas a carroceria é a da Spider com o teto recolhido. O carro passou a se chamar Ferrari 458 Spider, com 1.535 kg e 320 km/h. Sem teto, a oficina não oferece teto, entrada de ar de teto, barra de luz nem aerofólio de teto.
+- **Códigos internos** (`gt3rs` e `f458`) não mudaram: partida antiga abre com o carro novo e as mesmas peças.
+- **Para quem mexer:** `ImportedBody.js` agora monta motor atrás (`lid`, `bonnet`, `wing`, `cage`), tira as ponteiras do arquivo quando o dono troca (`tips`) e lê índices de um byte (`nb`). Os três carros de arquivo anteriores não usam nada disso.
+- **Deixado de fora:** outro arquivo de 911 GT3 RS (geração 992), também marcado como CC BY. Os nomes dos materiais indicam que a malha vem de um mod de outro jogo, de outro autor, e não deu para confirmar a licença.
+
+**Conferido:** fichas dos outros 52 veículos e 3.750 malhas de 50 deles iguais às da 0.19.0, incluindo 599, Concept 037 e Roadster; peso igual nos dez lugares do mapa, no médio e no baixo; memória igual (202 MB). Nos dois carros: loja no PC e no celular, compra, direção, arrancada, corrida contra rival, salvar e voltar, oficina peça por peça, partida da 0.19.0 com o carro modificado, faróis e freio à noite, câmera de dentro. Telas clicadas por um robô, sem falha. O jogo baixa 0,8 MB a mais depois do menu (0,4 MB compactado). Não foi testado em aparelho real, só em navegador simulando as telas.
 
 ## O que mudou na 0.19.0 — Lexus LFA no lugar do Falke 9R e Porsche 911 GT3 RS no padrão da Ferrari 599
 

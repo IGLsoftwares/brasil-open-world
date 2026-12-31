@@ -17,6 +17,8 @@ export const ONLINE = 0.85; // na internet sai 15% mais barato
 export const DELIVERY_SECONDS = 45;
 const r10 = (v) => Math.round(v / 10) * 10;
 
+/** Carros sem teto de chapa (teto de vidro ou capota recolhida): peça de teto não entra. */
+const NO_ROOF = ['roadster', 'f458'];
 /** Peças que não existem para certos tipos de veículo. */
 const HEAVY = ['truck', 'bus'];
 const NOT = {
@@ -29,7 +31,7 @@ export function fits(spec, kind, key) {
   if ((HEAVY.includes(st) || spec.heavy) && NOT.heavy[k].includes(key)) return false;
   if (spec.electric && NOT.electric[k].includes(key)) return false;
   if (spec.model === 'concept' && NOT.concept[k].includes(key)) return false;
-  if (['roof', 'roofScoop'].includes(key) && st === 'roadster') return false; // teto de vidro de fábrica
+  if (['roof', 'roofScoop'].includes(key) && NO_ROOF.includes(st)) return false;
   if (key === 'skid' && spec.electric) return false; // sem cárter
   return true;
 }
@@ -57,7 +59,8 @@ export function visualOptions(spec, key, mods = {}) {
   if (key === 'rims' && !hero) hide.push(DEFAULT_RIM[st] || 1);
   if (key === 'spoiler') { if (con) hide.push(spec.id === 'zero' ? 4 : ['vortice'].includes(spec.id) ? -1 : 5); else if (!hero) { if (!sh.wing && !sh.roofSpoiler) hide.push(5); if (sh.wing === 1 || sh.roofSpoiler) hide.push(1); } }
   if (key === 'roof' && hero && ['f599', 'challenger', 'kombi'].includes(spec.style)) hide.push(3); // o teto já sai de fábrica na segunda cor
-  if (key === 'roof' && ['m4', 'm6'].includes(st)) hide.push(1); // o teto já é de fibra de carbono
+  if (key === 'roof' && ['m4', 'm6', 'gt3rs'].includes(st)) hide.push(1); // o teto já é de fibra de carbono
+  if (key === 'hood' && st === 'gt3rs') hide.push(3); // o capô também
   if (key === 'roof' && ['ora', 'laferrari'].includes(st)) hide.push(2); // o teto já sai preto de fábrica
   if (key === 'hood' && spec.style === 'challenger') hide.push(1); // o capô original já tem a tomada de ar
   if (key === 'skirts' && !con && !hero && (sh.seats === 2 || sh.stripe)) hide.push(1);
@@ -67,9 +70,9 @@ export function visualOptions(spec, key, mods = {}) {
   if (key === 'wingMat') { const s = mods.spoiler || 0; hide.push([1, 2, 30, 31, 34].includes(s) ? 1 : s === 32 ? 2 : 3); }
   // peças desta leva que não assentam em certas carrocerias
   if (con) { const ok = { spoiler: [31, 33, 35], skirts: [4, 6, 8], frontBumper: [6], exhaustTip: [8, 9, 10] }[key]; if (['frontBumper', 'rearBumper', 'skirts', 'fenders', 'spoiler', 'exhaustTip'].includes(key)) return VISUAL[key].options.filter((x) => (!hide.includes(x.id) && x.id < { frontBumper: 4, rearBumper: 4, skirts: 4, fenders: 3, spoiler: 30, exhaustTip: 8 }[key]) || ok?.includes(x.id) || (mods[key] || 0) === x.id); }
-  if (key === 'spoiler') { if (['pickup', 'ram', 'raptor'].includes(st)) hide.push(30, 31, 32, 33, 34); else if (!hero && (sh.boxy || sh.wins === 3 || ['hatch', 'hothatch', 'van'].includes(st))) hide.push(30, 32, 35); if (st === 'roadster') hide.push(34); }
+  if (key === 'spoiler') { if (['pickup', 'ram', 'raptor'].includes(st)) hide.push(30, 31, 32, 33, 34); else if (!hero && (sh.boxy || sh.wins === 3 || ['hatch', 'hothatch', 'van'].includes(st))) hide.push(30, 32, 35); if (NO_ROOF.includes(st)) hide.push(34); }
   if (key === 'exhaustTip' && REAR_ENGINE.includes(st)) hide.push(12); // motor atrás: não há escape saindo na frente
-  if (key === 'lampPod' && st === 'roadster') hide.push(3);
+  if (key === 'lampPod' && NO_ROOF.includes(st)) hide.push(3);
   return VISUAL[key].options.filter((o) => !hide.includes(o.id) || (mods[key] || 0) === o.id);
 }
 /** O carro tem um aerofólio com altura e ângulo ajustáveis? */

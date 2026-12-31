@@ -2,7 +2,7 @@
 
 Pesquisa feita em dezembro de 2026 para a Etapa 7 (garagem com vários carros). Medidas em milímetros, peso em quilos.
 Quando duas fontes não concordam, as duas medidas aparecem. O modelo 3D de cada carro é desenhado em código a partir destas
-medidas. A única exceção é a Ferrari 599 GTO, que vem de um arquivo de terceiro com licença (ver `CREDITS.md`).
+medidas. As exceções são os carros que vêm de arquivo de terceiro com licença: Ferrari 599 GTO, Ferrari 458 Spider, Porsche 911 GT3 RS, Concept 037 e Tesla Roadster (ver `CREDITS.md`).
 
 ## Resumo
 
@@ -180,17 +180,20 @@ Real: [Cars.com](https://www.cars.com/research/dodge-challenger-2020/specs/41321
 
 Real: [carsales](https://www.carsales.com.au/research/toyota/supra/1993/rz/) e [Car From Japan](https://carfromjapan.com/specifications/toyota/supra/581337df2afaa2c4b2867e11); potência e peso: [JDMBUYSELL](https://www.jdmbuysell.com/learn/toyota/supra/a80/). O modelo do repositório é um carro preparado, por isso é mais baixo e mais largo que o de fábrica.
 
-### Porsche 911 GT3 RS (992)
+### Porsche 911 GT3 RS (991.2)
+
+Desde a 0.20.0 a carroceria vem do arquivo de jasonUWU, posto nas medidas reais. A geração mudou com ele: até a 0.19.0 o jogo tinha a 992.
 
 | | No jogo | Carro real |
 |---|---|---|
-| Comprimento | 4.572 (4.602 com a lâmina e o difusor) | 4.572 |
-| Largura | 1.900 (2.026 com espelhos) | 1.900 (2.027 com espelhos) |
-| Altura, com a asa | 1.335 | 1.322 |
-| Entre-eixos | 2.457 | 2.457 |
-| Peso | 1.450 kg | 1.450 kg |
+| Comprimento | 4.553 | 4.557 |
+| Largura | 1.880 (1.996 com espelhos) | 1.880 |
+| Altura, com a asa | 1.297 | 1.297 |
+| Entre-eixos | 2.453 | 2.453 |
+| Peso | 1.430 kg | 1.430 kg |
+| Velocidade máxima da ficha | 312 km/h | 312 km/h |
 
-Real: [configurador da Porsche](https://configurator.porsche.com/en-WW/model/992850/technical-data), [auto-data](https://www.auto-data.net/en/porsche-911-992-gt3-rs-4.0-525hp-pdk-46354) e [Porsche Newsroom](https://newsroom.porsche.com/en/2022/products/porsche-911-gt3-rs-world-premiere-29177.html).
+Real: [ficha técnica da Porsche](https://newsroom.porsche.com:443/dam/jcr:e00c2789-42c7-4dab-a818-a732003194b0/2019_911_GT3_RS_Technical_Specifications.pdf.PDF), [Auto123](https://specs2.auto123.com/en/specs/porsche/911/porsche-911-2019-gt3-rs-coup-401819) e [Carsized](https://www.carsized.com/en-us/cars/porsche-911-2018-coupe-gt3-rs/).
 
 ### McLaren P1
 
@@ -399,18 +402,21 @@ Real: [auto-data](https://www.auto-data.net/en/bmw-x6-m-f96-4.4-v8-625hp-xdrive-
 
 Real: [Wikipedia](https://en.wikipedia.com/wiki/Koenigsegg_Jesko), [Koenigsegg](https://www.koenigsegg.com/technical-specifications-jesko-absolut) (o Absolut, sem a asa, tem 4.845) e [Top Gear](https://www.topgear.com/car-reviews/koenigsegg/jesko). A bitola não foi encontrada; o jogo usa 1.700, estimada. A potência é a do etanol, 1.600 cv.
 
-### Ferrari 458 Italia
+### Ferrari 458 Spider
+
+Desde a 0.20.0 a carroceria vem do arquivo de vicent091036, posto nas medidas reais. O arquivo se chama "458 Italia", mas a carroceria é a da Spider, com o teto recolhido.
 
 | | No jogo | Carro real |
 |---|---|---|
-| Comprimento | 4.524 | 4.527 |
-| Largura | 1.937 | 1.937 |
-| Altura | 1.213 | 1.213 |
+| Comprimento | 4.531 | 4.527 |
+| Largura | 1.940 (2.246 com espelhos) | 1.937 |
+| Altura | 1.211 | 1.211 |
 | Entre-eixos | 2.650 | 2.650 |
 | Bitola (média dos dois eixos) | 1.639 | 1.672 na frente, 1.606 atrás |
-| Peso | 1.485 kg | 1.485 kg |
+| Peso | 1.535 kg | 1.535 kg em ordem de marcha |
+| Velocidade máxima da ficha | 320 km/h | 320 km/h |
 
-Real: [cars-data](https://cars-data.com/en/ferrari/458/2010/italia--57410/specs), [autoevolution](https://www.autoevolution.com/engine/ferrari-458-italia-2009-45-v8.html) e [carsales](https://www.carsales.com.au/research/ferrari/458-italia/2010/no-badge/).
+Real: [auto-data](https://www.auto-data.net/en/ferrari-458-spider-4.5-v8-570hp-18349), [Rosso Automobili](https://rossoautomobili.com/blogs/ferrari-models/2011-ferrari-458-spider) e [Encycarpedia](https://www.encycarpedia.com/ferrari/11-458-spider-cabrio).
 
 ### VW Fusca 1500
 

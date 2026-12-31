@@ -9,6 +9,7 @@ import { CarGround } from './CarGround.js';
 import { PlanarReflection } from './PlanarReflection.js';
 import { pbrSet, tex, holdTextures } from './assets.js';
 import { damp } from '../core/MathUtils.js';
+import { wisetech } from '../world/wisetechLogo.js';
 
 /**
  * Vistas da câmera. Cada uma aponta para o lugar de verdade daquele carro (eixos, capô, escape, banco) e diz o
@@ -48,20 +49,20 @@ export class Showroom {
     for (const x of [-3.6, 0, 3.6]) box(x, 5.2, 0, 1.1, 0.1, 13, 9); box(-9, 2.6, 0, 0.1, 2.2, 10, 2.4, 0xd7e6ff); box(9, 2.6, 0, 0.1, 2.2, 10, 2, 0xffe8c8); box(0, 2.4, 11, 9, 1.4, 0.1, 1.6);
     const pm = new THREE.PMREMGenerator(g.renderer); this.env = pm.fromScene(e, 0.02).texture; pm.dispose(); S.environment = this.env; S.environmentIntensity = 0.85;
     const key = (this.key = new THREE.SpotLight(0xfff4e2, 120, 30, 0.75, 0.7, 1.7)); key.position.set(3.5, 7.2, 4.5); key.castShadow = true; key.shadow.mapSize.set(1024, 1024); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.03; key.shadow.camera.near = 2; key.shadow.camera.far = 16; S.add(key, key.target);
-    const rim = (this.rimL = new THREE.SpotLight(0xbfd8ff, 80, 26, 0.8, 0.8, 1.7)); rim.position.set(-5, 6, -6); S.add(rim, rim.target); S.add(new THREE.HemisphereLight(0xe8eef4, 0x3a3630, 0.75));
+    const rim = (this.rimL = new THREE.SpotLight(0xbfd8ff, 80, 26, 0.8, 0.8, 1.7)); rim.position.set(-5, 6, -6); S.add(rim, rim.target); S.add((this.hemi = new THREE.HemisphereLight(0xe8eef4, 0x3a3630, 0.75)));
     this.ground = new CarGround(S, 1); this.refl = new PlanarReflection(g.renderer, 0.002); this.reflK = { value: 0.6 };
   }
 
   _room(kind) {
-    if (this.rooms[kind]) return this.rooms[kind]; const G = new THREE.Group(), W = 9.4, D = 10.4, H = 6.4, b = new MeshBatch(), lit = new MeshBatch(), plain = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.15 }), glow = new THREE.MeshBasicMaterial({ vertexColors: true });
+    if (this.rooms[kind]) return this.rooms[kind]; if (kind === 'loja') return this._store(); const G = new THREE.Group(), W = 9.4, D = 10.4, H = 6.4, b = new MeshBatch(), lit = new MeshBatch(), plain = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.55, metalness: 0.15 }), glow = new THREE.MeshBasicMaterial({ vertexColors: true });
     const wall = (w, h, x, y, z, ry, mat) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.y = ry; m.receiveShadow = true; G.add(m); return m; };
-    const loja = kind === 'loja', floorMat = new THREE.MeshStandardMaterial(loja ? { color: 0x1b1e21, roughness: 0.32, metalness: 0.1 } : { ...pbrSet('piso_oficina', kind === 'garagem' ? [5, 5] : [4, 4], 0.7), color: kind === 'garagem' ? 0xb9bcbd : 0xffffff });
-    this.refl.apply(floorMat, { value: loja ? 0.38 : 0.16 }, 0.012); const floor = new THREE.Mesh(new THREE.PlaneGeometry(W * 2, D * 2), floorMat); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; G.add(floor); G.userData.floor = floor;
-    const wm = loja ? new THREE.MeshStandardMaterial({ color: 0x2a2f33, roughness: 0.7 }) : new THREE.MeshStandardMaterial({ map: tex('l_reboco_c.webp', { srgb: true, repeat: [7, 2] }), normalMap: tex('l_reboco_n.webp', { repeat: [7, 2] }), color: kind === 'garagem' ? 0xd6dadb : 0xf1efe6, roughness: 0.85 }), dm = new THREE.MeshStandardMaterial({ ...pbrSet('porta_aco', [3, 2], 1), color: kind === 'oficina' ? 0xc9ccc8 : 0xa5acb0 });
-    wall(W * 2, H, 0, H / 2, -D, 0, wm); wall(W * 2, H, 0, H / 2, D, Math.PI, loja ? wm : dm); wall(D * 2, H, -W, H / 2, 0, Math.PI / 2, wm); wall(D * 2, H, W, H / 2, 0, -Math.PI / 2, wm); const roof = new THREE.Mesh(new THREE.PlaneGeometry(W * 2, D * 2), new THREE.MeshStandardMaterial({ color: 0x6b7276, roughness: 0.9, emissive: 0x565d61 })); roof.rotation.x = Math.PI / 2; roof.position.y = H; G.add(roof);
+    const floorMat = new THREE.MeshStandardMaterial({ ...pbrSet('piso_oficina', kind === 'garagem' ? [5, 5] : [4, 4], 0.7), color: kind === 'garagem' ? 0xb9bcbd : 0xffffff });
+    this.refl.apply(floorMat, { value: 0.16 }, 0.012); const floor = new THREE.Mesh(new THREE.PlaneGeometry(W * 2, D * 2), floorMat); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; G.add(floor); G.userData.floor = floor;
+    const wm = new THREE.MeshStandardMaterial({ map: tex('l_reboco_c.webp', { srgb: true, repeat: [7, 2] }), normalMap: tex('l_reboco_n.webp', { repeat: [7, 2] }), color: kind === 'garagem' ? 0xd6dadb : 0xf1efe6, roughness: 0.85 }), dm = new THREE.MeshStandardMaterial({ ...pbrSet('porta_aco', [3, 2], 1), color: kind === 'oficina' ? 0xc9ccc8 : 0xa5acb0 });
+    wall(W * 2, H, 0, H / 2, -D, 0, wm); wall(W * 2, H, 0, H / 2, D, Math.PI, dm); wall(D * 2, H, -W, H / 2, 0, Math.PI / 2, wm); wall(D * 2, H, W, H / 2, 0, -Math.PI / 2, wm); const roof = new THREE.Mesh(new THREE.PlaneGeometry(W * 2, D * 2), new THREE.MeshStandardMaterial({ color: 0x6b7276, roughness: 0.9, emissive: 0x565d61 })); roof.rotation.x = Math.PI / 2; roof.position.y = H; G.add(roof);
     for (const x of [-3.6, 0, 3.6]) { lit.box(x, H - 0.24, 0, 0.5, 0.06, 13, [5, 5, 4.7]); b.box(x, H - 0.18, 0, 0.66, 0.1, 13.2, 0x565c60); } for (let k = -3; k <= 3; k++) b.box(0, H - 0.12, k * 3, W * 2, 0.12, 0.16, 0x8a9296);
     const sgn = (t, col, x, y, z, ry, w) => { const c = document.createElement('canvas'); c.width = 1024; c.height = 160; const g = c.getContext('2d'); g.font = '800 128px "Barlow Condensed", "Arial Narrow", Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = col; g.fillText(t, 512, 84, 1000); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w * 0.156), new THREE.MeshBasicMaterial({ map: tx, transparent: true, color: new THREE.Color(1.9, 1.9, 1.9) })); m.position.set(x, y, z); m.rotation.y = ry; G.add(m); };
-    if (!loja) { const c = kind === 'oficina' ? 0x1d6a50 : 0x3c4a55; b.box(0, 0, -D + 0.015, W * 2, 1.35, 0.03, c); for (const q of [1, -1]) b.box(q * (W - 0.015), 0, 0, 0.03, 1.35, D * 2, c); b.box(0, 1.35, -D + 0.02, W * 2, 0.07, 0.04, 0xffc51f); for (const q of [1, -1]) b.box(q * (W - 0.02), 1.35, 0, 0.04, 0.07, D * 2, 0xffc51f); } // barra pintada
+    { const c = kind === 'oficina' ? 0x1d6a50 : 0x3c4a55; b.box(0, 0, -D + 0.015, W * 2, 1.35, 0.03, c); for (const q of [1, -1]) b.box(q * (W - 0.015), 0, 0, 0.03, 1.35, D * 2, c); b.box(0, 1.35, -D + 0.02, W * 2, 0.07, 0.04, 0xffc51f); for (const q of [1, -1]) b.box(q * (W - 0.02), 1.35, 0, 0.04, 0.07, D * 2, 0xffc51f); } // barra pintada
     if (kind === 'oficina') {
       sgn('OFICINA DO JORGE', '#ffc51f', 0, 4.5, -D + 0.06, 0, 7);
       { const S = this.g.textures.signs, p = new MeshBatch(); for (const [x, y, w, h, k] of [[-4.6, 2.75, 1.4, 2.1, 'DEV_POSTER'], [4.6, 2.75, 1.4, 2.1, 'DRAG_POSTER'], [0, 3.45, 4.4, 0.55, 'DEV']]) p.plate(x, y, -D + 0.05, w, h, 0, S.uvOf(k)); G.add(p.toMesh(new THREE.MeshStandardMaterial({ map: S.map, roughness: 0.7 }), {})); } // pôsteres e placa com a assinatura do jogo
@@ -71,15 +72,35 @@ export class Showroom {
       for (let s = 0; s < 3; s++) for (let k = 0; k < 4; k++) b.cylinder(W - 0.8 - (s % 2) * 0.05, k * 0.235, -7.6 + s * 1.05, 0.36, 0.225, 20, 0x17191b);
       b.box(W - 0.5, 0, 0.5, 0.8, 1.5, 1.2, 0x2f7d53); b.box(W - 0.5, 1.5, 0.5, 0.6, 0.45, 0.9, 0x1d2022); lit.box(W - 0.81, 1.56, 0.5, 0.02, 0.32, 0.7, [0.2, 1.1, 0.7]); b.box(W - 0.4, 0, 4.4, 0.6, 2.1, 3, 0x4e565b); for (let k = 0; k < 4; k++) b.box(W - 0.42, 0.4 + k * 0.48, 4.4, 0.66, 0.05, 3, 0x7b858b); for (let k = 0; k < 9; k++) b.box(W - 0.42, 0.45 + (k % 3) * 0.48, 3.3 + Math.floor(k / 3) * 0.95, 0.42, 0.28, 0.6, [0x8a6b42, 0x2f5f97, 0xb08a4f][k % 3]);
       for (const s of [1, -1]) { b.box(s * 1.9, 0.003, 0.2, 0.09, 0.004, 7.4, 0xe2b016); b.box(0, 0.003, 0.2 + s * 3.7, 3.89, 0.004, 0.09, 0xe2b016); } b.box(3.3, 0, -3.2, 0.34, 1.15, 0.26, 0x1f5fa8); b.box(3.3, 0.95, -3.05, 0.2, 0.14, 0.04, 0x15181b); lit.box(3.26, 1.0, -3.028, 0.03, 0.03, 0.01, [0.2, 2.2, 0.5]); lit.box(3.34, 1.0, -3.028, 0.03, 0.03, 0.01, [2.4, 0.2, 0.15]); // demarcação e comando do elevador
-    } else if (loja) {
-      sgn('WISETECH MOTORS', '#ffffff', 0, 4.5, -D + 0.06, 0, 7.4); b.cylinder(0, 0, 0, 3.4, 0.012, 64, 0x2c3135); for (let k = 0; k < 72; k++) { const a = (k / 72) * Math.PI * 2; lit.box(Math.cos(a) * 3.5, 0, Math.sin(a) * 3.5, 0.07, 0.02, 0.31, [3.4, 2.5, 0.75], { rotY: -a }); }
-      for (const s of [1, -1]) for (let k = 0; k < 5; k++) { b.box(s * (W - 0.1), 0, -8 + k * 4, 0.16, H, 0.3, 0x3a4146); lit.box(s * (W - 0.2), 0.3, -8 + k * 4, 0.03, 4.3, 0.05, [2.2, 2.3, 2.5]); }
-      b.box(-6.6, 0, -7, 3, 1.05, 0.9, 0x3b2f26); b.box(-6.6, 1.05, -7, 3.2, 0.05, 1.05, 0xd9d5cb);
     } else {
       for (const [x, z] of [[-W + 0.3, -5], [W - 0.3, -5], [-W + 0.3, 5], [W - 0.3, 5]]) { b.box(x, 0, z, 0.55, H, 0.55, 0xb9bbb8); for (let k = 0; k < 5; k++) b.box(x, 0.15 + k * 0.26, z, 0.57, 0.13, 0.57, k % 2 ? 0x1c1e20 : 0xe6b414); }
       for (const s of [1, -1]) b.box(s * 1.75, 0.003, 0, 0.1, 0.004, 6.2, 0xf1efe8); b.box(0, 0.003, -3.1, 3.6, 0.004, 0.1, 0xf1efe8); b.box(0, 0, -D + 0.45, 7, 2, 0.6, 0x4e565b); for (let k = 0; k < 10; k++) b.box(-3 + k * 0.67, 1.0 + (k % 2) * 0.55, -D + 0.5, 0.45, 0.35, 0.45, [0x8a6b42, 0xb3271e, 0x2f5f97][k % 3]); sgn('SUA GARAGEM', '#f4f2ec', 0, 4.3, -D + 0.06, 0, 5.4);
     }
     const m = b.toMesh(plain, { castShadow: true, receiveShadow: true }); G.add(m); const l = lit.toMesh(glow, {}); G.add(l); this.rooms[kind] = G; G.userData.solid = m; return G;
+  }
+
+  /**
+   * Salão da concessionária: parede ripada com a marca, painéis claros com linhas de luz, teto branco com moldura
+   * luminosa e piso polido. Paredes, teto e móveis são uma malha só; as luzes, outra; marca e quadros, mais duas.
+   */
+  _store() {
+    const G = new THREE.Group(), W = 9.4, D = 10.4, H = 6.4, b = new MeshBatch(), lit = new MeshBatch(), LINE = [1.75, 1.62, 1.36], WOOD = 0x6f4c31, SLAT = 0x8a6242, WALL = 0xd8d2c6, INK = 0x1b1e21;
+    const floorMat = new THREE.MeshStandardMaterial({ color: 0x6b675f, roughness: 0.32, metalness: 0.05 }); this.refl.apply(floorMat, { value: 0.2 }, 0.012); const floor = new THREE.Mesh(new THREE.PlaneGeometry(W * 2, D * 2), floorMat); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; G.add(floor); G.userData.floor = floor;
+    // paredes: ripado no fundo, painéis claros dos lados e a fachada de vidro escuro atrás da câmera
+    b.quad([-W, 0, -D], [W, 0, -D], [W, H, -D], [-W, H, -D], WALL); b.quad([-W, 0, D], [-W, 0, -D], [-W, H, -D], [-W, H, D], WALL); b.quad([W, 0, -D], [W, 0, D], [W, H, D], [W, H, -D], WALL); b.quad([W, 0, D], [-W, 0, D], [-W, H, D], [W, H, D], 0x141b22);
+    b.box(0, 0, -D + 0.05, 12.4, H, 0.1, WOOD); for (let k = 0; k < 31; k++) b.box(-6 + k * 0.4, 0, -D + 0.14, 0.2, H, 0.1, SLAT, { bottom: false }); for (const s of [1, -1]) { lit.box(s * 6.28, 0, -D + 0.06, 0.05, H, 0.05, LINE); for (const z of [-5.2, 0, 5.2]) { lit.box(s * (W - 0.03), 0.35, z - 2.45, 0.03, H - 1.1, 0.05, LINE); b.box(s * (W - 0.02), 0, z, 0.04, 0.16, 4.9, INK); } }
+    for (let k = -2; k <= 2; k++) b.box(k * 3.7, 0, D - 0.06, 0.1, H, 0.12, INK); b.box(0, 3.1, D - 0.06, W * 2, 0.1, 0.12, INK);
+    // teto branco (cor própria: a luz vem dele) com moldura de luz sobre o carro
+    lit.quad([-W, H, -D], [W, H, -D], [W, H, D], [-W, H, D], [0.5, 0.48, 0.44]); for (const s of [1, -1]) { lit.box(s * 3.4, H - 0.1, 0, 0.16, 0.05, 9.6, [2.6, 2.45, 2.15]); lit.box(0, H - 0.1, s * 4.72, 6.96, 0.05, 0.16, [2.6, 2.45, 2.15]); lit.box(s * 6.6, H - 0.06, 0, 0.06, 0.03, 18, LINE); }
+    // plataforma do carro com um filete de luz
+    b.cylinder(0, 0, 0, 3.4, 0.012, 56, 0x33383c); for (let k = 0; k < 64; k++) { const P = (i, r) => [Math.cos((i / 64) * Math.PI * 2) * r, 0.014, Math.sin((i / 64) * Math.PI * 2) * r]; lit.quad(P(k, 3.42), P(k + 1, 3.42), P(k + 1, 3.47), P(k, 3.47), LINE); }
+    // balcão da recepção, aparador sob a marca e um sofá junto da parede
+    b.box(-6.9, 0, -6.6, 3.1, 1.02, 0.85, INK); b.box(-6.9, 1.02, -6.6, 3.3, 0.05, 1, 0xe9e5dc); lit.box(-6.9, 0.06, -6.16, 2.9, 0.04, 0.02, LINE); b.box(0, 0.35, -D + 0.45, 5.4, 0.5, 0.5, INK); lit.box(0, 0.3, -D + 0.5, 5.2, 0.03, 0.03, LINE);
+    b.box(W - 0.75, 0.12, -4.6, 0.95, 0.32, 2.8, 0x7a5b41); b.box(W - 0.32, 0.12, -4.6, 0.26, 0.76, 2.8, 0x6b4e37); for (const z of [-5.86, -3.34]) b.box(W - 0.72, 0.12, z, 1.05, 0.5, 0.24, 0x6b4e37);
+    // marca acesa na parede ripada e quadros nas laterais
+    { const c = document.createElement('canvas'); c.width = 1024; c.height = 512; const g = c.getContext('2d'); wisetech(g, 312, 10, 400, '#fff', 'simbolo'); g.font = '700 104px "Barlow Condensed", "Arial Narrow", Arial'; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText('WISETECH MOTORS', 512, 330, 1000); g.fillStyle = '#d8b36a'; g.fillRect(212, 368, 600, 5); const tx = new THREE.CanvasTexture(c); tx.colorSpace = THREE.SRGBColorSpace; tx.anisotropy = 4; const m = new THREE.Mesh(new THREE.PlaneGeometry(6, 3), new THREE.MeshBasicMaterial({ map: tx, transparent: true, color: new THREE.Color(1.25, 1.22, 1.15) })); m.position.set(-2.4, 3.3, -D + 0.22); G.add(m); }
+    { const S = this.g.textures.signs, p = new MeshBatch(); for (const [s, z, k] of [[-1, -2.6, 'VELOZES_POSTER'], [-1, 2.6, 'CLASSICOS_POSTER'], [1, 0, 'LUAN_POSTER'], [1, 5.2, 'WT_POSTER']]) { p.plate(s * (W - 0.06), 2.35, z, 1.7, 2.53, (-s * Math.PI) / 2, S.uvOf(k)); b.box(s * (W - 0.03), 1.03, z, 0.05, 2.64, 1.8, INK); } G.add(p.toMesh(new THREE.MeshStandardMaterial({ map: S.map, roughness: 0.6 }), {})); }
+    const solid = b.toMesh(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.6, metalness: 0.05 }), { castShadow: true, receiveShadow: true }); G.add(solid, lit.toMesh(new THREE.MeshBasicMaterial({ vertexColors: true }), {})); G.userData.solid = solid; return (this.rooms.loja = G);
   }
 
   /** Elevador de duas colunas: quatro braços seguram o carro pelas soleiras e deixam rodas, molas e mecânica à vista. Só aparece quando sobe. */
@@ -105,7 +126,7 @@ export class Showroom {
 
   /** Abre o ambiente com um carro do mundo (volta para a cidade ao fechar) ou só de exposição. */
   open(kind, v = null, temp = false) {
-    this._init(); if (this.kind) this.close(); this.kind = kind; this.liftY = 0; this.liftOn = false; if (kind === 'oficina') this.scene.add(this._lift()); else if (this.lift) this.scene.remove(this.lift); for (const k in this.rooms) this.scene.remove(this.rooms[k]); const R = this._room(kind); this.scene.add(R); holdTextures((this.held = R), true); this.refl.hidden = [R.userData.floor, this.ground.shadow, this.ground.light]; this.refl.enabled = !!this.g.settings.effect('reflections'); this.refl.scale = 0.5; const s = this.g.renderer.getDrawingBufferSize(new THREE.Vector2()); this.refl.setSize(s.x, s.y);
+    this._init(); if (this.kind) this.close(); this.kind = kind; this.liftY = 0; this.liftOn = false; { const loja = kind === 'loja'; this.hemi.intensity = loja ? 1.25 : 0.75; this.hemi.groundColor.set(loja ? 0x8a8378 : 0x3a3630); this.scene.environmentIntensity = loja ? 1 : 0.85; } if (kind === 'oficina') this.scene.add(this._lift()); else if (this.lift) this.scene.remove(this.lift); for (const k in this.rooms) this.scene.remove(this.rooms[k]); const R = this._room(kind); this.scene.add(R); holdTextures((this.held = R), true); this.refl.hidden = [R.userData.floor, this.ground.shadow, this.ground.light]; this.refl.enabled = !!this.g.settings.effect('reflections'); this.refl.scale = 0.5; const s = this.g.renderer.getDrawingBufferSize(new THREE.Vector2()); this.refl.setSize(s.x, s.y);
     this.setVehicle(v, temp); this.g.cam.startOrbit({ target: [0, 0.7, 0], yaw: 0.72, pitch: 0.2, dist: 6.6, min: 0.9, max: 9, auto: true, floor: 0.16, room: { w: 8.1, d: 9.2, h: 5.85, floor: 0.16 } }); this.view('geral');
   }
   setVehicle(v, temp = false) {

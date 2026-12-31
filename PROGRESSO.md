@@ -5,8 +5,8 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.16.0 · **Última atualização:** 31/12/2026
-**Situação:** 0.16.0 publicada, esperando o teste do autor. Os pedidos da fila estão feitos. Os carros de arquivo do repositório 3D-Models aguardam o autor baixar os modelos. Montana e L200 saíram da fila a pedido do autor; o Uno voltou, também a pedido, no lugar do Pópi Turbo.
+**Versão:** 0.17.0 · **Última atualização:** 31/12/2026
+**Situação:** 0.17.0 publicada, esperando o teste do autor. Próxima leva (0.18.0): GWM Ora 03 GT, Jaguar F-Type, Chevrolet Camaro SS, LaFerrari e Ford F-150 Raptor. Os carros de arquivo do repositório 3D-Models aguardam o autor baixar os modelos. Montana e L200 saíram da fila a pedido do autor; o Uno voltou, também a pedido, no lugar do Pópi Turbo.
 
 ## Regras do trabalho (pedidas pelo autor)
 
@@ -36,6 +36,46 @@
 
 O código fica em `IGLsoftwares/brasil-open-world` (GitHub) e o projeto `brasil-open-world` da Vercel está ligado a ele: cada envio à `main` atualiza o site.
 O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `public`.
+
+## O que mudou na 0.17.0 — Fusca, Kombi, Celta, Civic Si, homenagem a Senna, concessionária nova e mapa mais leve
+
+Pedidos do autor: oito carros novos (saem em duas levas), referências a Senna no autódromo, outdoors e postes com a WiseTech, o Luan Felipe, os carros e o Senna, concessionária de luxo com carros só do lado de dentro, otimização do mapa inteiro e uma revisão geral de bugs. Skills usadas: `create-game-assets`, `physics-tuning`, `level-design` e `performance-optimization`.
+
+- **Quatro carros novos,** desenhados do zero em código, só com o nome da marca. Medidas e fontes em `docs/DIMENSOES.md`. Estão na garagem e à venda na loja; quem já tinha partida recebe os quatro, uma vez só. A garagem foi de 44 para 48 vagas.
+
+| Carro | Potência | 0 a 100 | 402 m (pista de arrancada) | Máxima |
+|---|---|---|---|---|
+| VW Fusca 1500 | 52 cv | 17,8 s | 18,7 s | 127 km/h |
+| VW Kombi Corujinha | 52 cv | 29,4 s | 20,7 s | 108 km/h |
+| Chevrolet Celta 1.0 | 78 cv | 11,7 s | 16,6 s | 159 km/h |
+| Honda Civic Si | 192 cv | 7,6 s | 14,1 s | 211 km/h |
+
+- **Senna no autódromo** (`src/world/Tributes.js`): o "S do Senna" com zebra verde e amarela e placa, outdoors e pôsteres com nome, títulos (1988, 1990 e 1991) e datas. Sem foto, sem logotipo e sem frase atribuída a ele. Nome e imagem pertencem à família e ao Instituto Ayrton Senna: uso comercial do jogo pediria autorização.
+- **Outdoors, pôsteres e flâmulas nos postes** com a marca da WiseTech (redesenhada em vetor, `wisetechLogo.js`), o Luan Felipe e os carros do jogo. Tudo no mesmo atlas de placas, sem material novo.
+- **Concessionária** (`src/world/Dealer.js` por fora, `_store()` em `src/render/Showroom.js` por dentro): pórtico com letreiro, laje clara com linhas de luz, parede de madeira com a marca, pátio claro e palmeiras. Quatro carros expostos, todos dentro do salão. O salão onde se compra seguiu o mesmo estilo; antes era quase preto.
+- **Mapa mais leve,** medido parado nos mesmos dez lugares (chamadas de desenho / mil triângulos):
+
+| Lugar | Médio, antes | Médio, agora | Baixo, antes | Baixo, agora |
+|---|---|---|---|---|
+| Centro | 169/165 | 143/140 | 139/137 | 118/124 |
+| Início do jogo | 175/180 | 146/151 | 138/148 | 116/124 |
+| Anel viário | 159/125 | 140/112 | 98/87 | 89/79 |
+| Autódromo, boxes | 128/109 | 127/105 | 90/81 | 90/78 |
+| Autódromo, curvas novas | 77/75 | 83/74 | 53/53 | 57/52 |
+| Rodovia | 99/86 | 96/82 | 63/62 | 65/59 |
+
+  O ganho está na cidade (cerca de 15%). No autódromo e na rodovia o peso ficou igual: o que se cortou pagou as placas novas. O atlas de placas cresceu, e a memória de vídeo numa partida nova no nível baixo foi de 12,4 para 14,1 MB.
+- **Como:** pisos, gramado e telhados lisos do mesmo bloco viraram uma malha só; postes, balizadores e semáforos têm versão simples de longe; marcas de pneu somem na neblina.
+
+**Bugs corrigidos na revisão:**
+
+- Árvores dentro de casas e da arquibancada, e um poste na pista dos boxes.
+- O asfalto da rua aparecia por cima de pátios e calçadas vistos de longe ou do alto.
+- Partidas antigas mantinham carro exposto no lugar velho da concessionária; agora ele muda junto com o mapa.
+
+**Conferido:** telas do menu, pausa, celular, mapa, loja, garagem, posto e oficina clicadas por um robô, no PC e no celular, sem falha nem tela presa; provas de avenida, GP e rali; arrancada; física; partida nova, da 0.15 e garagem cheia; inglês e espanhol; concessionária de dia, no fim da tarde, à noite e na chuva. Fichas dos 45 carros antigos e 3.225 malhas de 43 deles iguais às da 0.16.0 (caminhão e ônibus não entram na comparação de malhas). Não foi testado em aparelho real, só em navegador simulando as telas.
+
+**Limite conhecido:** o Fusca e a Kombi têm 52 cv. Na areia do rali, fora da trilha e em subida, andam devagar.
 
 ## O que mudou na 0.16.0 — BMW M6, BMW X6 M, Koenigsegg Jesko e Ferrari 458 Italia
 

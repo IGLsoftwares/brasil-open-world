@@ -12,6 +12,7 @@
  */
 import { mulberry32, fbm, smoothstep, range, pick, clamp } from '../core/MathUtils.js';
 import { shapedHeight, regionGround, regionSurface, regionFree, roadAt, populateRegions, EAST } from './Regions.js';
+import { placeDealer } from './Dealer.js';
 import { SERVICE_BLOCKS, cityWorkshop, addServices } from './CityServices.js';
 
 export const CITY = {
@@ -315,6 +316,7 @@ export function generateCity(seed = 2025) {
     animated: [], // objetos animados especiais (roda-gigante)
     stations: [], // postos de combustível {x,z,w,d,y}
     shops: [], // oficinas e concessionária {kind,x,z,w,d,h,front}
+    glows: [], // luz de fachada, sem poste {x,z,y,r,k,flood,always}
     radars: [], // radares de velocidade (ver CityServices)
   };
   const rng = mulberry32(seed);
@@ -570,21 +572,7 @@ export function generateCity(seed = 2025) {
       if (dist === 'POSTOS') {
         const kind = special === '7,5' || special === '8,3' ? 'posto' : special === '8,5' || special === '9,6' ? 'oficina' : special === '8,4' ? 'concessionaria' : 'comercio';
         if (kind === 'concessionaria') {
-          // WiseTech Motors: showroom envidraçado ao fundo e pátio de exposição de frente para a rua
-          const show = { x: lx1 - 14, z: r.cz, w: 26, d: 56, h: 8, facade: 'office', color: 0xdfe6ec };
-          addBuilding({ ...show, front: 'W', tag: 'showroom' });
-          L.shops.push({ kind: 'concessionaria', ...show });
-          signOnFace(show, 'W', 'CONCESSIONARIA');
-          L.patches.push({ x0: lx0, z0: lz0, x1: lx1 - 28, z1: lz1, y: CITY.CURB + 0.02, color: 0xffffff, mat: 'oficina' });
-          L.signs.push({ x: lx0 + 1.5, y: CITY.CURB + 5.2, z: r.cz, w: 6, h: 0.75, rotY: -Math.PI / 2, key: 'CONCESSIONARIA', double: true });
-          addBox({ x: lx0 + 1.5, z: r.cz - 2.6, w: 0.3, h: 5.2, d: 0.3, color: 0x555555 });
-          addBox({ x: lx0 + 1.5, z: r.cz + 2.6, w: 0.3, h: 5.2, d: 0.3, color: 0x555555 });
-          L.pois.push({ type: 'concessionaria', x: lx0 + 3, z: r.cz + 6, r: 4.5, name: 'WiseTech Motors', spawn: { x: roadCenter(8) + 5.2, z: r.cz - 20, heading: Math.PI } });
-          // Carros em exposição (trancados: compre ou faça test-drive no balcão)
-          const show2 = [['vortice', 0xff9f1c], ['saetta', 0xc1121f], ['falke', 0xe9ecef], ['bisao', 0x1d3557], ['aguia', 0xffd60a], ['kaze', 0x6c757d]];
-          show2.forEach(([type, color], k) => {
-            L.parking.push({ x: lx0 + 10 + (k % 2) * 14, z: lz0 + 10 + Math.floor(k / 2) * 22, heading: -Math.PI / 2 + 0.5, type, color, locked: true, id: `expo-${type}` });
-          });
+          placeDealer(L, { x0: lx0, x1: lx1, z0: lz0, z1: lz1 }, { addBuilding, addBox, addTree }, roadCenter(8)); // salão, pátio, luz e carros expostos
           continue;
         }
         if (kind === 'posto') {
@@ -748,6 +736,11 @@ export function generateCity(seed = 2025) {
   // Regra das vagas (mão direita): rumo 0 (sul) -> x = eixo - 5,2; rumo PI (norte) -> x = eixo + 5,2
   L.parking.push({ x: -50, z: 5.2, heading: Math.PI / 2, type: 'gtr', owned: true, color: 0xf3f5f6, id: 'carro-principal' }); // bem à frente do jogador
   L.spawn = { x: -52, z: 11, heading: Math.PI }; // de frente para a Av. Brasil Novo
+
+  // ----- Árvore sorteada com o tronco dentro de uma casa ou de uma arquibancada: não é desenhada nem bate (fica na lista com tamanho 0, para as outras não mudarem)
+  const solid = [...L.buildings.filter(Boolean), ...L.regions.stands.map((s) => (Math.abs(Math.sin(s.ry)) > 0.5 ? { x: s.x, z: s.z, w: 17, d: s.len } : { x: s.x, z: s.z, w: s.len, d: 17 }))], cut = new Set();
+  for (const t of L.trees) if (t.s > 0 && solid.some((b) => Math.abs(t.x - b.x) < b.w / 2 + 0.3 && Math.abs(t.z - b.z) < b.d / 2 + 0.3)) { t.s = 0; cut.add(`${t.x},${t.z}`); }
+  L.colliders = L.colliders.filter((c) => c.type !== 'circle' || !cut.has(`${c.x},${c.z}`));
 
   // ----- Oficinas novas, base da polícia e radares. O número de cada prédio decide o estilo dele: os antigos mantêm o seu
   L.buildings.forEach((b, i) => { if (b) b.idx = i; });

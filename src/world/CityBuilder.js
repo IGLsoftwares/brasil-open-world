@@ -21,14 +21,16 @@ import { WorldCull, splitInstances } from './WorldCull.js';
 import { CityLights } from './CityLights.js';
 import { nextFrame } from '../core/MathUtils.js';
 import { texturesReady, textureScale } from '../render/assets.js';
-import { roadMaterial, plainGround, lanePaint, waterMaterial } from '../render/groundShader.js';
+import { roadMaterial, plainGround, lanePaint, waterMaterial, wetFloor } from '../render/groundShader.js';
 import { buildSkidMarks } from './SkidMarks.js';
 import { flat, patchMaterial, buildLampMap, updateWorldLight, STREET, PLANAR } from '../render/worldLight.js';
 
 const CHUNK = 192;
 const chunkKey = (x, z) => `${Math.floor((x + CITY.WORLD) / CHUNK)},${Math.floor((z + CITY.WORLD) / CHUNK)}`;
 /** Materiais que projetam sombra quando usados em volumes. */
-const CASTERS = new Set(['plain', 'telha', 'telhaMetal']);
+const CASTERS = new Set(['plain']);
+/** Pisos e telhas de cor lisa: a cor vai para os vértices e eles entram na malha 'plain' do bloco (um desenho em vez de cinco). */
+const SOLID = ['sidewalk', 'bloquete', 'posto', 'oficina', 'grass', 'telha', 'telhaMetal'];
 
 /** Junta duas geometrias com índice em uma. */
 function join(a, b) {
@@ -73,7 +75,7 @@ export class CityBuilder {
       water: waterMaterial(0xffffff, t.waterNormal, { vertexColors: true }),
       sea: waterMaterial(0x1b6f8f, t.waterNormal),
       // volumes
-      plain: flat({ vertexColors: true }),
+      plain: wetFloor(flat({ vertexColors: true })),
       painted: flat({ vertexColors: true }),
       metal: flat({ vertexColors: true, color: 0xb4b4b4 }),
       detail: flat(), // peças instanciadas: a cor vem de cada instância
@@ -83,8 +85,9 @@ export class CityBuilder {
       lampHead: flat({ color: 0xfff4d6, emissive: 0xffd9a0, emissiveIntensity: 0 }),
       pole: flat({ color: 0x565c62 }),
     };
+    m.street.polygonOffset = false; // na cidade não há relevo por baixo: sem o deslocamento, o asfalto não vaza por cima dos pátios vistos de longe
     m.signs.userData.lampM.value = 0.6;
-    patchMaterial(m.signs, 'placa', (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance *= pow(texture2D(emissiveMap, vEmissiveMapUv).r, 2.2);'); });
+    patchMaterial(m.signs, 'placa', (s) => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `totalEmissiveRadiance *= pow(texture2D(emissiveMap, vEmissiveMapUv).r, 2.2); if (vEmissiveMapUv.y < ${t.signs.litV.toFixed(5)}) totalEmissiveRadiance *= diffuseColor.rgb;`); });
     t.waterNormal.repeat.set(60, 60);
     this.seaReflect = { value: 0.85 };
     return m;
@@ -127,7 +130,7 @@ export class CityBuilder {
     await nextFrame();
     this.buildings = new Buildings(this.root, this.settings);
     this.buildings.build(layout.buildings, this.materials.detail);
-    this.cull.occ.set(layout.buildings.filter((b) => !b.rotY && b.h > 3 && Math.max(b.w, b.d) > 4).map((b) => ({ x0: b.x - b.w / 2, x1: b.x + b.w / 2, z0: b.z - b.d / 2, z1: b.z + b.d / 2, y1: b.y0 + (b.style <= 2 && b.h > 34 ? b.h * 0.5 : b.h) }))); // torre com recuo tapa só até a metade
+    this.cull.occ.set(layout.buildings.map((b) => (b.solid ? { ...b, ...b.solid } : b)).filter((b) => !b.rotY && b.h > 3 && Math.max(b.w, b.d) > 4).map((b) => ({ x0: b.x - b.w / 2, x1: b.x + b.w / 2, z0: b.z - b.d / 2, z1: b.z + b.d / 2, y1: b.y0 + (b.style <= 2 && b.h > 34 ? b.h * 0.5 : b.h) }))); // torre com recuo tapa só até a metade
     for (const b of layout.buildings) if (b.roof === 'gable') this._gable(b);
     onProgress(0.58, 'Abrindo postos e oficinas…');
     await nextFrame();
@@ -135,7 +138,7 @@ export class CityBuilder {
     buildSpeedCameras(this.root, layout.radars);
     onProgress(0.7, 'Instalando placas e mobiliário urbano…');
     await nextFrame();
-    for (const b of layout.boxes) this._batch(b.x, b.z, 'plain', b.h < 2.6 && b.w * b.d < 40).box(b.x, b.y0, b.z, b.w, b.h, b.d, b.color, { rotY: b.rotY, bottom: false });
+    for (const b of layout.boxes) this._batch(b.x, b.z, 'plain', b.h < 2.6 && b.w * b.d < 40).box(b.x, b.y0, b.z, b.w, b.h, b.d, b.color, { rotY: b.rotY, bottom: !!b.bottom });
     for (const c of layout.cylinders) this._cylinder(c);
     for (const p of layout.patches) this._patch(p);
     for (const s of layout.signs) this._sign(s);
@@ -293,7 +296,8 @@ export class CityBuilder {
   // ------------------------------------------------------------------- postes
   _buildLamps(lamps) {
     // haste e braço em uma malha só (poste de 10 m com braço de 2,6 m); o poste baixo é a mesma malha reduzida
-    const H = 10, A = 2.6, poleG = join(new THREE.CylinderGeometry(0.07, 0.1, H, 6).translate(0, H / 2, 0), new THREE.BoxGeometry(0.08, 0.08, A).translate(0, H - 0.1, A / 2));
+    const H = 10, A = 2.6, arm = (g) => g.translate(0, H - 0.1, A / 2), rod = (n) => new THREE.CylinderGeometry(0.07, 0.1, H, n, 1, true).translate(0, H / 2, 0);
+    const poleG = join(rod(6), arm(new THREE.BoxGeometry(0.08, 0.08, A))), poleL = join(rod(3), arm(new THREE.CylinderGeometry(0.05, 0.05, A, 3, 1, true).rotateX(Math.PI / 2))); // sem as tampas, que não aparecem; de longe, haste de três lados
     const headG = new THREE.BoxGeometry(0.35, 0.12, 0.7);
     const n = lamps.length;
     const poles = new THREE.InstancedMesh(poleG, this.materials.pole, n);
@@ -310,7 +314,7 @@ export class CityBuilder {
     });
     for (const im of [poles, heads]) { // em setores; a luminária acesa continua visível de longe
       im.castShadow = im !== heads;
-      for (const s of splitInstances(im, 320, { far: im === heads ? 6 : 2.2 })) this.root.add(s);
+      for (const s of splitInstances(im, 320, im === heads ? { far: 6 } : { far: 2.2, low: poleL, near: 40 })) this.root.add(s);
     }
     // Luz volumétrica: cone aditivo sob cada luminária (visível à noite, mais forte com neblina/chuva)
     const coneG = new THREE.CylinderGeometry(0.25, 3.2, 1, 8, 1, true);
@@ -402,6 +406,10 @@ export class CityBuilder {
   _finalizeChunks() {
     const M = this.materials;
     for (const c of this.chunks.values()) {
+      for (const k of SOLID) {
+        const b = c.batches[k], q = M[k].color; if (!b || b.empty) continue; const p = c.batches.plain || (c.batches.plain = new MeshBatch());
+        for (let i = 0; i < b.pos.length; i++) { p.pos.push(b.pos[i]); p.nor.push(b.nor[i]); p.col.push((M[k].vertexColors ? b.col[i] : 1) * (i % 3 === 0 ? q.r : i % 3 === 1 ? q.g : q.b)); } for (const v of b.uv) p.uv.push(v); delete c.batches[k];
+      }
       for (const [mat, batch] of Object.entries(c.batches)) {
         if (batch.empty) continue;
         const mesh = batch.toMesh(M[mat], { castShadow: CASTERS.has(mat), receiveShadow: true });

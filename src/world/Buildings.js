@@ -36,6 +36,7 @@ export class Buildings {
   }
 
   add(b, i) {
+    if (b.own) return; // desenhado por quem projetou (concessionária)
     const s = this._sector(b.x, b.z), r = (n) => hash2(i * 7 + n, n * 13 + 5), seed = r(1), y0 = b.y0; let style, gH = 0;
     if (b.facade === 'office') { style = b.h > 60 ? (r(2) < 0.7 ? 0 : 2) : b.h < 12 ? 2 : [0, 1, 2][Math.floor(r(2) * 3)]; gH = b.h < 12 ? b.h : 4.3; }
     else if (b.facade === 'apartment') { style = b.h < 6 ? 3 : r(2) < 0.62 ? 3 : r(2) < 0.8 ? 1 : 4; gH = 4.2; }

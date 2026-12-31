@@ -26,6 +26,12 @@ export function plainGround(color, { tint = false, offset = 0 } = {}) {
   return patchMaterial(m, 'piso', (s) => { s.uniforms.uStreet = STREET; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec2 uStreet;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= 1.0 - 0.3 * uStreet.x;'); }); // molhado: mais escuro
 }
 
+/** Peças lisas do cenário: o que é piso (face para cima, rente ao chão) escurece na chuva como os outros pisos. */
+export const wetFloor = (m) => patchMaterial(m, 'pisoLiso', (s) => {
+  s.uniforms.uStreet = STREET; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vFloor;').replace('#include <project_vertex>', '#include <project_vertex>\nvFloor = step(0.9, normal.y) * (1.0 - smoothstep(0.5, 1.2, transformed.y));');
+  s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform vec2 uStreet; varying float vFloor;').replace('#include <color_fragment>', '#include <color_fragment>\ndiffuseColor.rgb *= 1.0 - 0.3 * uStreet.x * vFloor;');
+});
+
 /**
  * Asfalto. name: imagem em public/textures; scale: repetições por metro; gain: clareia a imagem; mean: verde médio dela
  * (para as manchas não mudarem a cor); grid: malha de ruas da cidade, com a trilha dos pneus nas faixas.

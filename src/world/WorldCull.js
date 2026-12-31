@@ -3,7 +3,7 @@
  *
  * Regras, todas pensadas para não aparecer para quem joga:
  *   1. além do fim da neblina, tudo já tem a cor do céu: não é desenhado;
- *   2. peça pequena demais na tela (uns 3 pixels) não é desenhada; malha grande de detalhe fino diz até onde aparece (`cull.max`);
+ *   2. peça pequena demais na tela (uns 3 pixels) não é desenhada; malha grande de detalhe fino diz até onde aparece (`cull.max`, em metros, ou `cull.haze`, em fração da neblina);
  *   3. grupos com duas versões (pneus, pedras) usam a simples quando estão longe;
  *   4. o que está inteiro atrás de um prédio não é desenhado (oclusão, ver `Occluders`);
  *   5. o que está fora do campo da câmera não é desenhado, e quadras inteiras são puladas de uma vez;
@@ -43,6 +43,8 @@ export function splitInstances(im, size, o = {}) {
 export function splitGeometry(g, size) {
   const pos = g.attributes.position, idx = g.index?.array, n = idx ? idx.length : pos.count, map = new Map(), at = (i) => (idx ? idx[i] : i);
   for (let i = 0; i < n; i += 3) { const a = at(i), b = at(i + 1), c = at(i + 2), k = `${Math.floor((pos.getX(a) + pos.getX(b) + pos.getX(c)) / 3 / size)},${Math.floor((pos.getZ(a) + pos.getZ(b) + pos.getZ(c)) / 3 / size)}`; let L = map.get(k); if (!L) map.set(k, (L = [])); L.push(a, b, c); }
+  // bloco com meia dúzia de triângulos não vale um desenho só para ele: entra no vizinho cheio mais próximo
+  { const cell = (k) => k.split(',').map(Number), full = [...map].filter(([, L]) => L.length >= 180); for (const [k, L] of full.length ? [...map] : []) { if (L.length >= 180) continue; const [x, z] = cell(k); let best = null, bd = 1e9; for (const [q, M] of full) { const [a, b] = cell(q), d = Math.hypot(a - x, b - z); if (d < bd) { bd = d; best = M; } } if (bd > 1.5) continue; for (const v of L) best.push(v); map.delete(k); } }
   if (map.size < 2) return [g]; const out = [];
   for (const L of map.values()) {
     const seen = new Map(), list = [], I = L.map((v) => { let k = seen.get(v); if (k === undefined) { seen.set(v, (k = list.length)); list.push(v); } return k; }), o = new THREE.BufferGeometry();
@@ -123,7 +125,7 @@ export class WorldCull {
       _b.copy(inst ? o.boundingBox : g.boundingBox).applyMatrix4(o.matrixWorld); const k = o.userData.cull; let size = s.radius;
       if (inst) { if (!g.boundingSphere) g.computeBoundingSphere(); let m = 0; for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, _m); m = Math.max(m, _m.getMaxScaleOnAxis()); } size = g.boundingSphere.radius * m; }
       const h = _b.getSize(_s).multiplyScalar(0.5), hx = h.x, hy = h.y, hz = h.z, c = _b.getCenter(_s); box.push(c.x, c.y, c.z, hx, hy, hz, size * (k?.far || 1), k?.near || 0);
-      L.push({ o, g, own: false, up: true, lod: k?.lod === 'perto' ? 1 : k?.lod === 'longe' ? 2 : 0, tx: tx.length ? tx : null, box: -1, max: k?.max || Infinity });
+      L.push({ o, g, own: false, up: true, lod: k?.lod === 'perto' ? 1 : k?.lod === 'longe' ? 2 : 0, tx: tx.length ? tx : null, box: -1, max: k?.max || Infinity, haze: k?.haze || 1 });
     };
     // cenário parado: a posição das peças é calculada aqui, uma vez, e não a cada quadro. Só o que se declara móvel (`userData.moves`) é refeito
     for (const g of this.groups) { still.call(g, true); g.traverse(add); const M = []; g.traverse((o) => { if (o.userData.moves) M.push(o); }); g.updateMatrixWorld = function (force) { if (force) still.call(this, true); else for (const m of M) still.call(m, true); }; }
@@ -140,7 +142,7 @@ export class WorldCull {
     this.time += dt; if (!this.items) this._build(); const L = this.items, B = this.box, D = this.dist, n = L.length, px = p.x, py = p.y, pz = p.z; let out = 0;
     for (let i = 0, q = 0; i < n; i++, q += W) {
       const dx = Math.max(0, Math.abs(B[q] - px) - B[q + 3]), dy = Math.max(0, Math.abs(B[q + 1] - py) - B[q + 4]), dz = Math.max(0, Math.abs(B[q + 2] - pz) - B[q + 5]), d = (D[i] = Math.sqrt(dx * dx + dy * dy + dz * dz)), f = L[i], lod = f.lod;
-      const hide = d > far || d > f.max || B[q + 6] < d * min || (lod === 1 ? d > B[q + 7] : lod === 2 && d <= B[q + 7]); f.o.layers.mask = hide ? 0 : 1; if (hide) out++; else { this.seen[i] = this.time; f.up = true; }
+      const hide = d > far * f.haze || d > f.max || B[q + 6] < d * min || (lod === 1 ? d > B[q + 7] : lod === 2 && d <= B[q + 7]); f.o.layers.mask = hide ? 0 : 1; if (hide) out++; else { this.seen[i] = this.time; f.up = true; }
     }
     this.stats.longe = out; if ((this._t += dt) > 2) { this._t = 0; this._unload(far); }
     if ((this._tt += dt) > 0.3) { this._textures(this._tt, far); this._tt = 0; }

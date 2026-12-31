@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { MeshBatch } from './MeshBatch.js';
 import { flat } from '../render/worldLight.js';
+import { buildDealer } from './Dealer.js';
 import { FUEL_PRICE, KWH_PRICE } from '../economy/Services.js';
 
 const GREEN = 0x0d5c49, GOLD = 0xf2b91d;
@@ -43,5 +44,6 @@ export function buildStations(root, L, M) {
     for (let i = 0; i < 3; i++) { const cz = -2.4 + i * 1.6; box(body, fx - 0.45, y, cz, 0.62, 1.15, 1.35, [0xb6281f, 0xb6281f, 0x2b2f33][i]); for (let q = 0; q < 5; q++) box(metal, fx - 0.78, y + 0.14 + q * 0.2, cz, 0.03, 0.035, 0.9, 0xd4d7d9); } box(body, fx - 0.5, y, 2.9, 0.75, 0.9, 1.3, 0x8a6b45); for (let i = 0; i < 4; i++) for (let q = 0; q < 4; q++) { const [X, Z] = P(fx - 1 - (i % 2) * 0.7, len / 2 - 2.3 - Math.floor(i / 2) * 0.72); body.cylinder(X, y + q * 0.24, Z, 0.33, 0.22, 12, 0x18191b, {}); }
     for (let i = -2; i <= 2; i++) light.quad(...[[-4.6, -0.1], [-2.4, -0.1], [-2.4, 0.1], [-4.6, 0.1]].map(([a, b]) => { const [X, Z] = P(fx + a, i * 4.8 + b); return [X, y + 4.62, Z]; }), 0xffffff); close();
   }
+  buildDealer(G);
   return { group: G, update(n) { for (const m of glow) m.emissiveIntensity = 0.18 + n * 0.95; lampMat.color.setScalar(1 + n * 3.4); } };
 }

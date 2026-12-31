@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { CITY, roadCenter, groundHeight } from '../world/CityLayout.js';
 import { bySector } from '../world/WorldCull.js';
+import { MeshBatch } from '../world/MeshBatch.js';
 import { flat } from '../render/worldLight.js';
 
 const GREEN = 14, YELLOW = 3, ALLRED = 1.5;
@@ -66,9 +67,12 @@ export class TrafficSignals {
         }
       }
     }
-    const dummy = new THREE.Object3D(), cyl = (n) => { const g = new THREE.CylinderGeometry(0.07, 0.09, 3.9, n, 1, true); g.translate(0, 1.95, 0); return g; };
-    const poleG = cyl(6), boxG = new THREE.BoxGeometry(0.34, 1.0, 0.24), bulbG = new THREE.CircleGeometry(0.1, 8);
-    const poleM = flat({ color: 0x2d3236 }), boxM = flat({ color: 0x15181b }), bulbM = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: true });
+    const dummy = new THREE.Object3D();
+    // poste, caixa dos carros e caixa dos pedestres numa peça só, com a cor nos vértices: um desenho por setor
+    const b = new MeshBatch(), DARK = 0x15181b, ring = (y, r, i) => [Math.cos((i * Math.PI) / 3) * r, y, -Math.sin((i * Math.PI) / 3) * r];
+    for (let i = 0; i < 6; i++) b.quad(ring(0, 0.09, i), ring(0, 0.09, i + 1), ring(3.9, 0.07, i + 1), ring(3.9, 0.07, i), 0x2d3236);
+    b.box(0, 3.1, 0.14, 0.34, 1.0, 0.24, DARK); b.box(0.14, 1.99, 0, 0.272, 0.62, 0.192, DARK, { rotY: Math.PI / 2 });
+    const poleG = b.toGeometry(), bulbG = new THREE.CircleGeometry(0.1, 8), poleM = flat({ vertexColors: true }), bulbM = new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: true });
     const place = (x, y, z, rotY, dy, fwd) => {
       dummy.position.set(x + Math.sin(rotY) * fwd, y + dy, z + Math.cos(rotY) * fwd);
       dummy.rotation.set(0, rotY, 0);
@@ -79,16 +83,15 @@ export class TrafficSignals {
     this.group = new THREE.Group(); this.group.name = 'Semáforos'; this.scene.add(this.group); this.sectors = [];
     poles.forEach((p, i) => { p.i = i; });
     for (const list of bySector(poles, SECTOR)) {
-      const n = list.length, pole = new THREE.InstancedMesh(poleG, poleM, n), box = new THREE.InstancedMesh(boxG, boxM, n * 2), bulbs = new THREE.InstancedMesh(bulbG, bulbM, n * 5), lights = []; let bi = 0;
+      const n = list.length, pole = new THREE.InstancedMesh(poleG, poleM, n), bulbs = new THREE.InstancedMesh(bulbG, bulbM, n * 5), lights = []; let bi = 0;
       list.forEach((p, i) => {
-        const h = heads[p.i], w = peds[p.i]; pole.setMatrixAt(i, place(p.x, p.y, p.z, 0, 0, 0)); box.setMatrixAt(i * 2, place(h.x, h.y, h.z, h.rotY, 0, 0.14));
-        dummy.scale.set(0.8, 0.62, 0.8); box.setMatrixAt(i * 2 + 1, place(w.x, w.y, w.z, w.rotY, 0, 0.14)); dummy.scale.set(1, 1, 1);
+        const h = heads[p.i], w = peds[p.i]; pole.setMatrixAt(i, place(p.x, p.y, p.z, h.rotY, 0, 0));
         for (let l = 0; l < 3; l++) bulbs.setMatrixAt(bi++, place(h.x, h.y, h.z, h.rotY, 0.3 - l * 0.3, 0.265));
         for (let l = 0; l < 2; l++) bulbs.setMatrixAt(bi++, place(w.x, w.y, w.z, w.rotY, 0.14 - l * 0.28, 0.265));
         lights.push({ h, w, key: '' });
       });
       for (let i = 0; i < n * 5; i++) bulbs.setColorAt(i, this._col.set(0));
-      for (const [im, far] of [[pole, 3], [box, 1.5], [bulbs, 6]]) { im.computeBoundingSphere(); im.castShadow = im !== bulbs; im.matrixAutoUpdate = false; im.userData.cull = { far }; this.group.add(im); }
+      for (const [im, far] of [[pole, 1.4], [bulbs, 6]]) { im.computeBoundingSphere(); im.castShadow = im !== bulbs; im.matrixAutoUpdate = false; im.userData.cull = { far }; this.group.add(im); }
       this.sectors.push({ bulbs, lights });
     }
     this.colliders = poles.map((p) => ({ type: 'circle', x: p.x, z: p.z, r: 0.12, h: 3.9 }));

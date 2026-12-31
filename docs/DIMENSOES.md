@@ -411,3 +411,55 @@ Real: [Wikipedia](https://en.wikipedia.com/wiki/Koenigsegg_Jesko), [Koenigsegg](
 | Peso | 1.485 kg | 1.485 kg |
 
 Real: [cars-data](https://cars-data.com/en/ferrari/458/2010/italia--57410/specs), [autoevolution](https://www.autoevolution.com/engine/ferrari-458-italia-2009-45-v8.html) e [carsales](https://www.carsales.com.au/research/ferrari/458-italia/2010/no-badge/).
+
+### VW Fusca 1500
+
+| | No jogo | Carro real |
+|---|---|---|
+| Comprimento | 4.026 | 4.026 |
+| Largura | 1.540 | 1.540 |
+| Altura | 1.500 | 1.500 |
+| Entre-eixos | 2.400 | 2.400 |
+| Bitola (média dos dois eixos) | 1.300 | 1.305 na frente, 1.288 atrás |
+| Peso | 820 kg | cerca de 820 kg |
+
+Real: [Ficha Completa](https://www.fichacompleta.com.br/carros/comparativo/fusca-1500-1971-vs-fusca-1300-l-1979) e JK Carros ([1](https://jkcarros.com.br/?p=3140), [2](https://jkcarros.com.br/?p=3352)).
+
+### VW Kombi Corujinha 1500
+
+| | No jogo | Carro real |
+|---|---|---|
+| Comprimento | 4.290 | 4.280 a 4.290 |
+| Largura | 1.750 | 1.720 a 1.750 |
+| Altura | 1.940 | 1.940 |
+| Entre-eixos | 2.400 | 2.400 |
+| Bitola (média dos dois eixos) | 1.368 | 1.375 na frente, 1.360 atrás |
+| Peso | 1.080 kg | 1.043 a 1.080 kg |
+
+Real: [Wikipedia](https://www.wikipedia.org/wiki/VW_T1), [carsales](https://www.carsales.com.au/research/volkswagen/kombi-transporter/1963/no-badge), [JK Carros](https://jkcarros.com.br/?p=4489) e [Dimensions](https://dimensions.com/element/volkswagen-type-2-microbus).
+
+### Chevrolet Celta 1.0
+
+| | No jogo | Carro real |
+|---|---|---|
+| Comprimento | 3.788 | 3.788 |
+| Largura | 1.626 | 1.626 |
+| Altura | 1.429 | 1.429 |
+| Entre-eixos | 2.443 | 2.443 |
+| Bitola | 1.388 | 1.388 |
+| Peso | 890 kg | 834 a 870 kg no 1.4 (as fontes divergem); o do 1.0 não foi encontrado |
+
+Real: [Ficha Completa](https://www.fichacompleta.com.br/carros/chevrolet/celta-lt-1-0-2014), [Autoo](https://www.autoo.com.br/chevrolet/celta/2013/ls-10-8v-flex-manual-2p/) e [Ficha Completa, 1.4](https://www.fichacompleta.com.br/carros/chevrolet/celta-spirit-1-4-2005).
+
+### Honda Civic Si (8ª geração)
+
+| | No jogo | Carro real |
+|---|---|---|
+| Comprimento | 4.489 | 4.489 |
+| Largura | 1.752 | 1.752 |
+| Altura | 1.435 | 1.435 |
+| Entre-eixos | 2.700 | 2.700 |
+| Bitola (média dos dois eixos) | 1.514 | 1.499 na frente, 1.529 atrás |
+| Peso | 1.336 kg | 1.336 kg |
+
+Real: [Car Blog Brasil](https://www.car.blog.br/2010/07/teste-fotos-consumo-e-ficha-tecnica-do.html), [Honda, ficha de 2007](https://xr793.com/wp-content/uploads/2019/07/2007-Honda-Civic-Si-Sedan-Factsheet.pdf) e [Autoentusiastas](https://autoentusiastas.com.br/2014/10/honda-civic-si-esta-de-volta).

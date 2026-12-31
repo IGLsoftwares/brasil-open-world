@@ -50,7 +50,9 @@ function propGeometries() {
   const hydrant = new THREE.CylinderGeometry(0.13, 0.16, 0.7, 8);
   hydrant.translate(0, 0.35, 0);
   const bollard = new THREE.CylinderGeometry(0.1, 0.12, 0.75, 8);
+  bollard.setIndex(Array.from(bollard.index.array.slice(0, bollard.groups[2].start))); bollard.clearGroups(); // sem a tampa de baixo, encostada no chão
   bollard.translate(0, 0.375, 0);
+  const bollardLow = new THREE.CylinderGeometry(0.1, 0.12, 0.75, 3, 1, true).translate(0, 0.375, 0); // de longe
   const planter = new THREE.BoxGeometry(1.2, 0.5, 1.2);
   planter.translate(0, 0.25, 0);
   const bush = new THREE.IcosahedronGeometry(0.55, 0);
@@ -69,7 +71,7 @@ function propGeometries() {
   sb.box(0, 0.45, -0.35, 2.4, 0.06, 0.4, 0x6b4a2f);
   const shelter = sb.toGeometry();
   // remove deslocamento do box: o primeiro box é o piso
-  return { bin, hydrant, bollard, planter, bush, rock, flower, shelter };
+  return { bin, hydrant, bollard, bollardLow, planter, bush, rock, flower, shelter };
 }
 
 export class PropScatter {
@@ -208,14 +210,14 @@ export class PropScatter {
 
     const grassG = grassGeometry();
     const table = [
-      ['bin', G.bin, mats.bin, true], ['hydrant', G.hydrant, mats.paint, true], ['bollard', G.bollard, mats.metal, true],
+      ['bin', G.bin, mats.bin, true], ['hydrant', G.hydrant, mats.paint, true], ['bollard', G.bollard, mats.metal, true, G.bollardLow],
       ['planter', G.planter, mats.concrete, true], ['bush', G.bush, mats.bush, true],
       ['rock', G.rock, mats.rock, true], ['flower', G.flower, mats.flower, false],
       ['shelter', G.shelter, mats.shelter, true], ['grass', grassG, mats.grass, false],
     ];
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), sc = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
     this.count = 0;
-    for (const [key, geo, mat, cast] of table) {
+    for (const [key, geo, mat, cast, low] of table) {
       // agrupa por setor para culling
       const sectors = new Map();
       for (const it of L[key]) {
@@ -239,6 +241,7 @@ export class PropScatter {
         im.computeBoundingSphere();
         im.userData.kind = key;
         this.group.add(im);
+        if (low) { const b = new THREE.InstancedMesh(low, mat, list.length); b.instanceMatrix = im.instanceMatrix; b.instanceColor = im.instanceColor; b.receiveShadow = true; b.computeBoundingSphere(); b.userData.kind = key; im.userData.cull = { lod: 'perto', near: 30 }; b.userData.cull = { lod: 'longe', near: 30 }; this.group.add(b); }
         this.count += list.length;
       }
     }

@@ -43,14 +43,20 @@ export function optionsFor(spec, key) {
   if (key === 'induction') o = o.filter((x) => x.id !== (spec.induction || 'na'));
   return o;
 }
-const REAR_ENGINE = ['f458', 'jesko', 'midus', 'rearcoupe', 'carrera', 'gt3rs', 'p1', 'chiron', 'amgone', 'huracan'];
+const REAR_ENGINE = ['kombi', 'fusca', 'f458', 'jesko', 'midus', 'rearcoupe', 'carrera', 'gt3rs', 'p1', 'chiron', 'amgone', 'huracan'];
 /** Opções visuais que mudam alguma coisa neste carro: tira as que repetem o que ele já traz de fábrica. */
 const DUAL = ['popit', 'trilha', 'faisca', 'bisao', 'bisao69', 'aguia', 'kazek', 'rotor', 'kaze', 'falke'];
+/** Carros de formato antigo, em que peça de carro moderno não assenta: aqui só entra o que serve. */
+const ONLY = {
+  fusca: { frontBumper: [0, 1, 4, 5], rearBumper: [0, 1, 2], skirts: [0, 1, 3, 7, 8], fenders: [0, 1, 2], hood: [0, 3], spoiler: [0, 34], canards: [0], lampPod: [0, 1, 3], wingMat: [0] },
+  kombi: { frontBumper: [0, 1, 4, 5], rearBumper: [0, 1, 7], skirts: [0, 1, 3, 7, 8], fenders: [0, 1, 5], hood: [0], spoiler: [0, 34], canards: [0], lampPod: [0, 1, 3], wingMat: [0] },
+};
 export function visualOptions(spec, key, mods = {}) {
   const sh = SHAPES[spec.style] || {}, st = spec.style, hide = [], con = spec.model === 'concept', hero = !!spec.hero;
+  const only = ONLY[st]?.[key]; if (only) return VISUAL[key].options.filter((o) => only.includes(o.id) || (mods[key] || 0) === o.id);
   if (key === 'rims' && !hero) hide.push(DEFAULT_RIM[st] || 1);
   if (key === 'spoiler') { if (con) hide.push(spec.id === 'zero' ? 4 : ['vortice'].includes(spec.id) ? -1 : 5); else if (!hero) { if (!sh.wing && !sh.roofSpoiler) hide.push(5); if (sh.wing === 1 || sh.roofSpoiler) hide.push(1); } }
-  if (key === 'roof' && hero && ['f599', 'challenger'].includes(spec.style)) hide.push(3); // o teto já sai de fábrica na segunda cor
+  if (key === 'roof' && hero && ['f599', 'challenger', 'kombi'].includes(spec.style)) hide.push(3); // o teto já sai de fábrica na segunda cor
   if (key === 'roof' && ['m4', 'm6'].includes(st)) hide.push(1); // o teto já é de fibra de carbono
   if (key === 'hood' && spec.style === 'challenger') hide.push(1); // o capô original já tem a tomada de ar
   if (key === 'skirts' && !con && !hero && (sh.seats === 2 || sh.stripe)) hide.push(1);

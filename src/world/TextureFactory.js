@@ -8,7 +8,7 @@ import * as THREE from 'three';
 import { mulberry32 } from '../core/MathUtils.js';
 import { SIGNS } from './CityLayout.js';
 import { textureScale } from '../render/assets.js';
-import { ART } from './signArt.js';
+import { ART, ART_LIT } from './signArt.js';
 
 const FONT = '"Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
 
@@ -107,7 +107,7 @@ function waterNormal() {
 /** Lugar de cada placa comum: 64 na parte de cima; as seguintes, embaixo do outdoor e dos pôsteres (ver signArt). */
 const EXTRA = [[0, 36], [0, 37], [0, 38], [0, 39], [1, 38], [1, 39]], slot = (i) => (i < 64 ? [i % 2, Math.floor(i / 2)] : EXTRA[i - 64]);
 function signAtlas(aniso) {
-  const W = 1024, H = 2560, CW = 512, RH = 64, k = textureScale(); // aparelho simples: metade do lado, um quarto da memória
+  const W = 1024, H = 3648, CW = 512, RH = 64, k = textureScale(); // aparelho simples: metade do lado, um quarto da memória
   const c = canvas(W * k, H * k), e = canvas(W * k, H * k);
   const g = c.getContext('2d'), ge = e.getContext('2d', { willReadFrequently: true });
   g.scale(k, k); ge.scale(k, k);
@@ -150,7 +150,8 @@ function signAtlas(aniso) {
       ge.fillRect(x, y, CW, RH);
     }
   });
-  for (const a of Object.values(ART)) { for (const q of [g, ge]) { q.save(); q.beginPath(); q.rect(a.x, a.y, a.w, a.h); q.clip(); q.translate(a.x, a.y); a.draw(q); q.restore(); } ge.fillStyle = `rgba(0,0,0,${1 - a.glow})`; ge.fillRect(a.x, a.y, a.w, a.h); }
+  for (const a of Object.values(ART)) if (a.y >= ART_LIT) { g.save(); g.beginPath(); g.rect(a.x, a.y, a.w, a.h); g.clip(); g.translate(a.x, a.y); a.draw(g); g.restore(); ge.fillStyle = `rgb(${a.glow * 255},${a.glow * 255},${a.glow * 255})`; ge.fillRect(a.x, a.y, a.w, a.h); }
+    else { for (const q of [g, ge]) { q.save(); q.beginPath(); q.rect(a.x, a.y, a.w, a.h); q.clip(); q.translate(a.x, a.y); a.draw(q); q.restore(); } ge.fillStyle = `rgba(0,0,0,${1 - a.glow})`; ge.fillRect(a.x, a.y, a.w, a.h); }
   const map = toTexture(c, { repeat: false, anisotropy: aniso });
   map.flipY = true;
   // o que acende é só claro ou escuro: um canal basta (um quarto da memória). Linha 0 da textura = base da imagem
@@ -165,7 +166,7 @@ function signAtlas(aniso) {
     const v1 = 1 - (row * RH + 2) / H, v0 = 1 - ((row + 1) * RH - 2) / H;
     return [u0, v0, u1, v1];
   };
-  return { map, emissive, uvOf };
+  return { map, emissive, uvOf, litV: 1 - ART_LIT / H }; // litV: dali para baixo o desenho acende na própria cor
 }
 
 /** Texturas desenhadas por código que continuam em uso (o resto vem de public/textures). */

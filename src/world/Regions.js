@@ -5,6 +5,7 @@
  * Só dados e matemática (sem Three.js): traçados com altura própria, relevo, piso, muretas, locais e
  * objetos. RegionMeshes transforma isso em malhas; física, GPS, mapa e corridas usam os mesmos números.
  */
+import { placeTributes, inSennaS, SENNA_S } from './Tributes.js';
 import { smoothstep, fbm, clamp, hash2, mulberry32 } from '../core/MathUtils.js';
 import { WEST_ROADS, WEST_PADS, WEST_FLAT, WEST_ZONES, WEST_LABELS, islandAt, populateWest, drawWest, drawWestTop } from './West.js';
 
@@ -104,7 +105,7 @@ export function regionFree(x, z, m = 5) { if (x > -600 && x < 600 && z > -600) r
 const ZONES = [...WEST_ZONES, ['Dragódromo da WiseTech', 44, 1690, -806, -686], ['Autódromo da WiseTech', 660, 1270, -680, 90], ['Aeroporto da Baía', -640, 480, -1200, -870], ['Serra Azul', -1300, -690, -1300, -440], ['Deserto das Dunas', 690, 1300, 100, 487], ['Ponte da Baía', 610, 1200, 487, 740]];
 export const LABELS = [...WEST_LABELS, ['Dragódromo da WiseTech', 640, -690], ['Autódromo da WiseTech', 1020, -128], ['Aeroporto da Baía', -60, -1150], ['Serra Azul', -960, -990], ['Deserto das Dunas', 990, 300], ['Ponte da Baía', 880, 740]];
 /** Nome do lugar: região e, se estiver numa estrada, o nome dela. */
-export function placeAt(x, z) { const r = roadAt(x, z, 10); let zone = null; for (const [n, x0, x1, z0, z1] of ZONES) if (x > x0 && x < x1 && z > z0 && z < z1) { zone = n; break; } if (!r && !zone) return null; return { zone, road: r && r.d < r.road.w / 2 + 1 ? r.road.name : null }; }
+export function placeAt(x, z) { const r = roadAt(x, z, 10); let zone = null; for (const [n, x0, x1, z0, z1] of ZONES) if (x > x0 && x < x1 && z > z0 && z < z1) { zone = n; break; } if (!r && !zone) return null; return { zone, road: r && r.d < r.road.w / 2 + 1 ? (inSennaS(r.road, r.p.s) ? SENNA_S.name : r.road.name) : null }; }
 export function inTunnel(x, z) { const r = roadAt(x, z, 7); return !!r && r.p.tunnel; }
 
 /** Desenha as regiões no mapa. */
@@ -206,8 +207,8 @@ export function populateRegions(L, h) {
   const rocks = []; for (let k = 0; k < 260; k++) { const a = k % 2, x = a === 0 ? 700 + rng() * 580 : -1290 + rng() * 620, z = a === 0 ? 110 + rng() * 350 : -1280 + rng() * 800, s = 0.6 + rng() ** 3 * 4.2; if (!regionFree(x, z, 4 + s)) continue; rocks.push({ x, z, y: sample(x, z) - s * 0.25, s, r: rng() * 6.28, desert: a === 0 }); if (s > 1) L.colliders.push({ type: 'circle', x, z, r: s * 0.85, h: 400 }); }
   const camp = desert(L, h, cacti, rocks, sign), west = populateWest(L, { ...h, sign, roadAt, padAt, roads: ROADS }, [L.trees, rocks]);
   // --- luminárias das estradas novas
-  for (const r of ROADS) if (r.lamps) for (let i = 4; i < r.pts.length; i += 7) { const p = r.pts[i], s = (i / 7) % 2 < 1 ? 1 : -1, o = s * (r.w / 2 + 0.6); L.lamps.push({ x: p.x + p.dz * o, z: p.z - p.dx * o, dir: [-p.dz * s, p.dx * s], tall: true, y: p.y }); } for (let i = 0; i < 6; i++) L.lamps.push({ x: 803, z: -396 + i * 34, dir: [1, 0], tall: true }, { x: 752.5, z: -40 - i * 56, dir: [1, 0], tall: true });
-  trackLights(L);
-  return { roads: ROADS.map((r) => ({ pts: (r.closed ? [...r.pts, r.pts[0]] : r.pts).filter((p, i, a) => i % 4 === 0 || i === a.length - 1).map((p) => [p.x, p.z]), weight: r.surf === 'terra' ? 1.35 : r.id === 'circuito' ? 1.6 : 1 })), pads: PADS, rails: B.rails, floods: L.floods, stands, brakes: brakeMarks(), camp, west, cacti, rocks, pois: [], labels: LABELS, placeAt, inTunnel, roadAt, drawMap };
+  for (const r of ROADS) if (r.lamps) for (let i = 4; i < r.pts.length; i += 7) { const p = r.pts[i], s = (i / 7) % 2 < 1 ? 1 : -1, o = s * (r.w / 2 + 0.6); L.lamps.push({ x: p.x + p.dz * o, z: p.z - p.dx * o, dir: [-p.dz * s, p.dx * s], tall: true, y: p.y }); } for (let i = 0; i < 6; i++) L.lamps.push({ x: 803, z: -396 + i * 34, dir: [1, 0], tall: true }, { x: i ? 752.5 : 751, z: -40 - i * 56, dir: [1, 0], tall: true });
+  trackLights(L); const tribute = placeTributes(L, { ...h, sign }, roadById('circuito'));
+  return { roads: ROADS.map((r) => ({ pts: (r.closed ? [...r.pts, r.pts[0]] : r.pts).filter((p, i, a) => i % 4 === 0 || i === a.length - 1).map((p) => [p.x, p.z]), weight: r.surf === 'terra' ? 1.35 : r.id === 'circuito' ? 1.6 : 1 })), pads: PADS, rails: B.rails, floods: L.floods, stands, brakes: brakeMarks(), camp, west, tribute, cacti, rocks, pois: [], labels: LABELS, placeAt, inTunnel, roadAt, drawMap };
 }
 export { hash2 };

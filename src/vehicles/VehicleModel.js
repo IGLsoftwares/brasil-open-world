@@ -17,9 +17,13 @@ import { buildHero } from './hero/HeroBody.js';
 import { buildHeroWheel } from './hero/HeroWheel.js';
 import { gtr } from './hero/gtr.js';
 import { gol } from './hero/gol.js';
+import { fusca } from './hero/fusca.js';
+import { kombi } from './hero/kombi.js';
 import { golg4 } from './hero/golg4.js';
 import { uno } from './hero/uno.js';
+import { celta } from './hero/celta.js';
 import { jetta } from './hero/jetta.js';
+import { civic } from './hero/civic.js';
 import { ram } from './hero/ram.js';
 import { r34 } from './hero/r34.js';
 import { rx7 } from './hero/rx7.js';
@@ -54,7 +58,7 @@ import { FENDER_W } from './KitData.js';
 
 export const MODEL_QUALITY = { physical: true, hiDist: 26, midDist: 95, lowDist: 420, hiQ: 2, livery: 1 };
 /** Carrocerias realistas (spec.hero). Cada carro novo do catálogo entra aqui com a própria ficha de desenho. */
-const HEROES = { gtr, gol, golg4, uno, jetta, ram, r34, rx7, brz, m4, mustang, huracan, carrera, gt3rs, p1, chiron, dragster, amggt3, amgone, f599, c037, supra, challenger, charger, roadster, m6, x6, jesko, f458 };
+const HEROES = { gtr, gol, golg4, uno, jetta, ram, r34, rx7, brz, m4, mustang, huracan, carrera, gt3rs, p1, chiron, dragster, amggt3, amgone, f599, c037, supra, challenger, charger, roadster, m6, x6, jesko, f458, celta, civic, fusca, kombi };
 /** Carros cuja carroceria vem de um arquivo, baixado depois do menu; até ele chegar vale uma carroceria simples. */
 const fileOf = (spec) => HEROES[spec.hero]?.file, modelReady = (spec) => (spec.model === 'concept' ? conceptReady() : fileOf(spec) ? importedReady(fileOf(spec)) : true);
 /** Um pedido de cada vez, do menor para o maior: cada item pode falhar sem segurar os outros. */
@@ -269,14 +273,14 @@ export class VehicleModel {
   }
   _probeSrc() { if (!this._probe) this._probe = bodyFor(this.spec, kitOf(this.mods), 1); return this._probe.src; }
 
-  _drop(l) { if (!l) return; for (const g of l.own) g.dispose(); this.body.remove(l.group); this.root.remove(l.group); release(l.entry); l.idGeo?.dispose(); }
+  _drop(l) { if (!l) return; for (const g of l.own) g.dispose(); this.body.remove(l.group); this.root.remove(l.group); release(l.entry); l.idGeo?.dispose(); l.lidGeo?.dispose(); }
 
   _build(n) {
     const q = [this.hiQ, 1, 0][n], e = bodyFor(this.spec, kitOf(this.mods), q, n === 2 ? this._farWheels() : null), g = new THREE.Group(), l = { group: g, entry: e, own: [], meshes: {} }, P = e.src.points, mesh = (name, parent, mat = this.mat, cast = true) => { if (!e.geo[name]) return null; const m = new THREE.Mesh(e.geo[name], mat); m.castShadow = cast; m.receiveShadow = true; parent.add(m); l.meshes[name] = m; return m; };
     mesh('body', g); const gl = mesh('glass', g, this.glassMat, false); if (gl) gl.renderOrder = 3;
-    if (n < 2) { l.idGeo = idGeometry(e.src.f, e.src.shape); const id = new THREE.Mesh(l.idGeo, this.idMat); g.add(id); }
+    const lid = e.geo.hood && e.src.f.lidPlate /* placa presa à tampa do motor (Fusca): sobe junto com ela */; if (n < 2) { l.idGeo = idGeometry(lid ? { ...e.src.f, plateR: null } : e.src.f, e.src.shape); const id = new THREE.Mesh(l.idGeo, this.idMat); g.add(id); }
     if (e.geo.door) { const piv = e.src.doorAt || P.door, dg = new THREE.Group(); dg.position.set(...piv); g.add(dg); const o = e.src.doorAt ? [0, 0, 0] : [-piv[0], -piv[1], -piv[2]]; for (const [nm, mt] of [['door', this.mat], ['doorGlass', this.glassMat]]) { const m = mesh(nm, dg, mt, nm === 'door'); if (m) { m.position.set(...o); if (nm !== 'door') m.renderOrder = 3; m.userData.off = piv; } } l.door = dg; }
-    if (e.geo.hood) { const at = e.src.f.hoodAt, hg = new THREE.Group(); hg.position.set(...at); g.add(hg); const m = mesh('hood', hg); m.position.set(-at[0], -at[1], -at[2]); m.userData.off0 = true; l.hood = hg; l.hoodDir = e.src.f.bay.dir; }
+    if (e.geo.hood) { const at = e.src.f.hoodAt, hg = new THREE.Group(); hg.position.set(...at); g.add(hg); const m = mesh('hood', hg); m.position.set(-at[0], -at[1], -at[2]); m.userData.off0 = true; if (lid) { const pg = idGeometry({ plateR: e.src.f.plateR, plateScale: e.src.f.plateScale, rearTilt: e.src.f.rearTilt }, e.src.shape), pm = new THREE.Mesh(pg, this.idMat); pm.position.copy(m.position); hg.add(pm); l.lidGeo = pg; } l.hood = hg; l.hoodDir = e.src.f.bay.dir; }
     if (n === 0 || (n === 1 && this.moto)) { const col = new THREE.Group(), sw = new THREE.Group(); col.position.set(...P.wheel); col.rotation.x = P.wheelTilt; col.add(sw); g.add(col); if (e.geo.steer) mesh('steer', sw); else { const m = new THREE.Mesh(steeringGeo(P.wheelR, this.spec.H < 1.4), this.mat); sw.add(m); } if (e.src.concept) { col.rotation.x = 0; } l.steer = sw; l.column = col; }
     const cl = this.moto ? P.cluster : e.src.f.cluster; if (n === 0 && cl) { const c = new THREE.Mesh(new THREE.PlaneGeometry(...(this.moto ? [0.13, 0.065] : e.src.f.clusterSize || [0.3, 0.1])), hiddenMat); c.position.set(...cl); c.rotation.set(this.moto ? 0.7 : -(e.src.f.clusterTilt ?? 0.2), Math.PI, 0, 'YXZ'); (this.moto ? l.steer : g).add(c); l.cluster = c; if (e.src.f.screen) { const s = new THREE.Mesh(new THREE.PlaneGeometry(0.226, 0.128), hiddenMat); s.position.set(...e.src.f.screen); s.rotation.set(0.12, Math.PI, 0, 'YXZ'); g.add(s); l.screen = s; } }
     if (n < 2 && e.src.sign) { const S = e.src.sign, mk = (t, w, h, fg, bg, em) => { const x = textSign(t, fg, bg), m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: x, emissive: em ? 0xffffff : 0, emissiveMap: em ? x : null, emissiveIntensity: 1.3, roughness: 0.6 })); g.add(m); return m; }; if (S.front) { const m = mk('110 CIRCULAR · CENTRO', S.front[3], S.front[4], '#ffb000', '#0a0a0a', true); m.position.set(...S.front.slice(0, 3)); } if (S.side) for (const s of [1, -1]) { const m = mk('WISETECH LOGÍSTICA', S.side[3], S.side[3] / 8, '#1e6091', '#e4e4e6', false); m.position.set(S.side[0] * s, S.side[1], S.side[2]); m.rotation.y = (s * Math.PI) / 2; } }
@@ -310,7 +314,7 @@ export class VehicleModel {
     if (l.steer) { if (this.moto) l.steer.rotation.y = p.steer; else if (l.entry.src.concept) l.steer.setRotationFromAxisAngle(COLAX, p.steer * 7); else l.steer.rotation.z = -p.steer * 7.5; }
   }
 
-  get hasHood() { return !(this.moto || this.heavy || this.spec.model === 'concept' || this.spec.style === 'van'); }
+  get hasHood() { return !(this.moto || this.heavy || this.spec.model === 'concept' || this.spec.style === 'van' || HEROES[this.spec.hero]?.fixedHood); }
   /** Motor visível sob o capô, montado conforme as peças instaladas (só existe depois que o capô abre). */
   _engine(l) {
     const m = this.mods, s = this.spec, sw = m.swap, ind = (m.induction && m.induction !== 0 ? m.induction : sw ? sw.induction : s.induction) || 'na', COVER = { small: [0.02, 0.02, 0.022], four: [0.42, 0.02, 0.02], six: [0.02, 0.05, 0.16], v8: [0.02, 0.09, 0.32], v12: [0.5, 0.05, 0.02], w16: [0.05, 0.05, 0.055], rotary: [0.3, 0.3, 0.32], boxer: [0.02, 0.02, 0.022] }, snd = sw?.sound || s.sound || (s.cyl === 4 ? 'four' : s.cyl < 4 ? 'small' : 'six');
@@ -339,7 +343,7 @@ export class VehicleModel {
 }
 /** Cor da luz dos faróis: branca, amarela, azulada. */
 /** Cor de bancos e detalhes quando o dono não escolheu outra. */
-const INTERIOR = { hatch: 0x34373c, hothatch: 0x1c1d20, van: 0xa08a63, sedan: 0x4a4e55, limo: 0x9a7448, suv: 0x5a4632, jeep: 0x3a3d33, pickup: 0x47423a, sport: 0x7a1518, muscle: 0x1b1b1d, classic: 0x8a5a2b, midus: 0x8c1a1a, driftcoupe: 0x23252a, rotor: 0x1b1b1d, rally: 0x1b3a7a, gt: 0x2a2b2f, gtr: 0x1c1d21, gol: 0x24272d, golg4: 0x2b2d31, uno: 0x24262b, jetta: 0x1d1e22, ram: 0x2e2a27, r34: 0x1b1c20, rx7: 0x1a1a1c, brz: 0x1c1c1f, f458: 0x8a5a34, jesko: 0x3a2214, x6: 0x2a1a1c, m6: 0x1f2024, m4: 0x3a2417, charger: 0x17181a, mustang: 0x1d1e22, huracan: 0x1c1c20, carrera: 0x231f1e, gt3rs: 0x17181a, p1: 0x1a1b1d, chiron: 0x6b3a22, dragster: 0x17181a, amggt3: 0x17181a, amgone: 0x1b2a2a, f599: 0x3a3b3f, c037: 0x5a3a26, supra: 0x1f2023, challenger: 0x1b1b1d, roadster: 0x1a1b1e, rearcoupe: 0x6b3a22, fastback: 0x8a7a66, berlinetta: 0x8c1a1a, supercar: 0x26272b, hyper: 0x1d1d20, ev: 0xb9b4aa, truck: 0x30343b, bus: 0x1f4e8c, moto: 0x1a1a1a };
+const INTERIOR = { kombi: 0x5a4a38, fusca: 0x3a352e, civic: 0x1d1e22, celta: 0x33353a, hatch: 0x34373c, hothatch: 0x1c1d20, van: 0xa08a63, sedan: 0x4a4e55, limo: 0x9a7448, suv: 0x5a4632, jeep: 0x3a3d33, pickup: 0x47423a, sport: 0x7a1518, muscle: 0x1b1b1d, classic: 0x8a5a2b, midus: 0x8c1a1a, driftcoupe: 0x23252a, rotor: 0x1b1b1d, rally: 0x1b3a7a, gt: 0x2a2b2f, gtr: 0x1c1d21, gol: 0x24272d, golg4: 0x2b2d31, uno: 0x24262b, jetta: 0x1d1e22, ram: 0x2e2a27, r34: 0x1b1c20, rx7: 0x1a1a1c, brz: 0x1c1c1f, f458: 0x8a5a34, jesko: 0x3a2214, x6: 0x2a1a1c, m6: 0x1f2024, m4: 0x3a2417, charger: 0x17181a, mustang: 0x1d1e22, huracan: 0x1c1c20, carrera: 0x231f1e, gt3rs: 0x17181a, p1: 0x1a1b1d, chiron: 0x6b3a22, dragster: 0x17181a, amggt3: 0x17181a, amgone: 0x1b2a2a, f599: 0x3a3b3f, c037: 0x5a3a26, supra: 0x1f2023, challenger: 0x1b1b1d, roadster: 0x1a1b1e, rearcoupe: 0x6b3a22, fastback: 0x8a7a66, berlinetta: 0x8c1a1a, supercar: 0x26272b, hyper: 0x1d1d20, ev: 0xb9b4aa, truck: 0x30343b, bus: 0x1f4e8c, moto: 0x1a1a1a };
 const COLAX = new THREE.Vector3(0, 0.3694, -0.9293).normalize();
 export function buildVehicleModel(spec, color, plate, mods, eff, far) { return new VehicleModel(spec, color, plate, mods, eff, far); }
 

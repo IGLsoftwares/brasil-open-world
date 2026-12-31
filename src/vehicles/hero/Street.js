@@ -82,7 +82,7 @@ export const marker = (c, z0, z1, y, h, k, r = 0.010) => { if (c.mid) recess(c, 
 export function post(c, s0, s1) { if (!c.mid) return; const w = c.D.window(c.cab, c); panel(c.L, c.cab, span(s0, s1, 2), w.lo, w.hi, c.hi ? 4 : 2, K.gloss, { off: 0.0022 }); }
 
 /** Risco fino desenhado sobre o capô (ou outra superfície g): pontos [x, z]. */
-export function lidLine(c, pts, { g = c.hood, w = 0.006, k = K.trim, G = c.HL || c.L } = {}) {
+export function lidLine(c, pts, { g = c.hood, w = 0.006, k = K.trim, G = c.HL || c.L, col = null } = {}) {
   if (!c.mid) return; const y = (x, z) => region(g, z, z - 0.001, 0, Math.max(0.01, x))(1, 0)[1], Q = []; for (let i = 0; i < pts.length - 1; i++) { const [a, b] = [pts[i], pts[i + 1]], n = Math.max(1, Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.06)); for (let j = 0; j < n; j++) Q.push([lerp(a[0], b[0], j / n), lerp(a[1], b[1], j / n)]); } Q.push(pts[pts.length - 1]);
-  G.grid(Q.length - 1, 1, (i, j) => { const a = Q[Math.max(0, i - 1)], b = Q[Math.min(Q.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, m = (j - 0.5) * w, x = Q[i][0] - ((b[1] - a[1]) / l) * m, z = Q[i][1] + ((b[0] - a[0]) / l) * m; return [x, y(x, z) + 0.0016, z]; }, k, { nrm: () => [0, 1, 0] });
+  G.grid(Q.length - 1, 1, (i, j) => { const a = Q[Math.max(0, i - 1)], b = Q[Math.min(Q.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, m = (j - 0.5) * w, x = Q[i][0] - ((b[1] - a[1]) / l) * m, z = Q[i][1] + ((b[0] - a[0]) / l) * m; return [x, y(x, z) + 0.0016, z]; }, k, { nrm: () => [0, 1, 0], col });
 }

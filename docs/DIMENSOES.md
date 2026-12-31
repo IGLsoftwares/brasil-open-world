@@ -361,3 +361,53 @@ Real: [BMW](https://press.bmwgroup.com/global/article/attachment/T0316649EN/4768
 | Peso | 1.740 kg | 1.710 a 1.765 kg |
 
 Real: [Ultimate Specs](https://www.ultimatespecs.com/car-specs/Dodge/M12852/Charger-R-T-(XS29)-1970), [carsales](https://www.carsales.com.au/research/dodge/charger/1970/r-t/) e [Encycarpedia](https://www.encycarpedia.com/dodge/70-charger-r-t-440-six-pack-coupe). A bitola não foi encontrada; o jogo usa 1.510, estimada.
+
+### BMW M6 (F13)
+
+| | No jogo | Carro real |
+|---|---|---|
+| Comprimento | 4.899 | 4.898 |
+| Largura | 1.899 | 1.899 |
+| Altura | 1.374 | 1.374 a 1.375 |
+| Entre-eixos | 2.851 | 2.851 |
+| Bitola (média dos dois eixos) | 1.621 | 1.631 na frente, 1.612 atrás |
+| Peso | 1.850 kg | 1.850 kg |
+
+Real: [cararac](https://cararac.com/spec/bmw/m6/coupe-2015/), [auto-data](https://www.auto-data.net/en/bmw-m6-coupe-f13m-4.4-v8-560hp-m-dct-17794) e [Australian Car Reviews](https://www.australiancar.reviews/?p=53208).
+
+### BMW X6 M (F96)
+
+| | No jogo | Carro real |
+|---|---|---|
+| Comprimento | 4.947 | 4.941 (4.948 na versão atual) |
+| Largura | 2.019 | 2.019 |
+| Altura | 1.693 | 1.693 |
+| Entre-eixos | 2.972 | 2.972 |
+| Peso | 2.295 kg | 2.295 kg (auto-data) a 2.445 kg (BMW) |
+
+Real: [auto-data](https://www.auto-data.net/en/bmw-x6-m-f96-4.4-v8-625hp-xdrive-steptronic-37723), [BMW](https://www.bmw.co.uk/en/all-models/m-series/x6-m/2023/bmw-x6-m-models-technical-data.html) e [BMW, imprensa](https://www.press.bmwgroup.com/czech/article/attachment/T0301387CS/439131). A bitola não foi encontrada; o jogo usa 1.690, estimada.
+
+### Koenigsegg Jesko
+
+| | No jogo | Carro real |
+|---|---|---|
+| Comprimento | 4.610 | 4.610 |
+| Largura | 2.030 | 2.030 |
+| Altura | 1.210 | 1.210 |
+| Entre-eixos | 2.700 | 2.700 |
+| Peso | 1.420 kg | 1.420 kg |
+
+Real: [Wikipedia](https://en.wikipedia.com/wiki/Koenigsegg_Jesko), [Koenigsegg](https://www.koenigsegg.com/technical-specifications-jesko-absolut) (o Absolut, sem a asa, tem 4.845) e [Top Gear](https://www.topgear.com/car-reviews/koenigsegg/jesko). A bitola não foi encontrada; o jogo usa 1.700, estimada. A potência é a do etanol, 1.600 cv.
+
+### Ferrari 458 Italia
+
+| | No jogo | Carro real |
+|---|---|---|
+| Comprimento | 4.524 | 4.527 |
+| Largura | 1.937 | 1.937 |
+| Altura | 1.213 | 1.213 |
+| Entre-eixos | 2.650 | 2.650 |
+| Bitola (média dos dois eixos) | 1.639 | 1.672 na frente, 1.606 atrás |
+| Peso | 1.485 kg | 1.485 kg |
+
+Real: [cars-data](https://cars-data.com/en/ferrari/458/2010/italia--57410/specs), [autoevolution](https://www.autoevolution.com/engine/ferrari-458-italia-2009-45-v8.html) e [carsales](https://www.carsales.com.au/research/ferrari/458-italia/2010/no-badge/).

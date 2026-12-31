@@ -5,8 +5,8 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.15.1 · **Última atualização:** 30/12/2026
-**Situação:** 0.15.1 publicada, esperando o teste do autor. Os pedidos da fila estão feitos. Os carros de arquivo do repositório 3D-Models aguardam o autor baixar os modelos. Montana e L200 saíram da fila a pedido do autor; o Uno voltou, também a pedido, no lugar do Pópi Turbo.
+**Versão:** 0.16.0 · **Última atualização:** 31/12/2026
+**Situação:** 0.16.0 publicada, esperando o teste do autor. Os pedidos da fila estão feitos. Os carros de arquivo do repositório 3D-Models aguardam o autor baixar os modelos. Montana e L200 saíram da fila a pedido do autor; o Uno voltou, também a pedido, no lugar do Pópi Turbo.
 
 ## Regras do trabalho (pedidas pelo autor)
 
@@ -36,6 +36,31 @@
 
 O código fica em `IGLsoftwares/brasil-open-world` (GitHub) e o projeto `brasil-open-world` da Vercel está ligado a ele: cada envio à `main` atualiza o site.
 O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `public`.
+
+## O que mudou na 0.16.0 — BMW M6, BMW X6 M, Koenigsegg Jesko e Ferrari 458 Italia
+
+Pedido: "Adiciona mais carros bmw m6 bmw x6 koenigsegg e ferrari 458 sem mexer nos carros que já estão no jogo". Skills usadas: `create-game-assets`, `physics-tuning` e `performance-optimization`.
+
+- **Quatro carros novos,** desenhados do zero em código, só com o nome da marca, sem logotipo. Medidas e fontes em `docs/DIMENSOES.md`. Portas, capô (ou tampa do motor), cabine, oficina e três níveis de detalhe, como os outros.
+- **Onde estão:** guardados na garagem e à venda na loja. Nenhum fica parado na rua. Quem já tinha partida recebe os quatro, uma vez só. A garagem foi de 40 para 44 vagas, para o jogador não perder espaço.
+- **Desempenho medido no jogo:**
+
+| Carro | Potência | 0 a 100 | 402 m | Máxima |
+|---|---|---|---|---|
+| BMW M6 | 560 cv | 4,6 s | 10,6 s | 301 km/h |
+| BMW X6 M | 625 cv, 4x4 | 3,7 s | 11,0 s | 287 km/h |
+| Koenigsegg Jesko | 1.600 cv | 3,0 s | 7,3 s | 421 km/h |
+| Ferrari 458 Italia | 570 cv | 3,4 s | 10,0 s | 320 km/h |
+
+- **Código comum:** `HeroBody.js` e `HeroKit.js` ganharam quatro opções de ficha (`railK`, `deck.bay`, `deck.hug`, `flareTop`). Sem elas, o carro sai como antes.
+- **Efeito nas corridas:** os rivais são os carros de força parecida, então os novos podem aparecer contra você. Com o GT-R no GP, entra o M6.
+- **Limite conhecido, de antes:** o para-lama alargado "2" sai recortado na dianteira do Huracán e do McLaren P1. Não foi mexido, por causa da regra do pedido; `flareTop` resolve se o autor quiser.
+
+**Carros antigos sem mudança, comprovado:** as fichas dos 41 (física, tabela de peças e desempenho) e 2.925 malhas de 39 carros, em três níveis de detalhe e com as peças da oficina, são iguais às da 0.15.1. Caminhão e ônibus ficaram fora da comparação de malhas; o arquivo que os desenha não mudou.
+
+**Conferido:** comprar, dirigir, salvar e voltar com cada um; todos os botões da aba Visual (525 cliques) sem erro; provas de avenida com os quatro, GP com Jesko e 458, rali com o X6 M; arrancada de 402 m; os novos como rivais; partida nova, da 0.15.0 e muito antiga; garagem cheia; loja e garagem no PC e no celular deitado e em pé; inglês e espanhol; física sem suspeitos.
+
+**Peso:** igual ao da 0.15.1 no médio nos nove lugares medidos, e não subiu no baixo. O desenho de um carro novo só é montado quando ele aparece. O código dos quatro soma 45 KB.
 
 ## O que mudou na 0.15.1 — só o carro inicial na rua, guardar e retirar
 

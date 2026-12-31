@@ -43,7 +43,7 @@ export function optionsFor(spec, key) {
   if (key === 'induction') o = o.filter((x) => x.id !== (spec.induction || 'na'));
   return o;
 }
-const REAR_ENGINE = ['midus', 'rearcoupe', 'carrera', 'gt3rs', 'p1', 'chiron', 'amgone', 'huracan'];
+const REAR_ENGINE = ['f458', 'jesko', 'midus', 'rearcoupe', 'carrera', 'gt3rs', 'p1', 'chiron', 'amgone', 'huracan'];
 /** Opções visuais que mudam alguma coisa neste carro: tira as que repetem o que ele já traz de fábrica. */
 const DUAL = ['popit', 'trilha', 'faisca', 'bisao', 'bisao69', 'aguia', 'kazek', 'rotor', 'kaze', 'falke'];
 export function visualOptions(spec, key, mods = {}) {
@@ -51,7 +51,7 @@ export function visualOptions(spec, key, mods = {}) {
   if (key === 'rims' && !hero) hide.push(DEFAULT_RIM[st] || 1);
   if (key === 'spoiler') { if (con) hide.push(spec.id === 'zero' ? 4 : ['vortice'].includes(spec.id) ? -1 : 5); else if (!hero) { if (!sh.wing && !sh.roofSpoiler) hide.push(5); if (sh.wing === 1 || sh.roofSpoiler) hide.push(1); } }
   if (key === 'roof' && hero && ['f599', 'challenger'].includes(spec.style)) hide.push(3); // o teto já sai de fábrica na segunda cor
-  if (key === 'roof' && st === 'm4') hide.push(1); // o teto já é de fibra de carbono
+  if (key === 'roof' && ['m4', 'm6'].includes(st)) hide.push(1); // o teto já é de fibra de carbono
   if (key === 'hood' && spec.style === 'challenger') hide.push(1); // o capô original já tem a tomada de ar
   if (key === 'skirts' && !con && !hero && (sh.seats === 2 || sh.stripe)) hide.push(1);
   if (key === 'hood' && !con && !hero) { if (sh.scoop) hide.push(1); if (sh.vents) hide.push(2); }

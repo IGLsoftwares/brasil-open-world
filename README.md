@@ -3,7 +3,7 @@
 Jogo 3D de carros para navegador, na **Cidade WiseTech**, uma cidade brasileira fictícia: corridas de rua, arrancadas, drift e personalização. A cidade é o cenário. HTML5, CSS3, JavaScript em módulos ES e
 Three.js (WebGL 2). Roda em computador e celular.
 
-**Versão 0.15.1.** O andamento das etapas de realismo está em [PROGRESSO.md](PROGRESSO.md). A seção "O que ainda não existe" diz o que falta do plano.
+**Versão 0.16.0.** O andamento das etapas de realismo está em [PROGRESSO.md](PROGRESSO.md). A seção "O que ainda não existe" diz o que falta do plano.
 
 ## Como executar
 
@@ -61,7 +61,7 @@ ponto do impacto e estragam motor, direção e rodas.
 **Tração e câmbio** (tecla `K`, pausa ou celular): em cada carro você escolhe 4x4, dianteira ou traseira, e câmbio automático, sequencial ou manual. Vale na física e fica
 guardado no carro.
 
-**41 veículos**: o carro principal é o **Nissan GT-R** branco, o único que começa na rua. Na garagem esperam o **VW Gol GTI quadrado** azul e prata, o **Ford Mustang GT** vermelho, o **Lamborghini Huracán** amarelo, o **Porsche 911 Carrera** prata, a **Ferrari 599 GTO** vermelha, o **VW Gol G4** vermelho, o **Concept 037**, o **Toyota Supra A80** roxo, o **Dodge Challenger R/T** verde e preto, o **Tesla Roadster** rosado, o **Porsche 911 GT3 RS** verde, o **McLaren P1** laranja, o **Bugatti Chiron Super Sport** azul, o **Bisão Arrancada** roxo, de arrancada, o **Mercedes-AMG GT3** verde, de corrida, o **Mercedes-AMG One** prata e o **Dodge Charger R/T 1970** preto. Na loja estão também o **Fiat Uno Turbo**, o **VW Jetta GLI**, a **Dodge Ram 3500**, o **Nissan Skyline GT-R R34**, o **Mazda RX-7**, o **Subaru BRZ** e o **BMW M4**; os outros 16 são de 10 marcas fictícias, do WiseTech Sedã 2.0 ao Vórtice Zero (1.479 cv), mais elétrico, caminhão e ônibus. Interior
+**45 veículos**: o carro principal é o **Nissan GT-R** branco, o único que começa na rua. Na garagem esperam o **VW Gol GTI quadrado** azul e prata, o **Ford Mustang GT** vermelho, o **Lamborghini Huracán** amarelo, o **Porsche 911 Carrera** prata, a **Ferrari 599 GTO** vermelha, o **VW Gol G4** vermelho, o **Concept 037**, o **Toyota Supra A80** roxo, o **Dodge Challenger R/T** verde e preto, o **Tesla Roadster** rosado, o **Porsche 911 GT3 RS** verde, o **McLaren P1** laranja, o **Bugatti Chiron Super Sport** azul, o **Bisão Arrancada** roxo, de arrancada, o **Mercedes-AMG GT3** verde, de corrida, o **Mercedes-AMG One** prata, o **Dodge Charger R/T 1970** preto, o **BMW M6** laranja, o **BMW X6 M** azul, o **Koenigsegg Jesko** branco e a **Ferrari 458 Italia** vermelha. Na loja estão também o **Fiat Uno Turbo**, o **VW Jetta GLI**, a **Dodge Ram 3500**, o **Nissan Skyline GT-R R34**, o **Mazda RX-7**, o **Subaru BRZ** e o **BMW M4**; os outros 16 são de 10 marcas fictícias, do WiseTech Sedã 2.0 ao Vórtice Zero (1.479 cv), mais elétrico, caminhão e ônibus. Interior
 com quadro de instrumentos que funciona. Pintura com sujeira e arranhões que aparecem com o uso.
 
 **Oficina do Jorge** (sete abas; cada peça é uma linha que mostra o que está no carro e abre as opções ao tocar):

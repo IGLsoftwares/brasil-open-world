@@ -5,14 +5,14 @@
 import { VEHICLE_SPECS, randomPlate } from '../vehicles/VehicleSpecs.js';
 import { performance as measurePerf, partsValue } from '../vehicles/Tuning.js';
 
-export const GARAGE_SLOTS = 40; // 18 dos carros que vêm com o jogo + 22 do jogador
+export const GARAGE_SLOTS = 44; // 22 dos carros que vêm com o jogo + 22 do jogador
 /** O carro principal vem com o jogo; por isso não pode virar dinheiro na revenda. */
 export const MAIN_CAR = 'carro-principal';
 /**
  * Carros que o jogador ganha: [marca na partida, id do veículo, modelo, cor]. Ficam guardados na garagem; na rua só o principal.
  * Quem já tinha partida salva recebe cada um uma única vez.
  */
-export const GIFTS = [['gtr', MAIN_CAR, 'gtr', 0xf3f5f6], ['gol', 'gol-quadrado', 'gol', 0x142a63], ['mustang', 'mustang-gt', 'mustang', 0xb3161d], ['huracan', 'huracan-v10', 'huracan', 0xf2b705], ['carrera', 'porsche-911', 'carrera', 0xb4babf], ['f599', 'ferrari-599', 'f599', 0xc00d12], ['c037', 'concept-037', 'c037', 0x7d3f22], ['supra', 'supra-a80', 'supra', 0x54436c], ['challenger', 'challenger-rt', 'challenger', 0xa9bf6e], ['roadster', 'tesla-roadster', 'roadster', 0xd98a8a], ['gt3rs', 'porsche-gt3-rs', 'gt3rs', 0x5fae1e], ['p1', 'mclaren-p1', 'p1', 0xe2620a], ['chiron', 'bugatti-chiron', 'chiron', 0x1650b4], ['dragster', 'bisao-arrancada', 'dragster', 0x5a1fb0], ['amggt3', 'mercedes-amg-gt3', 'amggt3', 0x1f4a30], ['amgone', 'mercedes-amg-one', 'amgone', 0xa9b1b8], ['charger70', 'dodge-charger-1970', 'charger', 0x0d0e10]];
+export const GIFTS = [['gtr', MAIN_CAR, 'gtr', 0xf3f5f6], ['gol', 'gol-quadrado', 'gol', 0x142a63], ['mustang', 'mustang-gt', 'mustang', 0xb3161d], ['huracan', 'huracan-v10', 'huracan', 0xf2b705], ['carrera', 'porsche-911', 'carrera', 0xb4babf], ['f599', 'ferrari-599', 'f599', 0xc00d12], ['c037', 'concept-037', 'c037', 0x7d3f22], ['supra', 'supra-a80', 'supra', 0x54436c], ['challenger', 'challenger-rt', 'challenger', 0xa9bf6e], ['roadster', 'tesla-roadster', 'roadster', 0xd98a8a], ['gt3rs', 'porsche-gt3-rs', 'gt3rs', 0x5fae1e], ['p1', 'mclaren-p1', 'p1', 0xe2620a], ['chiron', 'bugatti-chiron', 'chiron', 0x1650b4], ['dragster', 'bisao-arrancada', 'dragster', 0x5a1fb0], ['amggt3', 'mercedes-amg-gt3', 'amggt3', 0x1f4a30], ['amgone', 'mercedes-amg-one', 'amgone', 0xa9b1b8], ['charger70', 'dodge-charger-1970', 'charger', 0x0d0e10], ['m6', 'bmw-m6', 'm6', 0xa23a10], ['x6', 'bmw-x6-m', 'x6', 0x1b3168], ['jesko', 'koenigsegg-jesko', 'jesko', 0xe6e8e4], ['f458', 'ferrari-458', 'f458', 0xc20d10]];
 /** Modelos que saíram do jogo (as motos) e quanto valiam: quem tinha recebe o valor de volta ao abrir a partida. */
 const RETIRED = { cobra: 19000, cobra1000: 118000 };
 /** Tira de uma partida salva os modelos que não existem mais. Devolve quanto o jogador tem a receber. */

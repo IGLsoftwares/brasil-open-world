@@ -463,3 +463,70 @@ Real: [Ficha Completa](https://www.fichacompleta.com.br/carros/chevrolet/celta-l
 | Peso | 1.336 kg | 1.336 kg |
 
 Real: [Car Blog Brasil](https://www.car.blog.br/2010/07/teste-fotos-consumo-e-ficha-tecnica-do.html), [Honda, ficha de 2007](https://xr793.com/wp-content/uploads/2019/07/2007-Honda-Civic-Si-Sedan-Factsheet.pdf) e [Autoentusiastas](https://autoentusiastas.com.br/2014/10/honda-civic-si-esta-de-volta).
+
+### GWM Ora 03 GT
+
+| | No jogo | Carro real |
+|---|---|---|
+| Comprimento | 4.254 | 4.254 |
+| Largura | 1.848 | 1.848 |
+| Altura | 1.603 | 1.603 |
+| Entre-eixos | 2.650 | 2.650 |
+| Bitola (média dos dois eixos) | 1.583 | 1.593 na frente, 1.573 atrás |
+| Peso | 1.580 kg | 1.580 a 1.591 kg (as fontes divergem) |
+
+Real: [Carro.Blog.Br](https://carro.blog.br/gwm-ora-03-gt-2026-preco-ficha-tecnica-consumo-equipamentos-e-fotos-hatch-eletrico-urbano-tem-295-km-de-autonomia-e-e-bom-para-o-dia-a-dia.html), [Canal VE](https://canalve.com.br/ficha-tecnica/ora/tudo-sobre-03-gt-bev-63/) e [Parkers](https://www.parkers.co.uk/gwm/ora-03/hatchback-2025/trim-gt/specs).
+
+### Jaguar F-Type R (2015)
+
+| | No jogo | Carro real |
+|---|---|---|
+| Comprimento | 4.470 | 4.470 |
+| Largura | 1.923 | 1.923 |
+| Altura | 1.311 | 1.311 a 1.321 (as fontes divergem) |
+| Entre-eixos | 2.622 | 2.622 |
+| Bitola | 1.606 | 1.597 na frente, cerca de 1.650 atrás (64,9 pol) |
+| Peso | 1.650 kg | 1.645 kg (DIN), 1.720 kg (UE) |
+
+O corte de giro real não foi encontrado; o do jogo é estimado.
+
+Real: [ZePerfs](https://zeperfs.com/en/fiche5301-jaguar-f-type-coupe-r.htm), [Encycarpedia](https://www.encycarpedia.com/us/jaguar/15-f-type-r-coupe-awd), [CarArac](https://cararac.com/spec/jaguar/f-type/coupe-2019/) e [iSeeCars](https://www.iseecars.com/car/2016-jaguar-f__type-dimensions).
+
+### Chevrolet Camaro SS (6ª geração)
+
+| | No jogo | Carro real |
+|---|---|---|
+| Comprimento | 4.784 | 4.784 (188,3 pol) |
+| Largura | 1.897 | 1.897 (74,7 pol) |
+| Altura | 1.348 | 1.348 (53,1 pol) |
+| Entre-eixos | 2.812 | 2.812 (110,7 pol) |
+| Bitola | 1.600 | 1.600 na frente, 1.598 atrás (medida do conversível de 2019) |
+| Peso | 1.671 kg | 1.671 kg (3.685 lb) |
+
+Real: [Edmunds](https://www.edmunds.com/chevrolet/camaro/2024/st-401995711/features-specs), [AutoPadre](https://www.autopadre.com/vehicle-dimensions/chevrolet-camaro/2020-1ss-13633) e [GM Authority](https://gmauthority.com/blog/2015/09/official-2016-chevrolet-camaro-specs-revealed).
+
+### LaFerrari
+
+| | No jogo | Carro real |
+|---|---|---|
+| Comprimento | 4.702 | 4.702 |
+| Largura | 1.992 | 1.992 |
+| Altura | 1.116 | 1.116 |
+| Entre-eixos | 2.650 | 2.650 |
+| Bitola (média dos dois eixos) | 1.688 | 1.700 na frente, 1.675 atrás (uma fonte só, não confirmada) |
+| Peso | 1.430 kg | 1.255 kg seco, 1.585 kg em ordem de marcha |
+
+Real: [Wikipedia, por Wikiwand](https://www.wikiwand.com/en/LaFerrari), [Ferrari](https://www.ferrari.com/en-EN/auto/laferrari), [Auto-Data](https://www.auto-data.net/en/ferrari-laferrari-6.3-v12-963hp-hybrid-dct-22008) e [Ferrari Specs](https://ferrari-specs.pages.dev/laferrari/2013-2016/body/specs).
+
+### Ford F-150 Raptor (2021)
+
+| | No jogo | Carro real |
+|---|---|---|
+| Comprimento | 5.908 | 5.908 (232,6 pol) |
+| Largura, sem espelhos | 2.200 | 2.200 (86,6 pol) |
+| Altura | 2.027 | 2.027 (79,8 pol) |
+| Entre-eixos | 3.693 | 3.693 (145,4 pol) |
+| Bitola (média dos dois eixos) | 1.875 | 1.880 na frente, 1.869 atrás (74,0 e 73,6 pol) |
+| Peso | 2.604 kg | 2.604 kg (5.740 lb) |
+
+Real: [Velocity Journal](https://www.velocityjournal.com/models/36074/configuration/87835), [Ford](https://www.fromtheroad.ford.com/content/dam/fordmediasite/us/en/library/2024/specs/2024-Ford-Raptor-and-Raptor-R-Tech-Specs.pdf), [Cars.com](https://www.cars.com/research/ford-f_150-2021/specs/422238) e [Car and Driver, pela AOL](https://www.aol.com/news/tested-2021-ford-f-150-165600622.html).

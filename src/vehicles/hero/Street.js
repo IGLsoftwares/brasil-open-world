@@ -15,6 +15,16 @@ export function shape(net, view, low, high, n = 3) {
   return cutout(st(low), st(high));
 }
 
+/**
+ * Abertura redonda deitada sobre a chapa: vista de frente para o farol (meio caminho entre a chapa e a direção dir) é um
+ * círculo de raio r em volta do ponto [s, t], mesmo onde a chapa dobra. ky: achata ou estica na altura.
+ */
+export function disc(net, [s0, t0], r, n = 14, { ky = 1, dir = 1, k = 0.6 } = {}) {
+  const o = net.p(s0, t0), m = net.n(s0, t0), A = [m[0], m[1], m[2] + dir * k], l = Math.hypot(...A), a = A.map((v) => v / l), d = (s, t) => { const p = net.p(s, t), v = [p[0] - o[0], (p[1] - o[1]) / ky, p[2] - o[2]], q = v[0] * a[0] + v[1] * a[1] + v[2] * a[2]; return Math.hypot(v[0] - q * a[0], v[1] - q * a[1], v[2] - q * a[2]); };
+  const mid = (s) => { let u = t0 - 4, v = t0 + 4; for (let i = 0; i < 26; i++) { const g = u + (v - u) / 3, h = v - (v - u) / 3; if (d(s, g) < d(s, h)) v = h; else u = g; } return (u + v) / 2; }, bis = (f, u, v) => { for (let i = 0; i < 22; i++) { const g = (u + v) / 2; if (f(g) < r) u = g; else v = g; } return (u + v) / 2; }, end = (e) => bis((s) => d(s, mid(s)), s0, s0 + e * 5), S0 = end(-1), S1 = end(1);
+  const side = (e) => Array.from({ length: n + 1 }, (_, i) => { const s = lerp(S0, S1, (1 - Math.cos((Math.PI * i) / n)) / 2), c = mid(s); return [s, i % n ? bis((t) => d(s, t), c, c + e * 6) : c]; }); return cutout(side(-1), side(1));
+}
+
 /** Barra fina sobre a chapa; col troca a cor do material. */
 export const strip = (c, view, pts, w, k, d, col = null) => sweep(c.L, c.net, { pts: c.net.path(view, pts, 0.03), open: true, noSnap: true }, [[-w / 2, d], [w / 2, d, k]], { col });
 

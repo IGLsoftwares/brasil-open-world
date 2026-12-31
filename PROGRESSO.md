@@ -5,8 +5,8 @@
 > **Leia este arquivo no começo de cada conversa nova.** Ele diz o que funciona, o que foi decidido e qual é o próximo passo.
 > Atualize no fim de cada etapa.
 
-**Versão:** 0.17.0 · **Última atualização:** 31/12/2026
-**Situação:** 0.17.0 publicada, esperando o teste do autor. Próxima leva (0.18.0): GWM Ora 03 GT, Jaguar F-Type, Chevrolet Camaro SS, LaFerrari e Ford F-150 Raptor. Os carros de arquivo do repositório 3D-Models aguardam o autor baixar os modelos. Montana e L200 saíram da fila a pedido do autor; o Uno voltou, também a pedido, no lugar do Pópi Turbo.
+**Versão:** 0.18.0 · **Última atualização:** 31/12/2026
+**Situação:** 0.18.0 publicada, esperando o teste do autor. Todos os carros pedidos por nome estão prontos. Os carros de arquivo do repositório 3D-Models aguardam o autor baixar os modelos. Montana e L200 saíram da fila a pedido do autor; o Uno voltou, também a pedido, no lugar do Pópi Turbo.
 
 ## Regras do trabalho (pedidas pelo autor)
 
@@ -18,7 +18,7 @@
 6. Não dizer que algo está pronto sem testar. Nada de botão sem função.
 7. O jogo é de carros: corridas de rua, arrancadas, velocidade, personalização e direção. A cidade é cenário **bem simples**: cores lisas, sem salas nos prédios e quase sem textura. O detalhe vai para o carro e para a pista. Sem personagem e sem pedestres.
 8. Todo ajuste de tela vale para celular, tablet, notebook e PC.
-9. Luzes, reflexos e névoa sempre fracos. O autor não quer brilho intenso, reflexo planar nem luz volumétrica aparecendo.
+9. Luzes, reflexos, névoa e fumaça sempre fracos. O autor não quer brilho intenso, reflexo planar, luz volumétrica aparecendo nem fumaça de pneu cobrindo o carro.
 
 ## Etapas
 
@@ -36,6 +36,29 @@
 
 O código fica em `IGLsoftwares/brasil-open-world` (GitHub) e o projeto `brasil-open-world` da Vercel está ligado a ele: cada envio à `main` atualiza o site.
 O `vercel.json` manda servir a raiz; sem ele a Vercel serviria só a pasta `public`.
+
+## O que mudou na 0.18.0 — Ora 03 GT, Jaguar F-Type R, Camaro SS, LaFerrari, F-150 Raptor e menos fumaça de pneu
+
+Pedidos do autor: a segunda leva de carros novos e, no meio da etapa, "diminui a fumaça dos pneus, tá muito exagerado". Skills usadas: `create-game-assets`, `physics-tuning` e `performance-optimization`.
+
+- **Cinco carros novos,** desenhados do zero em código, só com o nome da marca. Medidas e fontes em `docs/DIMENSOES.md`. Estão na garagem e à venda na loja, nenhum na rua; quem já tinha partida recebe os cinco, uma vez só. A garagem foi de 48 para 53 vagas.
+
+| Carro | Potência | Tração | 0 a 100 | 402 m (pista de arrancada) | Máxima |
+|---|---|---|---|---|---|
+| GWM Ora 03 GT (elétrico) | 171 cv | dianteira | 8,0 s | 15,9 s | 158 km/h |
+| Jaguar F-Type R | 551 cv | traseira | 4,4 s | 10,6 s | 294 km/h |
+| Chevrolet Camaro SS | 461 cv | traseira | 4,7 s | 11,0 s | 286 km/h |
+| LaFerrari | 963 cv | traseira | 3,0 s | 8,3 s | 347 km/h |
+| Ford F-150 Raptor | 456 cv | 4x4 | 6,0 s | 13,1 s | 181 km/h |
+
+  O 0 a 100 e a máxima são os da loja. Os 402 m foram corridos na pista preparada, que tem mais aderência que a rua.
+- **Fumaça dos pneus** (`src/render/Effects.js`): no drift o carro sumia dentro dela. Agora sai menos fumaça, menor, mais transparente e por menos tempo. Medido no mesmo drift, na mesma pista: de 222 para 64 nuvens ao mesmo tempo, somando perto de 40 vezes menos área coberta. As marcas no asfalto e a poeira de terra e areia não mudaram. É também menos desenho para o celular.
+- **Rivais:** os cinco entram no sorteio das corridas; a Raptor entra também nas provas de terra.
+- **Peso do mapa:** igual ao da 0.17.0 nos dez lugares medidos, no médio e no baixo. O download passou de 9,0 para 9,1 MB, por causa dos cinco desenhos.
+
+**Conferido:** loja, compra, direção, oficina peça por peça, salvar e voltar com os cinco carros; provas de avenida, GP e rali; arrancada; partidas da 0.16 e da 0.17; garagem cheia; telas no PC e no celular clicadas por um robô, sem falha nem tela presa; inglês e espanhol; fumaça antes e depois em drift, freada, volta e aquecimento de pneus. Fichas dos 49 carros antigos e 3.525 malhas de 47 deles iguais às da 0.17.0 (caminhão e ônibus não entram na comparação de malhas). Não foi testado em aparelho real, só em navegador simulando as telas.
+
+**Limite conhecido, de antes:** à noite, a placa de todos os carros aparece escura, porque não tem luz própria. Não foi mexido.
 
 ## O que mudou na 0.17.0 — Fusca, Kombi, Celta, Civic Si, homenagem a Senna, concessionária nova e mapa mais leve
 
